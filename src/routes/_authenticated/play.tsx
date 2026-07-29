@@ -9,6 +9,16 @@ import { CoinAmount } from "@/components/CoinIcon";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { formatDateTime } from "@/lib/format";
 import { Swords, Users, Skull, MapPin } from "lucide-react";
 
@@ -28,6 +38,8 @@ function PlayPage() {
   const { userId } = useSession();
   const queryClient = useQueryClient();
   const [joining, setJoining] = useState<string | null>(null);
+  const [joinTarget, setJoinTarget] = useState<{ id: string; title: string; fee: number } | null>(null);
+  const [ingameName, setIngameName] = useState("");
 
   const tournaments = useQuery({
     queryKey: ["tournaments", "open"],
@@ -50,7 +62,7 @@ function PlayPage() {
         .from("tournament_entries")
         .select("*, tournaments(title, game, start_time, status, room_id, room_password)")
         .eq("user_id", userId!)
-        .order("created_at", { ascending: false });
+        .order("joined_at", { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -181,7 +193,7 @@ function PlayPage() {
                   <div>
                     <h2 className="font-display text-sm font-bold">{t?.title ?? "Match"}</h2>
                     <p className="text-xs text-muted-foreground">
-                      {t?.game} · Joined {formatDateTime(e.created_at)}
+                      {t?.game} · Joined {formatDateTime(e.joined_at)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Starts {formatDateTime(t?.start_time)}
@@ -209,6 +221,31 @@ function PlayPage() {
           })}
         </TabsContent>
       </Tabs>
+
+      <Dialog open={Boolean(joinTarget)} onOpenChange={(open) => !open && setJoinTarget(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Join {joinTarget?.title}</DialogTitle>
+            <DialogDescription>
+              {joinTarget?.fee ? `${joinTarget.fee} coins will be deducted from your wallet.` : "Free entry."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="ingame">In-game name</Label>
+            <Input
+              id="ingame"
+              value={ingameName}
+              onChange={(e) => setIngameName(e.target.value)}
+              placeholder="Your username in the game"
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="glow" onClick={confirmJoin} disabled={Boolean(joining)}>
+              {joining ? "Joining…" : "Confirm & join"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
