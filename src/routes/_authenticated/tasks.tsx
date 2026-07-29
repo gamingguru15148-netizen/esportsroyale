@@ -61,9 +61,14 @@ function TasksPage() {
   );
 
   async function onSubmit(taskId: string) {
+    const proof = (proofs[taskId] ?? "").trim();
+    if (proof.length < 3) {
+      toast.error("Add proof of completion.");
+      return;
+    }
     setBusy(taskId);
     try {
-      const res = await submitTask({ data: { taskId, proof: proofs[taskId] || null } });
+      const res = await submitTask({ data: { taskId, proof } });
       if (!res.ok) {
         toast.error(res.error);
         return;
