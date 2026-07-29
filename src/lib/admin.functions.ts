@@ -381,3 +381,62 @@ export const saveLeaderboardReward = createServerFn({ method: "POST" })
     if (error) return { ok: false as const, error: error.message };
     return { ok: true as const };
   });
+
+export const getAdminOverview = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const [
+      profiles,
+      deposits,
+      withdrawals,
+      tournaments,
+      entries,
+      tasks,
+      submissions,
+      settings,
+      rewards,
+    ] = await Promise.all([
+      supabaseAdmin.from("profiles").select("*").order("created_at", { ascending: false }).limit(200),
+      supabaseAdmin.from("deposits").select("*").order("created_at", { ascending: false }).limit(200),
+      supabaseAdmin.from("withdrawals").select("*").order("created_at", { ascending: false }).limit(200),
+      supabaseAdmin.from("tournaments").select("*").order("start_time", { ascending: false }).limit(100),
+      supabaseAdmin
+        .from("tournament_entries")
+        .select("*")
+        .order("joined_at", { ascending: false })
+        .limit(500),
+      supabaseAdmin.from("tasks").select("*").order("created_at", { ascending: false }).limit(100),
+      supabaseAdmin
+        .from("task_submissions")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200),
+      supabaseAdmin.from("app_settings").select("*").eq("id", 1).maybeSingle(),
+      supabaseAdmin.from("leaderboard_rewards").select("*").order("rank", { ascending: true }),
+    ]);
+
+    return {
+      profiles: profiles.data ?? [],
+      deposits: deposits.data ?? [],
+      withdrawals: withdrawals.data ?? [],
+      tournaments: tournaments.data ?? [],
+      entries: entries.data ?? [],
+      tasks: tasks.data ?? [],
+      submissions: submissions.data ?? [],
+      settings: settings.data ?? null,
+      rewards: rewards.data ?? [],
+    };
+  });
+
+export const uploadQrPath = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ path: z.string().min(1).max(300) }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("app_settings").update({ upi_qr_url: data.path }).eq("id", 1);
+    return { ok: true as const };
+  });
