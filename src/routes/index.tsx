@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Esports Royale — Play Tournaments, Win Coins" },
       {
         property: "og:description",
-        content: "Daily esports tournaments with real prize pools. Play, refer and earn.",
+        content: "Daily esports tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI.",
       },
     ],
   }),
