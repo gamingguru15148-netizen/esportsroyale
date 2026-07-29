@@ -119,7 +119,7 @@ function PlayPage() {
                 <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
                   <Stat icon={Swords} label="Entry" value={`${t.entry_fee}`} />
                   <Stat icon={Skull} label="Per kill" value={`${t.per_kill}`} />
-                  <Stat icon={Users} label="Slots" value={`${t.slots_filled}/${t.total_slots}`} />
+                  <Stat icon={Users} label="Slots" value={`${t.total_slots}`} />
                 </div>
 
                 {t.map && (
@@ -137,17 +137,14 @@ function PlayPage() {
                     <Button
                       variant="glow"
                       className="w-full"
-                      disabled={joining === t.id || t.slots_filled >= t.total_slots}
-                      onClick={() => onJoin(t.id)}
+                      disabled={joining === t.id}
+                      onClick={() => setJoinTarget({ id: t.id, title: t.title, fee: t.entry_fee })}
                     >
-                      {t.slots_filled >= t.total_slots
-                        ? "Slots full"
-                        : joining === t.id
-                          ? "Joining…"
-                          : `Join for ${t.entry_fee} coins`}
+                      {joining === t.id ? "Joining…" : `Join for ${t.entry_fee} coins`}
                     </Button>
                   )}
                 </div>
+
               </article>
             );
           })}
