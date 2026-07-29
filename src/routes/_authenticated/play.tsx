@@ -58,20 +58,30 @@ function PlayPage() {
 
   const joinedIds = new Set((entries.data ?? []).map((e) => e.tournament_id));
 
-  async function onJoin(id: string) {
-    setJoining(id);
+  async function confirmJoin() {
+    if (!joinTarget) return;
+    if (ingameName.trim().length < 2) {
+      toast.error("Enter your in-game name.");
+      return;
+    }
+    setJoining(joinTarget.id);
     try {
-      const res = await joinTournament({ data: { tournamentId: id } });
+      const res = await joinTournament({
+        data: { tournamentId: joinTarget.id, ingameName: ingameName.trim() },
+      });
       if (!res.ok) {
         toast.error(res.error);
         return;
       }
       toast.success("You're in! Room details appear before the match.");
+      setJoinTarget(null);
+      setIngameName("");
       queryClient.invalidateQueries();
     } finally {
       setJoining(null);
     }
   }
+
 
   return (
     <div className="space-y-5">
