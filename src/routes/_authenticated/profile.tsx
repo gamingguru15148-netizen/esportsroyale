@@ -174,6 +174,14 @@ function ProfilePage() {
             <DialogTitle>Customer support</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 text-sm">
+            <a
+              href="https://t.me/esportsroyale_support"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block rounded-md border border-border bg-secondary px-3 py-2 hover:text-primary"
+            >
+              Telegram: @esportsroyale_support
+            </a>
             {settings?.support_email && (
               <a
                 href={`mailto:${settings.support_email}`}
@@ -191,9 +199,6 @@ function ProfilePage() {
               >
                 WhatsApp: {settings.support_whatsapp}
               </a>
-            )}
-            {!settings?.support_email && !settings?.support_whatsapp && (
-              <p className="text-muted-foreground">Support details will be added soon.</p>
             )}
           </div>
         </DialogContent>
