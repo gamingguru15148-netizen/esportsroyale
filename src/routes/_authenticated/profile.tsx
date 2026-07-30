@@ -200,9 +200,6 @@ function ProfilePage() {
                 WhatsApp: {settings.support_whatsapp}
               </a>
             )}
-            {!settings?.support_email && !settings?.support_whatsapp && (
-              <p className="text-muted-foreground">Support details will be added soon.</p>
-            )}
           </div>
         </DialogContent>
       </Dialog>

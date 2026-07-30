@@ -173,10 +173,6 @@ function AuthPage() {
         </div>
 
         <p className="mt-6 text-center text-xs text-muted-foreground">
-          <Link to="/admin/login" className="hover:text-primary">
-            Admin login
-          </Link>
-          {" · "}
           <Link to="/terms" className="hover:text-primary">
             Terms &amp; Conditions
           </Link>
