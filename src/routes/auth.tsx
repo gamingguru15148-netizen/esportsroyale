@@ -74,7 +74,7 @@ function AuthPage() {
         setCaptcha(newCaptcha());
         return;
       }
-      toast.success(mode === "register" ? "Welcome to the arena!" : "Welcome back!");
+      toast.success(mode === "register" ? "Welcome aboard!" : "Welcome back!");
       navigate({ to: "/play" });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Something went wrong.");
@@ -86,7 +86,7 @@ function AuthPage() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-10">
-      <div className="pointer-events-none absolute inset-0 bg-arena" />
+      <div className="pointer-events-none absolute inset-0 bg-royale" />
       <div className="relative w-full max-w-md">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2">
           <CoinIcon className="h-9 w-9" />
@@ -167,7 +167,7 @@ function AuthPage() {
             <MathCaptcha value={captcha} onChange={setCaptcha} />
 
             <Button type="submit" variant="glow" className="w-full" disabled={busy}>
-              {busy ? "Please wait…" : mode === "login" ? "Enter the arena" : "Create account"}
+              {busy ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
             </Button>
           </form>
         </div>

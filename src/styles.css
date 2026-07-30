@@ -180,7 +180,7 @@
   box-shadow: var(--shadow-card);
 }
 
-@utility bg-arena {
+@utility bg-royale {
   background-image:
     radial-gradient(60rem 40rem at 15% -10%, color-mix(in oklab, var(--color-primary) 22%, transparent), transparent 70%),
     radial-gradient(50rem 35rem at 100% 10%, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent 70%);

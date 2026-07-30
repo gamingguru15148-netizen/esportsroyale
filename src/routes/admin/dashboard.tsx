@@ -77,7 +77,7 @@ function AdminDashboard() {
 
   return (
     <div className="relative min-h-screen">
-      <div className="pointer-events-none fixed inset-0 bg-arena" />
+      <div className="pointer-events-none fixed inset-0 bg-royale" />
       <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <div className="flex items-center gap-2">

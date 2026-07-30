@@ -32,7 +32,7 @@ const features = [
 function Landing() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-background">
-      <div className="pointer-events-none absolute inset-0 bg-arena" />
+      <div className="pointer-events-none absolute inset-0 bg-royale" />
       <div className="relative mx-auto flex min-h-screen max-w-5xl flex-col px-5 py-10">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -57,7 +57,7 @@ function Landing() {
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
             Enter tournaments, climb the leaderboard, invite your squad and withdraw your winnings
-            over UPI — all in one arena.
+            over UPI — all in one place.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg" variant="glow">

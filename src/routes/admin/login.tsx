@@ -58,7 +58,7 @@ function AdminLogin() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-10">
-      <div className="pointer-events-none absolute inset-0 bg-arena" />
+      <div className="pointer-events-none absolute inset-0 bg-royale" />
       <div className="relative w-full max-w-md">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2">
           <CoinIcon className="h-9 w-9" />

@@ -36,7 +36,7 @@ function TermsPage() {
 
   return (
     <div className="relative min-h-screen">
-      <div className="pointer-events-none absolute inset-0 bg-arena" />
+      <div className="pointer-events-none absolute inset-0 bg-royale" />
       <div className="relative mx-auto max-w-2xl px-5 py-10">
         <Link to="/" className="flex items-center gap-2">
           <CoinIcon className="h-7 w-7" />
