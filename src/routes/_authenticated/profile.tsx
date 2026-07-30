@@ -16,7 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { CoinAmount } from "@/components/CoinIcon";
-import { Camera, FileText, LifeBuoy, LogOut, KeyRound } from "lucide-react";
+import { Camera, FileText, LifeBuoy, LogOut, KeyRound, Send, Mail, MessageCircle } from "lucide-react";
 import { formatDateOnly } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -174,33 +174,53 @@ function ProfilePage() {
             <DialogTitle>Customer support</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 text-sm">
-            <a
-              href="https://t.me/esportsroyale_support"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block rounded-md border border-border bg-secondary px-3 py-2 hover:text-primary"
+            <Button
+              asChild
+              variant="glow"
+              className="w-full justify-start gap-3 rounded-xl py-6 text-sm font-semibold"
             >
-              Telegram: @esportsroyale_support
-            </a>
-            {settings?.support_email && (
-              <a
-                href={`mailto:${settings.support_email}`}
-                className="block rounded-md border border-border bg-secondary px-3 py-2 hover:text-primary"
-              >
-                Email: {settings.support_email}
+              <a href="https://t.me/esportsroyale_support" target="_blank" rel="noopener noreferrer">
+                <Send className="h-5 w-5" />
+                Chat on Telegram
+                <span className="ml-auto text-xs opacity-80">@esportsroyale_support</span>
               </a>
+            </Button>
+            {settings?.support_email && (
+              <Button
+                asChild
+                variant="outline"
+                className="w-full justify-start gap-3 rounded-xl border-primary/40 py-6 text-sm font-semibold"
+              >
+                <a href={`mailto:${settings.support_email}`}>
+                  <Mail className="h-5 w-5 text-primary" />
+                  Email support
+                  <span className="ml-auto truncate text-xs text-muted-foreground">
+                    {settings.support_email}
+                  </span>
+                </a>
+              </Button>
             )}
             {settings?.support_whatsapp && (
-              <a
-                href={`https://wa.me/${settings.support_whatsapp.replace(/[^0-9]/g, "")}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block rounded-md border border-border bg-secondary px-3 py-2 hover:text-primary"
+              <Button
+                asChild
+                variant="outline"
+                className="w-full justify-start gap-3 rounded-xl border-primary/40 py-6 text-sm font-semibold"
               >
-                WhatsApp: {settings.support_whatsapp}
-              </a>
+                <a
+                  href={`https://wa.me/91${settings.support_whatsapp.replace(/[^0-9]/g, "").slice(-10)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageCircle className="h-5 w-5 text-primary" />
+                  WhatsApp us
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    {settings.support_whatsapp}
+                  </span>
+                </a>
+              </Button>
             )}
           </div>
+
         </DialogContent>
       </Dialog>
 
