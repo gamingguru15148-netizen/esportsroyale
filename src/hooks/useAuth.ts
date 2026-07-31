@@ -90,3 +90,15 @@ export function useSettings() {
 export async function signOutEverywhere() {
   await supabase.auth.signOut();
 }
+
+export function useTaskProofUrl(path: string | null | undefined) {
+  return useQuery({
+    queryKey: ["task-proof", path],
+    enabled: Boolean(path),
+    staleTime: 1000 * 60 * 30,
+    queryFn: async () => {
+      const { data } = await supabase.storage.from("task-proofs").createSignedUrl(path!, 60 * 60);
+      return data?.signedUrl ?? null;
+    },
+  });
+}

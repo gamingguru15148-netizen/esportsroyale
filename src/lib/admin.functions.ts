@@ -275,6 +275,8 @@ export const saveTask = createServerFn({ method: "POST" })
         id: z.string().uuid().optional().nullable(),
         title: z.string().trim().min(2).max(80),
         description: z.string().trim().max(500).optional().nullable(),
+        steps: z.string().trim().max(2000).optional().nullable(),
+        example_image_path: z.string().trim().max(300).optional().nullable(),
         reward_coins: z.number().int().min(0).max(100000),
         link: z.string().trim().max(300).optional().nullable(),
         active: z.boolean(),
