@@ -195,6 +195,7 @@ export type Database = {
           created_at: string
           id: string
           proof: string | null
+          proof_image_path: string | null
           reviewed_at: string | null
           status: string
           task_id: string
@@ -204,6 +205,7 @@ export type Database = {
           created_at?: string
           id?: string
           proof?: string | null
+          proof_image_path?: string | null
           reviewed_at?: string | null
           status?: string
           task_id: string
@@ -213,6 +215,7 @@ export type Database = {
           created_at?: string
           id?: string
           proof?: string | null
+          proof_image_path?: string | null
           reviewed_at?: string | null
           status?: string
           task_id?: string
@@ -233,27 +236,33 @@ export type Database = {
           active: boolean
           created_at: string
           description: string | null
+          example_image_path: string | null
           id: string
           link: string | null
           reward_coins: number
+          steps: string | null
           title: string
         }
         Insert: {
           active?: boolean
           created_at?: string
           description?: string | null
+          example_image_path?: string | null
           id?: string
           link?: string | null
           reward_coins?: number
+          steps?: string | null
           title: string
         }
         Update: {
           active?: boolean
           created_at?: string
           description?: string | null
+          example_image_path?: string | null
           id?: string
           link?: string | null
           reward_coins?: number
+          steps?: string | null
           title?: string
         }
         Relationships: []
