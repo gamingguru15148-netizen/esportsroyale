@@ -172,7 +172,11 @@ export const submitTask = createServerFn({ method: "POST" })
     z
       .object({
         taskId: z.string().uuid(),
-        proof: z.string().trim().min(3, "Add proof of completion").max(500),
+        proof: z.string().trim().max(500).optional().nullable(),
+        proofImagePath: z.string().trim().max(300).optional().nullable(),
+      })
+      .refine((v) => (v.proof && v.proof.length >= 3) || !!v.proofImagePath, {
+        message: "Add a screenshot or written proof",
       })
       .parse(d),
   )
@@ -185,12 +189,16 @@ export const submitTask = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!task || !task.active) return { ok: false as const, error: "This task is no longer active." };
 
-    const { error } = await supabaseAdmin
-      .from("task_submissions")
-      .insert({ task_id: data.taskId, user_id: context.userId, proof: data.proof });
+    const { error } = await supabaseAdmin.from("task_submissions").insert({
+      task_id: data.taskId,
+      user_id: context.userId,
+      proof: data.proof || null,
+      proof_image_path: data.proofImagePath || null,
+    });
     if (error) return { ok: false as const, error: "You already submitted this task." };
     return { ok: true as const };
   });
+
 
 export const changePassword = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
