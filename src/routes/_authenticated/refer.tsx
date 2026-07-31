@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, useSession, useSettings } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+
 import { CoinAmount } from "@/components/CoinIcon";
 import { Copy, Share2, UserPlus } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
@@ -41,10 +41,7 @@ function ReferPage() {
     },
   });
 
-  const link =
-    typeof window !== "undefined" && profile
-      ? `${window.location.origin}/auth?mode=register&ref=${profile.referral_code}`
-      : "";
+  const code = profile?.referral_code ?? "";
 
   async function copy(text: string) {
     await navigator.clipboard.writeText(text);
@@ -52,10 +49,11 @@ function ReferPage() {
   }
 
   async function share() {
+    const text = `Join me on Esports Royale! Use my referral code: ${code}`;
     if (navigator.share) {
-      await navigator.share({ title: "Esports Royale", text: "Join me on Esports Royale!", url: link });
+      await navigator.share({ title: "Esports Royale", text });
     } else {
-      await copy(link);
+      await copy(code);
     }
   }
 
@@ -73,21 +71,24 @@ function ReferPage() {
       </div>
 
       <div className="glass-panel rounded-xl p-4">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Your code</p>
-        <p className="font-display text-2xl font-black tracking-[0.2em] text-accent">
-          {profile?.referral_code ?? "—"}
+        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Your referral code</p>
+        <p className="font-display text-3xl font-black tracking-[0.2em] text-accent">
+          {code || "—"}
+        </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Your friend enters this code while registering.
         </p>
 
-        <div className="mt-4 flex gap-2">
-          <Input readOnly value={link} className="text-xs" />
-          <Button variant="secondary" size="icon" onClick={() => copy(link)} aria-label="Copy link">
-            <Copy className="h-4 w-4" />
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <Button variant="secondary" onClick={() => copy(code)} disabled={!code}>
+            <Copy className="h-4 w-4" /> Copy code
+          </Button>
+          <Button variant="glow" onClick={share} disabled={!code}>
+            <Share2 className="h-4 w-4" /> Share
           </Button>
         </div>
-        <Button variant="glow" className="mt-3 w-full" onClick={share}>
-          <Share2 className="h-4 w-4" /> Share link
-        </Button>
       </div>
+
 
       <div className="grid grid-cols-2 gap-3">
         <div className="glass-panel rounded-xl p-4 text-center">
