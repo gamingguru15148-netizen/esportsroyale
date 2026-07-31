@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect, Link, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Gamepad2, Trophy, Users, ListChecks, Wallet, User } from "lucide-react";
+import { Gamepad2, Trophy, Users, ListChecks, Wallet, User, ArrowLeft } from "lucide-react";
 import { CoinAmount, CoinIcon } from "@/components/CoinIcon";
 import { useProfile } from "@/hooks/useAuth";
 
