@@ -180,25 +180,28 @@ function AdminDashboard() {
               <h3 className="font-display text-sm font-bold">Submissions</h3>
               {d.submissions.length === 0 && <Empty text="No submissions yet." />}
               {d.submissions.map((s) => (
-                <Row
-                  key={s.id}
-                  title={`${usernameOf.get(s.user_id) ?? "User"} · ${
-                    d.tasks.find((t) => t.id === s.task_id)?.title ?? "Task"
-                  }`}
-                  subtitle={`${s.proof ?? "No proof"} · ${formatDateTime(s.created_at)}`}
-                  status={s.status}
-                  onApprove={async () => {
-                    const r = await reviewTaskSubmission({ data: { id: s.id, approve: true } });
-                    r.ok ? toast.success("Approved") : toast.error(r.error);
-                    refresh();
-                  }}
-                  onReject={async () => {
-                    const r = await reviewTaskSubmission({ data: { id: s.id, approve: false } });
-                    r.ok ? toast.success("Rejected") : toast.error(r.error);
-                    refresh();
-                  }}
-                />
+                <div key={s.id} className="space-y-1">
+                  <Row
+                    title={`${usernameOf.get(s.user_id) ?? "User"} · ${
+                      d.tasks.find((t) => t.id === s.task_id)?.title ?? "Task"
+                    }`}
+                    subtitle={`${s.proof ?? "No note"} · ${formatDateTime(s.created_at)}`}
+                    status={s.status}
+                    onApprove={async () => {
+                      const r = await reviewTaskSubmission({ data: { id: s.id, approve: true } });
+                      r.ok ? toast.success("Approved") : toast.error(r.error);
+                      refresh();
+                    }}
+                    onReject={async () => {
+                      const r = await reviewTaskSubmission({ data: { id: s.id, approve: false } });
+                      r.ok ? toast.success("Rejected") : toast.error(r.error);
+                      refresh();
+                    }}
+                  />
+                  {s.proof_image_path && <ProofPreview path={s.proof_image_path} />}
+                </div>
               ))}
+
             </section>
           </TabsContent>
 
