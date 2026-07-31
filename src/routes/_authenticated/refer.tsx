@@ -123,7 +123,7 @@ function ReferPage() {
                     : "bg-secondary text-muted-foreground"
                 }`}
               >
-                {r.status === "rewarded" ? `+${bonus} coins` : "Awaiting first deposit"}
+                {r.status === "rewarded" ? `+${bonus} coins` : "Awaiting ₹10 deposit"}
               </span>
             </div>
           );
