@@ -51,17 +51,19 @@ export const reviewDeposit = createServerFn({ method: "POST" })
       _description: `Deposit approved`,
     });
 
-    // First deposit -> pay the referral bonus to both sides
+    // Referral bonus: only on a qualifying deposit of 10 or more
     const { data: profile } = await supabaseAdmin
       .from("profiles")
       .select("id, has_deposited, referred_by, username")
       .eq("id", deposit.user_id)
       .maybeSingle();
 
-    if (profile && !profile.has_deposited) {
-      await supabaseAdmin.from("profiles").update({ has_deposited: true }).eq("id", profile.id);
+    if (profile) {
+      if (!profile.has_deposited) {
+        await supabaseAdmin.from("profiles").update({ has_deposited: true }).eq("id", profile.id);
+      }
 
-      if (profile.referred_by) {
+      if (profile.referred_by && deposit.amount >= 10) {
         const { data: settings } = await supabaseAdmin
           .from("app_settings")
           .select("referral_bonus")
@@ -80,13 +82,13 @@ export const reviewDeposit = createServerFn({ method: "POST" })
             _user_id: profile.referred_by,
             _amount: bonus,
             _type: "referral_bonus",
-            _description: `Referral bonus — ${profile.username} made their first deposit`,
+            _description: `Referral bonus — ${profile.username} deposited 10 or more`,
           });
           await supabaseAdmin.rpc("add_coins", {
             _user_id: profile.id,
             _amount: bonus,
             _type: "referral_bonus",
-            _description: "Referral bonus — first deposit",
+            _description: "Referral bonus — deposit of 10 or more",
           });
           if (referral) {
             await supabaseAdmin
@@ -97,6 +99,7 @@ export const reviewDeposit = createServerFn({ method: "POST" })
         }
       }
     }
+
 
     return { ok: true as const };
   });
