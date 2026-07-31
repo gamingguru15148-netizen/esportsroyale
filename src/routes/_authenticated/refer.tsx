@@ -41,10 +41,7 @@ function ReferPage() {
     },
   });
 
-  const link =
-    typeof window !== "undefined" && profile
-      ? `${window.location.origin}/auth?mode=register&ref=${profile.referral_code}`
-      : "";
+  const code = profile?.referral_code ?? "";
 
   async function copy(text: string) {
     await navigator.clipboard.writeText(text);
@@ -52,10 +49,11 @@ function ReferPage() {
   }
 
   async function share() {
+    const text = `Join me on Esports Royale! Use my referral code: ${code}`;
     if (navigator.share) {
-      await navigator.share({ title: "Esports Royale", text: "Join me on Esports Royale!", url: link });
+      await navigator.share({ title: "Esports Royale", text });
     } else {
-      await copy(link);
+      await copy(code);
     }
   }
 
