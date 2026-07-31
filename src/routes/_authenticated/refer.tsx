@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, useSession, useSettings } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+
 import { CoinAmount } from "@/components/CoinIcon";
 import { Copy, Share2, UserPlus } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
