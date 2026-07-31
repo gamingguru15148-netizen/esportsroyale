@@ -25,6 +25,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CoinIcon } from "@/components/CoinIcon";
+import { useAssetUrl, useTaskProofUrl } from "@/hooks/useAuth";
 import { formatDateTime } from "@/lib/format";
 import { LogOut } from "lucide-react";
 
@@ -583,6 +584,16 @@ function ResultsManager({
         );
       })}
     </div>
+  );
+}
+
+function ProofPreview({ path }: { path: string }) {
+  const { data: url } = useTaskProofUrl(path);
+  if (!url) return null;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="ml-1 inline-block">
+      <img src={url} alt="Submitted proof screenshot" className="h-20 w-20 rounded-md object-cover" />
+    </a>
   );
 }
 
