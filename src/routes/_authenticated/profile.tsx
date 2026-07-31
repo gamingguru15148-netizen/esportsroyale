@@ -188,13 +188,13 @@ function ProfilePage() {
             {settings?.support_email && (
               <Button
                 asChild
-                variant="outline"
-                className="w-full justify-start gap-3 rounded-xl border-primary/40 py-6 text-sm font-semibold"
+                variant="glow"
+                className="w-full justify-start gap-3 rounded-xl py-6 text-sm font-semibold"
               >
                 <a href={`mailto:${settings.support_email}`}>
-                  <Mail className="h-5 w-5 text-primary" />
+                  <Mail className="h-5 w-5" />
                   Email support
-                  <span className="ml-auto truncate text-xs text-muted-foreground">
+                  <span className="ml-auto truncate text-xs opacity-80">
                     {settings.support_email}
                   </span>
                 </a>
@@ -203,17 +203,17 @@ function ProfilePage() {
             {settings?.support_whatsapp && (
               <Button
                 asChild
-                variant="outline"
-                className="w-full justify-start gap-3 rounded-xl border-primary/40 py-6 text-sm font-semibold"
+                variant="glow"
+                className="w-full justify-start gap-3 rounded-xl py-6 text-sm font-semibold"
               >
                 <a
                   href={`https://wa.me/91${settings.support_whatsapp.replace(/[^0-9]/g, "").slice(-10)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <MessageCircle className="h-5 w-5 text-primary" />
+                  <MessageCircle className="h-5 w-5" />
                   WhatsApp us
-                  <span className="ml-auto text-xs text-muted-foreground">
+                  <span className="ml-auto text-xs opacity-80">
                     {settings.support_whatsapp}
                   </span>
                 </a>

@@ -67,8 +67,9 @@ function ReferPage() {
         <h1 className="font-display text-2xl font-black tracking-wide">Refer &amp; Earn</h1>
         <p className="text-sm text-muted-foreground">
           You get <span className="text-accent">{bonus} coins</span> and your friend gets{" "}
-          <span className="text-accent">{bonus} coins</span> on their first approved deposit.
+          <span className="text-accent">{bonus} coins</span> when they deposit ₹10 or more.
         </p>
+
       </div>
 
       <div className="glass-panel rounded-xl p-4">
@@ -122,7 +123,7 @@ function ReferPage() {
                     : "bg-secondary text-muted-foreground"
                 }`}
               >
-                {r.status === "rewarded" ? `+${bonus} coins` : "Awaiting first deposit"}
+                {r.status === "rewarded" ? `+${bonus} coins` : "Awaiting ₹10 deposit"}
               </span>
             </div>
           );

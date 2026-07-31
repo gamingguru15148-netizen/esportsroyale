@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect, Link, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Gamepad2, Trophy, Users, ListChecks, Wallet, User } from "lucide-react";
+import { Gamepad2, Trophy, Users, ListChecks, Wallet, User, ArrowLeft } from "lucide-react";
 import { CoinAmount, CoinIcon } from "@/components/CoinIcon";
 import { useProfile } from "@/hooks/useAuth";
 
@@ -31,19 +31,30 @@ function AppLayout() {
     <div className="relative min-h-screen bg-background">
       <div className="pointer-events-none fixed inset-0 bg-royale" />
       <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
+        <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-4">
+          {pathname !== "/play" && (
+            <button
+              type="button"
+              onClick={() => window.history.back()}
+              aria-label="Go back"
+              className="-ml-1 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-secondary text-foreground transition-colors hover:text-primary"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </button>
+          )}
           <Link to="/play" className="flex items-center gap-2">
             <CoinIcon className="h-7 w-7" />
             <span className="font-display text-sm font-bold tracking-widest">ESPORTS ROYALE</span>
           </Link>
           <Link
             to="/wallet"
-            className="flex items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1.5"
+            className="ml-auto flex items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1.5"
           >
             <CoinAmount value={profile?.coins} className="text-sm text-accent" />
           </Link>
         </div>
       </header>
+
 
       <main className="relative mx-auto w-full max-w-3xl px-4 pb-28 pt-5">
         <Outlet />
