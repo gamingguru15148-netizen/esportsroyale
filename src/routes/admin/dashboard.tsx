@@ -591,20 +591,43 @@ function TaskManager({
     id: string;
     title: string;
     description: string | null;
+    steps: string | null;
+    example_image_path: string | null;
     reward_coins: number;
     link: string | null;
     active: boolean;
   }>;
   onDone: () => void;
 }) {
-  const [form, setForm] = useState({
+  const emptyForm = {
     id: "",
     title: "",
-    description: "",
+    steps: "",
+    example_image_path: "",
     reward_coins: 5,
     link: "",
     active: true,
-  });
+  };
+  const [form, setForm] = useState(emptyForm);
+  const [uploading, setUploading] = useState(false);
+  const { data: exampleUrl } = useAssetUrl(form.example_image_path || null);
+
+  async function uploadExample(file: File) {
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
+      const path = `task-examples/${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from("app-assets").upload(path, file, { upsert: true });
+      if (error) {
+        toast.error("Upload failed");
+        return;
+      }
+      setForm((f) => ({ ...f, example_image_path: path }));
+      toast.success("Example image uploaded");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   return (
     <div className="space-y-3">
@@ -612,11 +635,32 @@ function TaskManager({
         <h3 className="font-display text-sm font-bold">{form.id ? "Edit task" : "New task"}</h3>
         <Field label="Title" value={form.title} onChange={(v) => setForm({ ...form, title: v })} />
         <div className="space-y-2">
-          <Label>Description</Label>
+          <Label>Steps (one step per line)</Label>
           <Textarea
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
+            rows={5}
+            placeholder={"Install the app from the link\nRegister with your phone number\nUpload a screenshot of your account"}
+            value={form.steps}
+            onChange={(e) => setForm({ ...form, steps: e.target.value })}
           />
+        </div>
+        <div className="space-y-2">
+          <Label>Example submission image</Label>
+          <Input
+            type="file"
+            accept="image/*"
+            disabled={uploading}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) uploadExample(f);
+            }}
+          />
+          {exampleUrl && (
+            <img
+              src={exampleUrl}
+              alt="Example submission preview"
+              className="h-24 w-24 rounded-lg object-cover"
+            />
+          )}
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field
@@ -641,7 +685,9 @@ function TaskManager({
               data: {
                 id: form.id || null,
                 title: form.title,
-                description: form.description || null,
+                description: null,
+                steps: form.steps || null,
+                example_image_path: form.example_image_path || null,
                 reward_coins: Number(form.reward_coins),
                 link: form.link || null,
                 active: form.active,
@@ -652,7 +698,7 @@ function TaskManager({
               return;
             }
             toast.success("Task saved");
-            setForm({ id: "", title: "", description: "", reward_coins: 5, link: "", active: true });
+            setForm(emptyForm);
             onDone();
           }}
         >
@@ -676,7 +722,8 @@ function TaskManager({
                 setForm({
                   id: t.id,
                   title: t.title,
-                  description: t.description ?? "",
+                  steps: t.steps ?? t.description ?? "",
+                  example_image_path: t.example_image_path ?? "",
                   reward_coins: t.reward_coins,
                   link: t.link ?? "",
                   active: t.active,
@@ -702,6 +749,7 @@ function TaskManager({
     </div>
   );
 }
+
 
 function UserRow({
   profile,
