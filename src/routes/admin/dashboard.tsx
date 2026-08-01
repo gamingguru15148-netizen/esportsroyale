@@ -214,7 +214,12 @@ function AdminDashboard() {
             ))}
           </TabsContent>
 
+          <TabsContent value="codes" className="mt-4">
+            <CodeManager codes={d.codes} claims={d.claims} onDone={refresh} />
+          </TabsContent>
+
           <TabsContent value="settings" className="mt-4 space-y-4">
+
             <SettingsManager settings={d.settings} rewards={d.rewards} onDone={refresh} />
           </TabsContent>
         </Tabs>
@@ -835,6 +840,7 @@ function SettingsManager({
     support_whatsapp: string | null;
     terms: string | null;
     min_withdraw: number;
+    min_deposit: number;
     referral_bonus: number;
   } | null;
   rewards: Array<{ id: string; board: string; rank: number; reward_coins: number }>;
@@ -846,6 +852,8 @@ function SettingsManager({
     support_whatsapp: settings?.support_whatsapp ?? "",
     terms: settings?.terms ?? "",
     min_withdraw: settings?.min_withdraw ?? 30,
+    min_deposit: settings?.min_deposit ?? 10,
+
     referral_bonus: settings?.referral_bonus ?? 5,
   });
   const [reward, setReward] = useState({ board: "players", rank: 1, reward_coins: 100 });
@@ -890,6 +898,12 @@ function SettingsManager({
             onChange={(v) => setForm({ ...form, min_withdraw: Number(v || 0) })}
           />
           <Field
+            label="Min deposit"
+            value={String(form.min_deposit)}
+            onChange={(v) => setForm({ ...form, min_deposit: Number(v || 0) })}
+          />
+
+          <Field
             label="Referral bonus"
             value={String(form.referral_bonus)}
             onChange={(v) => setForm({ ...form, referral_bonus: Number(v || 0) })}
@@ -914,6 +928,8 @@ function SettingsManager({
                 support_whatsapp: form.support_whatsapp || null,
                 terms: form.terms || null,
                 min_withdraw: Number(form.min_withdraw),
+                min_deposit: Number(form.min_deposit),
+
                 referral_bonus: Number(form.referral_bonus),
               },
             });
