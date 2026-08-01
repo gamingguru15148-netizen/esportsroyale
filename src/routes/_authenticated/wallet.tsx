@@ -89,12 +89,36 @@ function WalletPage() {
     },
   });
 
-  async function onDeposit() {
-    const value = Number(amount);
-    if (!Number.isInteger(value) || value < 10) {
-      toast.error("Minimum deposit is 10 coins.");
+  async function onRedeem() {
+    const value = code.trim();
+    if (value.length < 3) {
+      toast.error("Enter a valid code.");
       return;
     }
+    setBusy(true);
+    try {
+      const res = await redeemCode({ data: { code: value } });
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success(`Code redeemed — ${res.amount} coins added.`);
+      setCode("");
+      queryClient.invalidateQueries();
+    } catch {
+      toast.error("Could not redeem this code.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onDeposit() {
+    const value = Number(amount);
+    if (!Number.isInteger(value) || value < minDeposit) {
+      toast.error(`Minimum deposit is ${minDeposit} coins.`);
+      return;
+    }
+
     setBusy(true);
     try {
       const res = await submitDeposit({ data: { amount: value, utr: utr.trim() } });
