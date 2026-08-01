@@ -153,10 +153,14 @@ function TasksPage() {
         const file = files[task.id];
         return (
           <article key={task.id} className="glass-panel rounded-xl p-4">
-            <div className="flex items-start justify-between gap-3">
+            <div>
               <h2 className="font-display text-base font-bold">{task.title}</h2>
-              <CoinAmount value={task.reward_coins} className="text-accent" />
+              <div className="mt-1 flex items-center gap-1.5 text-sm">
+                <span className="text-muted-foreground">Reward:</span>
+                <CoinAmount value={task.reward_coins} className="text-accent" />
+              </div>
             </div>
+
 
             {steps.length > 0 ? (
               <ol className="mt-2 space-y-1.5">
