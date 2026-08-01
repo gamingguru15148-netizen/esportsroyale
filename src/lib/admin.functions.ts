@@ -445,3 +445,44 @@ export const uploadQrPath = createServerFn({ method: "POST" })
     await supabaseAdmin.from("app_settings").update({ upi_qr_url: data.path }).eq("id", 1);
     return { ok: true as const };
   });
+
+export const saveRedeemCode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        id: z.string().uuid().optional().nullable(),
+        code: z.string().trim().min(3).max(40),
+        amount: z.number().int().min(1).max(1000000),
+        max_claims: z.number().int().min(1).max(1000000),
+        min_deposit: z.number().int().min(0).max(1000000),
+        active: z.boolean(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const payload = {
+      code: data.code.toUpperCase(),
+      amount: data.amount,
+      max_claims: data.max_claims,
+      min_deposit: data.min_deposit,
+      active: data.active,
+    };
+    const { error } = data.id
+      ? await supabaseAdmin.from("redeem_codes").update(payload).eq("id", data.id)
+      : await supabaseAdmin.from("redeem_codes").insert(payload);
+    if (error) return { ok: false as const, error: "That code already exists." };
+    return { ok: true as const };
+  });
+
+export const deleteRedeemCode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("redeem_codes").delete().eq("id", data.id);
+    return { ok: true as const };
+  });
