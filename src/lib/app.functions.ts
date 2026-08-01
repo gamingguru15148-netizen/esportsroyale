@@ -233,3 +233,71 @@ export const changePassword = createServerFn({ method: "POST" })
     if (error) return { ok: false as const, error: "Could not update password." };
     return { ok: true as const };
   });
+
+export const redeemCode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ code: z.string().trim().min(3, "Enter a code").max(40) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const code = data.code.toUpperCase();
+
+    const { data: row } = await supabaseAdmin
+      .from("redeem_codes")
+      .select("*")
+      .eq("code", code)
+      .maybeSingle();
+    if (!row || !row.active) return { ok: false as const, error: "This code is not valid." };
+
+    const { data: mine } = await supabaseAdmin
+      .from("redeem_claims")
+      .select("id")
+      .eq("code_id", row.id)
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (mine) return { ok: false as const, error: "You already used this code." };
+
+    const { count } = await supabaseAdmin
+      .from("redeem_claims")
+      .select("id", { count: "exact", head: true })
+      .eq("code_id", row.id);
+    if ((count ?? 0) >= row.max_claims)
+      return { ok: false as const, error: "This code has been fully claimed." };
+
+    if (row.min_deposit > 0) {
+      const { data: deposits } = await supabaseAdmin
+        .from("deposits")
+        .select("amount")
+        .eq("user_id", context.userId)
+        .eq("status", "approved");
+      const total = (deposits ?? []).reduce((sum, d) => sum + (d.amount ?? 0), 0);
+      if (total < row.min_deposit)
+        return {
+          ok: false as const,
+          error: `Deposit ₹${row.min_deposit} in total to unlock this code.`,
+        };
+    }
+
+    const { error: claimError } = await supabaseAdmin
+      .from("redeem_claims")
+      .insert({ code_id: row.id, user_id: context.userId, amount: row.amount });
+    if (claimError) return { ok: false as const, error: "You already used this code." };
+
+    const { error: coinError } = await supabaseAdmin.rpc("add_coins", {
+      _user_id: context.userId,
+      _amount: row.amount,
+      _type: "code",
+      _description: `Redeem code ${row.code}`,
+    });
+    if (coinError) {
+      await supabaseAdmin
+        .from("redeem_claims")
+        .delete()
+        .eq("code_id", row.id)
+        .eq("user_id", context.userId);
+      return { ok: false as const, error: "Could not credit coins. Try again." };
+    }
+
+    return { ok: true as const, amount: row.amount };
+  });

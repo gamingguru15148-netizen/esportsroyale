@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAssetUrl, useProfile, useSession, useSettings } from "@/hooks/useAuth";
-import { submitDeposit, requestWithdraw } from "@/lib/app.functions";
+import { submitDeposit, requestWithdraw, redeemCode } from "@/lib/app.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { CoinAmount, CoinIcon } from "@/components/CoinIcon";
 import { formatDateTime } from "@/lib/format";
-import { ArrowDownToLine, ArrowUpFromLine, Copy, Timer } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Copy, Gift, Timer } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/wallet")({
   head: () => ({
@@ -46,8 +46,11 @@ function WalletPage() {
   const [wAmount, setWAmount] = useState("");
   const [upiId, setUpiId] = useState("");
   const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState("");
 
   const minWithdraw = settings?.min_withdraw ?? 30;
+  const minDeposit = settings?.min_deposit ?? 10;
+
 
   useEffect(() => {
     if (!depositOpen) return;
@@ -86,12 +89,36 @@ function WalletPage() {
     },
   });
 
-  async function onDeposit() {
-    const value = Number(amount);
-    if (!Number.isInteger(value) || value < 10) {
-      toast.error("Minimum deposit is 10 coins.");
+  async function onRedeem() {
+    const value = code.trim();
+    if (value.length < 3) {
+      toast.error("Enter a valid code.");
       return;
     }
+    setBusy(true);
+    try {
+      const res = await redeemCode({ data: { code: value } });
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success(`Code redeemed — ${res.amount} coins added.`);
+      setCode("");
+      queryClient.invalidateQueries();
+    } catch {
+      toast.error("Could not redeem this code.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onDeposit() {
+    const value = Number(amount);
+    if (!Number.isInteger(value) || value < minDeposit) {
+      toast.error(`Minimum deposit is ${minDeposit} coins.`);
+      return;
+    }
+
     setBusy(true);
     try {
       const res = await submitDeposit({ data: { amount: value, utr: utr.trim() } });
@@ -148,7 +175,7 @@ function WalletPage() {
             {(profile?.coins ?? 0).toLocaleString("en-IN")}
           </span>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3">
+        <div className="mt-5 grid grid-cols-3 gap-2">
           <Button variant="glow" onClick={() => setDepositOpen(true)}>
             <ArrowDownToLine className="h-4 w-4" /> Add
           </Button>
@@ -157,8 +184,36 @@ function WalletPage() {
               <ArrowUpFromLine className="h-4 w-4" /> Withdraw
             </a>
           </Button>
+          <Button variant="outline" asChild>
+            <a href="#code">
+              <Gift className="h-4 w-4" /> Code
+            </a>
+          </Button>
         </div>
       </div>
+
+      <section id="code" className="glass-panel space-y-3 rounded-xl p-4">
+        <h2 className="font-display text-sm font-bold tracking-wide">Redeem a code</h2>
+        <p className="text-xs text-muted-foreground">
+          Enter a code shared by the admins to get free coins. Some codes unlock only after you have
+          deposited a set amount.
+        </p>
+        <div className="space-y-2">
+          <Label htmlFor="code">Code</Label>
+          <Input
+            id="code"
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+            placeholder="ROYALE50"
+            className="tracking-widest"
+          />
+        </div>
+        <Button className="w-full" variant="glow" disabled={busy} onClick={onRedeem}>
+          Redeem code
+        </Button>
+      </section>
+
+
 
       <section id="withdraw" className="glass-panel space-y-3 rounded-xl p-4">
         <h2 className="font-display text-sm font-bold tracking-wide">Withdraw</h2>
@@ -251,7 +306,9 @@ function WalletPage() {
           <DialogHeader>
             <DialogTitle>Add coins</DialogTitle>
             <DialogDescription>
-              Pay to the UPI below, then submit your UTR number. Coins are credited after review.
+              Minimum deposit is ₹{minDeposit}. Pay to the UPI below, then submit your UTR number.
+              Coins are credited after review.
+
             </DialogDescription>
           </DialogHeader>
 

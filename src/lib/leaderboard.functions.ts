@@ -51,6 +51,7 @@ export const getLeaderboard = createServerFn({ method: "GET" })
           reward: rewardOf(board, index + 1),
         }));
 
+
     return {
       players: build(playerTotals, "players"),
       referrers: build(referrerTotals, "referrers"),

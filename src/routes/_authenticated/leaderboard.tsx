@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CoinAmount } from "@/components/CoinIcon";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useAvatarUrl } from "@/hooks/useAuth";
 import { getLeaderboard, type LeaderRow } from "@/lib/leaderboard.functions";
 import { Crown } from "lucide-react";
 
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/_authenticated/leaderboard")({
   head: () => ({
     meta: [
       { title: "Leaderboard — Esports Royale" },
-      { name: "description", content: "See the top players and top referrers and the coin rewards on offer." },
+      { name: "description", content: "See the top players and top referrers of the season." },
       { property: "og:title", content: "Leaderboard — Esports Royale" },
       { property: "og:description", content: "Top players and top referrers of the season." },
     ],
@@ -28,6 +29,10 @@ function LeaderboardPage() {
           Ranked from every recorded match result and rewarded referral.
         </p>
       </div>
+
+      <p className="glass-panel rounded-xl border border-primary/30 px-4 py-3 text-center text-sm font-semibold text-primary">
+        Leaderboard rewards are coming soon.
+      </p>
 
       <Tabs defaultValue="players">
         <TabsList className="grid w-full grid-cols-2">
@@ -67,20 +72,27 @@ function Board({ rows, unit, loading }: { rows: LeaderRow[]; unit: string; loadi
           >
             {i < 3 ? <Crown className="h-4 w-4" /> : i + 1}
           </span>
+          <PlayerAvatar path={row.avatar_url} username={row.username} />
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{row.username}</p>
             <p className="text-xs text-muted-foreground">
               {row.value.toLocaleString("en-IN")} {unit}
             </p>
           </div>
-          {row.reward > 0 && (
-            <div className="text-right">
-              <p className="text-[10px] uppercase tracking-wider text-muted-foreground">Reward</p>
-              <CoinAmount value={row.reward} className="text-sm text-accent" />
-            </div>
-          )}
         </li>
       ))}
     </ol>
+  );
+}
+
+function PlayerAvatar({ path, username }: { path: string | null; username: string }) {
+  const { data: url } = useAvatarUrl(path);
+  return (
+    <Avatar className="h-10 w-10 shrink-0 border border-primary/30">
+      {url && <AvatarImage src={url} alt={`${username} profile picture`} />}
+      <AvatarFallback className="bg-secondary text-xs font-bold">
+        {username.slice(0, 2).toUpperCase()}
+      </AvatarFallback>
+    </Avatar>
   );
 }
