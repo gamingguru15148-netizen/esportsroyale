@@ -18,6 +18,9 @@ import {
   saveSettings,
   saveLeaderboardReward,
   uploadQrPath,
+  saveRedeemCode,
+  deleteRedeemCode,
+
 } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
