@@ -306,7 +306,9 @@ function WalletPage() {
           <DialogHeader>
             <DialogTitle>Add coins</DialogTitle>
             <DialogDescription>
-              Pay to the UPI below, then submit your UTR number. Coins are credited after review.
+              Minimum deposit is ₹{minDeposit}. Pay to the UPI below, then submit your UTR number.
+              Coins are credited after review.
+
             </DialogDescription>
           </DialogHeader>
 
