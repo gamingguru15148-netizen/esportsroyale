@@ -115,7 +115,9 @@ function AdminDashboard() {
             <TabsTrigger value="results">Results</TabsTrigger>
             <TabsTrigger value="tasks">Tasks</TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
+            <TabsTrigger value="codes">Codes</TabsTrigger>
             <TabsTrigger value="settings">Settings</TabsTrigger>
+
           </TabsList>
 
           <TabsContent value="deposits" className="mt-4 space-y-2">
