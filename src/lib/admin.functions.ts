@@ -405,6 +405,8 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       submissions,
       settings,
       rewards,
+      codes,
+      claims,
     ] = await Promise.all([
       supabaseAdmin.from("profiles").select("*").order("created_at", { ascending: false }).limit(200),
       supabaseAdmin.from("deposits").select("*").order("created_at", { ascending: false }).limit(200),
@@ -423,6 +425,8 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         .limit(200),
       supabaseAdmin.from("app_settings").select("*").eq("id", 1).maybeSingle(),
       supabaseAdmin.from("leaderboard_rewards").select("*").order("rank", { ascending: true }),
+      supabaseAdmin.from("redeem_codes").select("*").order("created_at", { ascending: false }).limit(200),
+      supabaseAdmin.from("redeem_claims").select("code_id, user_id").limit(2000),
     ]);
 
     return {
@@ -435,7 +439,10 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       submissions: submissions.data ?? [],
       settings: settings.data ?? null,
       rewards: rewards.data ?? [],
+      codes: codes.data ?? [],
+      claims: claims.data ?? [],
     };
+
   });
 
 export const uploadQrPath = createServerFn({ method: "POST" })
