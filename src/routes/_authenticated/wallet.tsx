@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAssetUrl, useProfile, useSession, useSettings } from "@/hooks/useAuth";
-import { submitDeposit, requestWithdraw } from "@/lib/app.functions";
+import { submitDeposit, requestWithdraw, redeemCode } from "@/lib/app.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { CoinAmount, CoinIcon } from "@/components/CoinIcon";
 import { formatDateTime } from "@/lib/format";
-import { ArrowDownToLine, ArrowUpFromLine, Copy, Timer } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Copy, Gift, Timer } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/wallet")({
   head: () => ({
@@ -46,8 +46,11 @@ function WalletPage() {
   const [wAmount, setWAmount] = useState("");
   const [upiId, setUpiId] = useState("");
   const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState("");
 
   const minWithdraw = settings?.min_withdraw ?? 30;
+  const minDeposit = settings?.min_deposit ?? 10;
+
 
   useEffect(() => {
     if (!depositOpen) return;
