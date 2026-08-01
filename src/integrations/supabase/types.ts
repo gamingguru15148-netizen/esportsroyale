@@ -17,6 +17,7 @@ export type Database = {
       app_settings: {
         Row: {
           id: number
+          min_deposit: number
           min_withdraw: number
           referral_bonus: number
           support_email: string | null
@@ -28,6 +29,7 @@ export type Database = {
         }
         Insert: {
           id?: number
+          min_deposit?: number
           min_withdraw?: number
           referral_bonus?: number
           support_email?: string | null
@@ -39,6 +41,7 @@ export type Database = {
         }
         Update: {
           id?: number
+          min_deposit?: number
           min_withdraw?: number
           referral_bonus?: number
           support_email?: string | null
@@ -147,6 +150,71 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      redeem_claims: {
+        Row: {
+          amount: number
+          code_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          code_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          code_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "redeem_claims_code_id_fkey"
+            columns: ["code_id"]
+            isOneToOne: false
+            referencedRelation: "redeem_codes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      redeem_codes: {
+        Row: {
+          active: boolean
+          amount: number
+          code: string
+          created_at: string
+          id: string
+          max_claims: number
+          min_deposit: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          amount?: number
+          code: string
+          created_at?: string
+          id?: string
+          max_claims?: number
+          min_deposit?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          amount?: number
+          code?: string
+          created_at?: string
+          id?: string
+          max_claims?: number
+          min_deposit?: number
+          updated_at?: string
+        }
+        Relationships: []
       }
       referrals: {
         Row: {
