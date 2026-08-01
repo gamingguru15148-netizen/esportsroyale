@@ -175,7 +175,7 @@ function WalletPage() {
             {(profile?.coins ?? 0).toLocaleString("en-IN")}
           </span>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3">
+        <div className="mt-5 grid grid-cols-3 gap-2">
           <Button variant="glow" onClick={() => setDepositOpen(true)}>
             <ArrowDownToLine className="h-4 w-4" /> Add
           </Button>
@@ -184,8 +184,36 @@ function WalletPage() {
               <ArrowUpFromLine className="h-4 w-4" /> Withdraw
             </a>
           </Button>
+          <Button variant="outline" asChild>
+            <a href="#code">
+              <Gift className="h-4 w-4" /> Code
+            </a>
+          </Button>
         </div>
       </div>
+
+      <section id="code" className="glass-panel space-y-3 rounded-xl p-4">
+        <h2 className="font-display text-sm font-bold tracking-wide">Redeem a code</h2>
+        <p className="text-xs text-muted-foreground">
+          Enter a code shared by the admins to get free coins. Some codes unlock only after you have
+          deposited a set amount.
+        </p>
+        <div className="space-y-2">
+          <Label htmlFor="code">Code</Label>
+          <Input
+            id="code"
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+            placeholder="ROYALE50"
+            className="tracking-widest"
+          />
+        </div>
+        <Button className="w-full" variant="glow" disabled={busy} onClick={onRedeem}>
+          Redeem code
+        </Button>
+      </section>
+
+
 
       <section id="withdraw" className="glass-panel space-y-3 rounded-xl p-4">
         <h2 className="font-display text-sm font-bold tracking-wide">Withdraw</h2>
