@@ -351,7 +351,9 @@ export const saveSettings = createServerFn({ method: "POST" })
         support_whatsapp: z.string().trim().max(40).optional().nullable(),
         terms: z.string().trim().max(20000).optional().nullable(),
         min_withdraw: z.number().int().min(1).max(100000),
+        min_deposit: z.number().int().min(1).max(100000),
         referral_bonus: z.number().int().min(0).max(10000),
+
       })
       .parse(d),
   )
