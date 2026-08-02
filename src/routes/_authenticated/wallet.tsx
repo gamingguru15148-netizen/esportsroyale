@@ -48,6 +48,14 @@ function WalletPage() {
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
 
+  const verified = profile?.email_verified ?? false;
+
+  function blockUnverified() {
+    if (verified) return false;
+    toast.error("Verify your email to unlock deposits, withdrawals and rewards.");
+    return true;
+  }
+
   const minWithdraw = settings?.min_withdraw ?? 30;
   const minDeposit = settings?.min_deposit ?? 10;
 
@@ -90,6 +98,7 @@ function WalletPage() {
   });
 
   async function onRedeem() {
+    if (blockUnverified()) return;
     const value = code.trim();
     if (value.length < 3) {
       toast.error("Enter a valid code.");
@@ -113,6 +122,7 @@ function WalletPage() {
   }
 
   async function onDeposit() {
+    if (blockUnverified()) return;
     const value = Number(amount);
     if (!Number.isInteger(value) || value < minDeposit) {
       toast.error(`Minimum deposit is ${minDeposit} coins.`);
@@ -139,6 +149,7 @@ function WalletPage() {
   }
 
   async function onWithdraw() {
+    if (blockUnverified()) return;
     const value = Number(wAmount);
     if (!Number.isInteger(value) || value < minWithdraw) {
       toast.error(`Minimum withdrawal is ${minWithdraw} coins.`);
@@ -176,7 +187,7 @@ function WalletPage() {
           </span>
         </div>
         <div className="mt-5 grid grid-cols-3 gap-2">
-          <Button variant="glow" onClick={() => setDepositOpen(true)}>
+          <Button variant="glow" disabled={!verified} onClick={() => setDepositOpen(true)}>
             <ArrowDownToLine className="h-4 w-4" /> Add
           </Button>
           <Button variant="outline" asChild>
@@ -208,7 +219,7 @@ function WalletPage() {
             className="tracking-widest"
           />
         </div>
-        <Button className="w-full" variant="glow" disabled={busy} onClick={onRedeem}>
+        <Button className="w-full" variant="glow" disabled={busy || !verified} onClick={onRedeem}>
           Redeem code
         </Button>
       </section>
@@ -237,7 +248,7 @@ function WalletPage() {
             placeholder="yourname@bank"
           />
         </div>
-        <Button className="w-full" variant="glow" disabled={busy} onClick={onWithdraw}>
+        <Button className="w-full" variant="glow" disabled={busy || !verified} onClick={onWithdraw}>
           Request withdrawal
         </Button>
       </section>

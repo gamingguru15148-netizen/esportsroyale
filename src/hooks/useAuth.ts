@@ -13,6 +13,9 @@ export type Profile = {
   referred_by: string | null;
   banned: boolean;
   has_deposited: boolean;
+  email_verified: boolean;
+  email_verified_at: string | null;
+  verification_sent_at: string | null;
   created_at: string;
 };
 

@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useSession, useAssetUrl, useTaskProofUrl } from "@/hooks/useAuth";
+import { useSession, useProfile, useAssetUrl, useTaskProofUrl } from "@/hooks/useAuth";
 import { submitTask } from "@/lib/app.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,6 +51,7 @@ function ProofThumb({ path }: { path: string }) {
 
 function TasksPage() {
   const { userId } = useSession();
+  const { data: profile } = useProfile();
   const queryClient = useQueryClient();
   const [proofs, setProofs] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Record<string, File>>({});
@@ -89,6 +90,10 @@ function TasksPage() {
   );
 
   async function onSubmit(taskId: string) {
+    if (!profile?.email_verified) {
+      toast.error("Verify your email to unlock task rewards.");
+      return;
+    }
     const proof = (proofs[taskId] ?? "").trim();
     const file = files[taskId];
     if (!file && proof.length < 3) {

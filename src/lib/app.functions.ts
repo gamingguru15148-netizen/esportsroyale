@@ -93,6 +93,10 @@ export const submitDeposit = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { requireVerifiedEmail } = await import("@/lib/verification.server");
+    const notVerified = await requireVerifiedEmail(supabaseAdmin, context.userId);
+    if (notVerified) return { ok: false as const, error: notVerified };
+
     const { data: dupe } = await supabaseAdmin
       .from("deposits")
       .select("id")
@@ -126,6 +130,10 @@ export const requestWithdraw = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { requireVerifiedEmail } = await import("@/lib/verification.server");
+    const notVerified = await requireVerifiedEmail(supabaseAdmin, context.userId);
+    if (notVerified) return { ok: false as const, error: notVerified };
+
 
     const { data: settings } = await supabaseAdmin
       .from("app_settings")
@@ -182,6 +190,10 @@ export const submitTask = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { requireVerifiedEmail } = await import("@/lib/verification.server");
+    const notVerified = await requireVerifiedEmail(supabaseAdmin, context.userId);
+    if (notVerified) return { ok: false as const, error: notVerified };
+
     const { data: task } = await supabaseAdmin
       .from("tasks")
       .select("id, active")
@@ -241,6 +253,10 @@ export const redeemCode = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { requireVerifiedEmail } = await import("@/lib/verification.server");
+    const notVerified = await requireVerifiedEmail(supabaseAdmin, context.userId);
+    if (notVerified) return { ok: false as const, error: notVerified };
+
     const code = data.code.toUpperCase();
 
     const { data: row } = await supabaseAdmin
