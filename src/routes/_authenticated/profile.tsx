@@ -16,7 +16,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { CoinAmount } from "@/components/CoinIcon";
-import { Camera, FileText, LifeBuoy, LogOut, KeyRound, Send, Mail, MessageCircle } from "lucide-react";
+import { Camera, FileText, LifeBuoy, LogOut, KeyRound, Send, Mail, MessageCircle, BadgeCheck, ShieldAlert, Cookie } from "lucide-react";
+import { clearCookieConsent } from "@/lib/cookie-consent";
 import { formatDateOnly } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -119,7 +120,21 @@ function ProfilePage() {
         </div>
         <div className="min-w-0">
           <h1 className="truncate font-display text-xl font-black">{profile?.username ?? "—"}</h1>
-          <p className="truncate text-xs text-muted-foreground">{profile?.email}</p>
+          <div className="flex items-center gap-1.5">
+            <p className="truncate text-xs text-muted-foreground">{profile?.email}</p>
+            {profile?.email_verified ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                <BadgeCheck className="h-3 w-3" /> Verified
+              </span>
+            ) : (
+              <Link
+                to="/verify-email"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full bg-destructive/15 px-1.5 py-0.5 text-[10px] font-semibold text-destructive"
+              >
+                <ShieldAlert className="h-3 w-3" /> Verify
+              </Link>
+            )}
+          </div>
           <p className="text-xs text-muted-foreground">
             Member since {formatDateOnly(profile?.created_at)}
           </p>
@@ -228,6 +243,22 @@ function ProfilePage() {
         <FileText className="h-5 w-5 text-primary" />
         <span className="flex-1 text-sm font-semibold">Terms &amp; Conditions</span>
       </Link>
+
+      <Link to="/privacy-policy" className="glass-panel flex w-full items-center gap-3 rounded-xl p-4">
+        <FileText className="h-5 w-5 text-primary" />
+        <span className="flex-1 text-sm font-semibold">Privacy Policy</span>
+      </Link>
+
+      <button
+        onClick={() => {
+          clearCookieConsent();
+          toast.success("Choose your cookie preferences below.");
+        }}
+        className="glass-panel flex w-full items-center gap-3 rounded-xl p-4 text-left"
+      >
+        <Cookie className="h-5 w-5 text-primary" />
+        <span className="flex-1 text-sm font-semibold">Cookie Preferences</span>
+      </button>
 
       <button
         onClick={onSignOut}
