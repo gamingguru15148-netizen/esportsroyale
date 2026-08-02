@@ -89,6 +89,10 @@ function TasksPage() {
   );
 
   async function onSubmit(taskId: string) {
+    if (!profile?.email_verified) {
+      toast.error("Verify your email to unlock task rewards.");
+      return;
+    }
     const proof = (proofs[taskId] ?? "").trim();
     const file = files[taskId];
     if (!file && proof.length < 3) {

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { CoinIcon } from "@/components/CoinIcon";
 import { MathCaptcha, newCaptcha, isCaptchaValid } from "@/components/MathCaptcha";
 import { signUpUser, signInWithUsername } from "@/lib/auth.functions";
+import { sendVerificationEmail } from "@/lib/verification.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 const searchSchema = z.object({
@@ -74,7 +75,15 @@ function AuthPage() {
         setCaptcha(newCaptcha());
         return;
       }
-      toast.success(mode === "register" ? "Welcome aboard!" : "Welcome back!");
+      if (mode === "register") {
+        await sendVerificationEmail({
+          data: { redirectTo: `${window.location.origin}/verify-email?confirmed=1` },
+        }).catch(() => null);
+        toast.success("Account created — check your email to verify it.");
+        navigate({ to: "/verify-email" });
+        return;
+      }
+      toast.success("Welcome back!");
       navigate({ to: "/play" });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Something went wrong.");
