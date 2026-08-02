@@ -177,71 +177,82 @@ function WalletPage() {
           </span>
         </div>
         <div className="mt-5 grid grid-cols-3 gap-2">
-          <Button variant="glow" onClick={() => setDepositOpen(true)}>
+          <Button
+            variant={view === "deposit" ? "glow" : "outline"}
+            onClick={() => {
+              setView("deposit");
+              setDepositOpen(true);
+            }}
+          >
             <ArrowDownToLine className="h-4 w-4" /> Add
           </Button>
-          <Button variant="outline" asChild>
-            <a href="#withdraw">
-              <ArrowUpFromLine className="h-4 w-4" /> Withdraw
-            </a>
+          <Button
+            variant={view === "withdraw" ? "glow" : "outline"}
+            onClick={() => setView(view === "withdraw" ? null : "withdraw")}
+          >
+            <ArrowUpFromLine className="h-4 w-4" /> Withdraw
           </Button>
-          <Button variant="outline" asChild>
-            <a href="#code">
-              <Gift className="h-4 w-4" /> Code
-            </a>
+          <Button
+            variant={view === "code" ? "glow" : "outline"}
+            onClick={() => setView(view === "code" ? null : "code")}
+          >
+            <Gift className="h-4 w-4" /> Code
           </Button>
         </div>
       </div>
 
-      <section id="code" className="glass-panel space-y-3 rounded-xl p-4">
-        <h2 className="font-display text-sm font-bold tracking-wide">Redeem a code</h2>
-        <p className="text-xs text-muted-foreground">
-          Enter a code shared by the admins to get free coins. Some codes unlock only after you have
-          deposited a set amount.
-        </p>
-        <div className="space-y-2">
-          <Label htmlFor="code">Code</Label>
-          <Input
-            id="code"
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
-            placeholder="ROYALE50"
-            className="tracking-widest"
-          />
-        </div>
-        <Button className="w-full" variant="glow" disabled={busy} onClick={onRedeem}>
-          Redeem code
-        </Button>
-      </section>
+      {view === "code" && (
+        <section id="code" className="glass-panel space-y-3 rounded-xl p-4">
+          <h2 className="font-display text-sm font-bold tracking-wide">Redeem a code</h2>
+          <p className="text-xs text-muted-foreground">
+            Enter a code shared by the admins to get free coins. Some codes unlock only after you have
+            deposited a set amount.
+          </p>
+          <div className="space-y-2">
+            <Label htmlFor="code">Code</Label>
+            <Input
+              id="code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+              placeholder="ROYALE50"
+              className="tracking-widest"
+            />
+          </div>
+          <Button className="w-full" variant="glow" disabled={busy} onClick={onRedeem}>
+            Redeem code
+          </Button>
+        </section>
+      )}
 
+      {view === "withdraw" && (
+        <section id="withdraw" className="glass-panel space-y-3 rounded-xl p-4">
+          <h2 className="font-display text-sm font-bold tracking-wide">Withdraw</h2>
+          <p className="text-xs text-muted-foreground">Minimum {minWithdraw} coins. Paid to your UPI ID after review.</p>
+          <div className="space-y-2">
+            <Label htmlFor="wamount">Amount</Label>
+            <Input
+              id="wamount"
+              inputMode="numeric"
+              value={wAmount}
+              onChange={(e) => setWAmount(e.target.value.replace(/[^0-9]/g, ""))}
+              placeholder={`${minWithdraw}`}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="upi">UPI ID</Label>
+            <Input
+              id="upi"
+              value={upiId}
+              onChange={(e) => setUpiId(e.target.value)}
+              placeholder="yourname@bank"
+            />
+          </div>
+          <Button className="w-full" variant="glow" disabled={busy} onClick={onWithdraw}>
+            Request withdrawal
+          </Button>
+        </section>
+      )}
 
-
-      <section id="withdraw" className="glass-panel space-y-3 rounded-xl p-4">
-        <h2 className="font-display text-sm font-bold tracking-wide">Withdraw</h2>
-        <p className="text-xs text-muted-foreground">Minimum {minWithdraw} coins. Paid to your UPI ID after review.</p>
-        <div className="space-y-2">
-          <Label htmlFor="wamount">Amount</Label>
-          <Input
-            id="wamount"
-            inputMode="numeric"
-            value={wAmount}
-            onChange={(e) => setWAmount(e.target.value.replace(/[^0-9]/g, ""))}
-            placeholder={`${minWithdraw}`}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="upi">UPI ID</Label>
-          <Input
-            id="upi"
-            value={upiId}
-            onChange={(e) => setUpiId(e.target.value)}
-            placeholder="yourname@bank"
-          />
-        </div>
-        <Button className="w-full" variant="glow" disabled={busy} onClick={onWithdraw}>
-          Request withdrawal
-        </Button>
-      </section>
 
       <Tabs defaultValue="history">
         <TabsList className="grid w-full grid-cols-2">
