@@ -111,11 +111,14 @@ export type Database = {
           coins: number
           created_at: string
           email: string
+          email_verified: boolean
+          email_verified_at: string | null
           has_deposited: boolean
           id: string
           referral_code: string
           referred_by: string | null
           username: string
+          verification_sent_at: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -123,11 +126,14 @@ export type Database = {
           coins?: number
           created_at?: string
           email: string
+          email_verified?: boolean
+          email_verified_at?: string | null
           has_deposited?: boolean
           id: string
           referral_code: string
           referred_by?: string | null
           username: string
+          verification_sent_at?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -135,11 +141,14 @@ export type Database = {
           coins?: number
           created_at?: string
           email?: string
+          email_verified?: boolean
+          email_verified_at?: string | null
           has_deposited?: boolean
           id?: string
           referral_code?: string
           referred_by?: string | null
           username?: string
+          verification_sent_at?: string | null
         }
         Relationships: [
           {
