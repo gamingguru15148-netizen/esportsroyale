@@ -47,6 +47,7 @@ function WalletPage() {
   const [upiId, setUpiId] = useState("");
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
+  const [view, setView] = useState<"deposit" | "withdraw" | "code" | null>(null);
 
   const minWithdraw = settings?.min_withdraw ?? 30;
   const minDeposit = settings?.min_deposit ?? 10;
