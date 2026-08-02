@@ -313,7 +313,13 @@ function WalletPage() {
         </TabsContent>
       </Tabs>
 
-      <Dialog open={depositOpen} onOpenChange={setDepositOpen}>
+      <Dialog
+        open={depositOpen}
+        onOpenChange={(open) => {
+          setDepositOpen(open);
+          if (!open) setView(null);
+        }}
+      >
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Add coins</DialogTitle>
