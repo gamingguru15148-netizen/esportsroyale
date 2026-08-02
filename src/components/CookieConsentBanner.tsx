@@ -22,7 +22,7 @@ export function CookieConsentBanner() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-4 sm:pb-4">
+    <div className="fixed inset-x-0 bottom-[4.25rem] z-50 px-3 sm:px-4">
       <div className="glass-panel mx-auto flex max-w-3xl flex-col gap-3 rounded-xl border border-primary/30 p-3 shadow-lg sm:flex-row sm:items-center">
         <Cookie className="hidden h-5 w-5 shrink-0 text-primary sm:block" />
         <p className="flex-1 text-[11px] leading-relaxed text-muted-foreground">
