@@ -231,7 +231,7 @@ export const changePassword = createServerFn({ method: "POST" })
       .select("email")
       .eq("id", context.userId)
       .maybeSingle();
-    if (!profile) return { ok: false as const, error: "Profile not found." };
+    if (!profile?.email) return { ok: false as const, error: "Profile not found." };
 
     const check = await createSupabasePublicClient().auth.signInWithPassword({
       email: profile.email,
