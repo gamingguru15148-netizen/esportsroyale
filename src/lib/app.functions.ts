@@ -93,8 +93,8 @@ export const submitDeposit = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { requireVerifiedEmail } = await import("@/lib/verification.server");
-    const notVerified = await requireVerifiedEmail(supabaseAdmin, context.userId);
+    const { requireVerifiedPhone } = await import("@/lib/phone.server");
+    const notVerified = await requireVerifiedPhone(supabaseAdmin, context.userId);
     if (notVerified) return { ok: false as const, error: notVerified };
 
     const { data: dupe } = await supabaseAdmin
@@ -130,8 +130,8 @@ export const requestWithdraw = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { requireVerifiedEmail } = await import("@/lib/verification.server");
-    const notVerified = await requireVerifiedEmail(supabaseAdmin, context.userId);
+    const { requireVerifiedPhone } = await import("@/lib/phone.server");
+    const notVerified = await requireVerifiedPhone(supabaseAdmin, context.userId);
     if (notVerified) return { ok: false as const, error: notVerified };
 
 
@@ -190,8 +190,8 @@ export const submitTask = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { requireVerifiedEmail } = await import("@/lib/verification.server");
-    const notVerified = await requireVerifiedEmail(supabaseAdmin, context.userId);
+    const { requireVerifiedPhone } = await import("@/lib/phone.server");
+    const notVerified = await requireVerifiedPhone(supabaseAdmin, context.userId);
     if (notVerified) return { ok: false as const, error: notVerified };
 
     const { data: task } = await supabaseAdmin
@@ -253,8 +253,8 @@ export const redeemCode = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { requireVerifiedEmail } = await import("@/lib/verification.server");
-    const notVerified = await requireVerifiedEmail(supabaseAdmin, context.userId);
+    const { requireVerifiedPhone } = await import("@/lib/phone.server");
+    const notVerified = await requireVerifiedPhone(supabaseAdmin, context.userId);
     if (notVerified) return { ok: false as const, error: notVerified };
 
     const code = data.code.toUpperCase();
