@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { CoinIcon } from "@/components/CoinIcon";
 import { MathCaptcha, newCaptcha, isCaptchaValid } from "@/components/MathCaptcha";
 import { signUpUser, signInWithUsername } from "@/lib/auth.functions";
-import { sendVerificationEmail } from "@/lib/verification.functions";
+import { sendPhoneOtp } from "@/lib/phone.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 const searchSchema = z.object({
@@ -34,7 +34,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<"login" | "register">(search.mode ?? "login");
   const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [referral, setReferral] = useState(search.ref ?? "");
   const [captcha, setCaptcha] = useState(newCaptcha);
@@ -61,7 +61,7 @@ function AuthPage() {
     try {
       if (mode === "register") {
         const res = await signUpUser({
-          data: { username, email, password, referralCode: referral || null },
+          data: { username, phone, password, referralCode: referral || null },
         });
         if (!res.ok) {
           toast.error(res.error);
@@ -76,11 +76,9 @@ function AuthPage() {
         return;
       }
       if (mode === "register") {
-        await sendVerificationEmail({
-          data: { redirectTo: `${window.location.origin}/verify-email?confirmed=1` },
-        }).catch(() => null);
-        toast.success("Account created — check your email to verify it.");
-        navigate({ to: "/verify-email" });
+        await sendPhoneOtp({ data: { phone: null } }).catch(() => null);
+        toast.success("Account created — verify your phone number.");
+        navigate({ to: "/verify-phone" });
         return;
       }
       toast.success("Welcome back!");
@@ -135,14 +133,15 @@ function AuthPage() {
 
             {mode === "register" && (
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="phone">Mobile number</Label>
                 <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  autoComplete="email"
+                  id="phone"
+                  type="tel"
+                  inputMode="numeric"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, "").slice(0, 10))}
+                  placeholder="9876543210"
+                  autoComplete="tel"
                   required
                 />
               </div>
