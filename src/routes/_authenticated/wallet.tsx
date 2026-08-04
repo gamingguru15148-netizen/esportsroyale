@@ -48,11 +48,11 @@ function WalletPage() {
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
 
-  const verified = profile?.email_verified ?? false;
+  const verified = profile?.phone_verified ?? false;
 
   function blockUnverified() {
     if (verified) return false;
-    toast.error("Verify your email to unlock deposits, withdrawals and rewards.");
+    toast.error("Verify your phone number to unlock deposits, withdrawals and rewards.");
     return true;
   }
 
