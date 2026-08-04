@@ -42,7 +42,7 @@ function VerifyPhonePage() {
   const state = useQuery({
     queryKey: ["my-phone", userId],
     enabled: Boolean(userId),
-    queryFn: () => getMyPhone({ data: {} }),
+    queryFn: () => getMyPhone(),
   });
 
   const data = state.data?.ok ? state.data : null;
