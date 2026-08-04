@@ -112,10 +112,10 @@ export const signInWithUsername = createServerFn({ method: "POST" })
     const { data: profile } = await supabaseAdmin
       .from("profiles")
       .select("id, email, banned")
-      .or(`username.ilike.${identifier},email.ilike.${identifier}`)
+      .ilike("username", identifier)
       .maybeSingle();
 
-    if (!profile) return { ok: false as const, error: "Invalid username or password." };
+    if (!profile?.email) return { ok: false as const, error: "Invalid username or password." };
     if (profile.banned) return { ok: false as const, error: "This account has been banned." };
 
     if (data.admin) {
