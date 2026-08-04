@@ -8,7 +8,7 @@ const signUpSchema = z.object({
     .min(3, "Username must be at least 3 characters")
     .max(20, "Username must be under 20 characters")
     .regex(/^[a-zA-Z0-9_]+$/, "Only letters, numbers and underscores"),
-  email: z.string().trim().email("Enter a valid email").max(255),
+  phone: z.string().trim().min(10, "Enter a valid mobile number").max(20),
   password: z.string().min(6, "Password must be at least 6 characters").max(72),
   referralCode: z.string().trim().max(20).optional().nullable(),
 });
