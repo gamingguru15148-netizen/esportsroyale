@@ -6,18 +6,20 @@ import { supabase } from "@/integrations/supabase/client";
 export type Profile = {
   id: string;
   username: string;
-  email: string;
   avatar_url: string | null;
   coins: number;
   referral_code: string;
   referred_by: string | null;
   banned: boolean;
   has_deposited: boolean;
-  email_verified: boolean;
-  email_verified_at: string | null;
-  verification_sent_at: string | null;
+  phone: string | null;
+  phone_verified: boolean;
+  phone_verified_at: string | null;
   created_at: string;
 };
+
+const PROFILE_COLUMNS =
+  "id, username, avatar_url, coins, referral_code, referred_by, banned, has_deposited, phone, phone_verified, phone_verified_at, created_at";
 
 export function useSession() {
   const [session, setSession] = useState<Session | null>(null);
