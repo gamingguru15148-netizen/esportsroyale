@@ -779,7 +779,14 @@ function UserRow({
   profile,
   onDone,
 }: {
-  profile: { id: string; username: string; email: string; coins: number; banned: boolean };
+  profile: {
+    id: string;
+    username: string;
+    phone: string | null;
+    phone_verified: boolean;
+    coins: number;
+    banned: boolean;
+  };
   onDone: () => void;
 }) {
   const [amount, setAmount] = useState("");
@@ -791,7 +798,7 @@ function UserRow({
           {profile.username} {profile.banned && <span className="text-destructive">(banned)</span>}
         </p>
         <p className="truncate text-xs text-muted-foreground">
-          {profile.email} · {profile.coins} coins
+          {profile.phone ?? "No phone"} {profile.phone_verified ? "✓" : "· unverified"} · {profile.coins} coins
         </p>
       </div>
       <div className="flex items-center gap-2">
