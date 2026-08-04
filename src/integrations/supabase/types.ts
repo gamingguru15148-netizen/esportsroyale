@@ -104,51 +104,84 @@ export type Database = {
         }
         Relationships: []
       }
+      phone_otps: {
+        Row: {
+          attempts: number
+          code: string
+          consumed: boolean
+          created_at: string
+          id: string
+          phone: string
+          sent_at: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          code: string
+          consumed?: boolean
+          created_at?: string
+          id?: string
+          phone: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          code?: string
+          consumed?: boolean
+          created_at?: string
+          id?: string
+          phone?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           banned: boolean
           coins: number
           created_at: string
-          email: string
-          email_verified: boolean
-          email_verified_at: string | null
+          email: string | null
           has_deposited: boolean
           id: string
+          phone: string | null
+          phone_verified: boolean
+          phone_verified_at: string | null
           referral_code: string
           referred_by: string | null
           username: string
-          verification_sent_at: string | null
         }
         Insert: {
           avatar_url?: string | null
           banned?: boolean
           coins?: number
           created_at?: string
-          email: string
-          email_verified?: boolean
-          email_verified_at?: string | null
+          email?: string | null
           has_deposited?: boolean
           id: string
+          phone?: string | null
+          phone_verified?: boolean
+          phone_verified_at?: string | null
           referral_code: string
           referred_by?: string | null
           username: string
-          verification_sent_at?: string | null
         }
         Update: {
           avatar_url?: string | null
           banned?: boolean
           coins?: number
           created_at?: string
-          email?: string
-          email_verified?: boolean
-          email_verified_at?: string | null
+          email?: string | null
           has_deposited?: boolean
           id?: string
+          phone?: string | null
+          phone_verified?: boolean
+          phone_verified_at?: string | null
           referral_code?: string
           referred_by?: string | null
           username?: string
-          verification_sent_at?: string | null
         }
         Relationships: [
           {

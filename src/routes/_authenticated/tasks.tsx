@@ -90,8 +90,8 @@ function TasksPage() {
   );
 
   async function onSubmit(taskId: string) {
-    if (!profile?.email_verified) {
-      toast.error("Verify your email to unlock task rewards.");
+    if (!profile?.phone_verified) {
+      toast.error("Verify your phone number to unlock task rewards.");
       return;
     }
     const proof = (proofs[taskId] ?? "").trim();

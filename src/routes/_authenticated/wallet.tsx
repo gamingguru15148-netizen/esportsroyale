@@ -47,12 +47,13 @@ function WalletPage() {
   const [upiId, setUpiId] = useState("");
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
+  const [panel, setPanel] = useState<"add" | "withdraw" | "code">("add");
 
-  const verified = profile?.email_verified ?? false;
+  const verified = profile?.phone_verified ?? false;
 
   function blockUnverified() {
     if (verified) return false;
-    toast.error("Verify your email to unlock deposits, withdrawals and rewards.");
+    toast.error("Verify your phone number to unlock deposits, withdrawals and rewards.");
     return true;
   }
 
@@ -186,23 +187,38 @@ function WalletPage() {
             {(profile?.coins ?? 0).toLocaleString("en-IN")}
           </span>
         </div>
-        <div className="mt-5 grid grid-cols-3 gap-2">
-          <Button variant="glow" disabled={!verified} onClick={() => setDepositOpen(true)}>
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          Minimum deposit {minDeposit} · Minimum withdrawal {minWithdraw}
+        </p>
+        <div className="mt-5 grid grid-cols-3 gap-2 rounded-xl border border-border bg-secondary/60 p-1">
+          <Button
+            variant={panel === "add" ? "glow" : "ghost"}
+            className="text-xs"
+            onClick={() => {
+              setPanel("add");
+              if (!blockUnverified()) setDepositOpen(true);
+            }}
+          >
             <ArrowDownToLine className="h-4 w-4" /> Add
           </Button>
-          <Button variant="outline" asChild>
-            <a href="#withdraw">
-              <ArrowUpFromLine className="h-4 w-4" /> Withdraw
-            </a>
+          <Button
+            variant={panel === "withdraw" ? "glow" : "ghost"}
+            className="text-xs"
+            onClick={() => setPanel("withdraw")}
+          >
+            <ArrowUpFromLine className="h-4 w-4" /> Withdraw
           </Button>
-          <Button variant="outline" asChild>
-            <a href="#code">
-              <Gift className="h-4 w-4" /> Code
-            </a>
+          <Button
+            variant={panel === "code" ? "glow" : "ghost"}
+            className="text-xs"
+            onClick={() => setPanel("code")}
+          >
+            <Gift className="h-4 w-4" /> Code
           </Button>
         </div>
       </div>
 
+      {panel === "code" && (
       <section id="code" className="glass-panel space-y-3 rounded-xl p-4">
         <h2 className="font-display text-sm font-bold tracking-wide">Redeem a code</h2>
         <p className="text-xs text-muted-foreground">
@@ -223,9 +239,11 @@ function WalletPage() {
           Redeem code
         </Button>
       </section>
+      )}
 
 
 
+      {panel === "withdraw" && (
       <section id="withdraw" className="glass-panel space-y-3 rounded-xl p-4">
         <h2 className="font-display text-sm font-bold tracking-wide">Withdraw</h2>
         <p className="text-xs text-muted-foreground">Minimum {minWithdraw} coins. Paid to your UPI ID after review.</p>
@@ -252,6 +270,7 @@ function WalletPage() {
           Request withdrawal
         </Button>
       </section>
+      )}
 
       <Tabs defaultValue="history">
         <TabsList className="grid w-full grid-cols-2">

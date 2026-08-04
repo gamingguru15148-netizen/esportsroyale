@@ -8,7 +8,7 @@ const signUpSchema = z.object({
     .min(3, "Username must be at least 3 characters")
     .max(20, "Username must be under 20 characters")
     .regex(/^[a-zA-Z0-9_]+$/, "Only letters, numbers and underscores"),
-  email: z.string().trim().email("Enter a valid email").max(255),
+  phone: z.string().trim().min(10, "Enter a valid mobile number").max(20),
   password: z.string().min(6, "Password must be at least 6 characters").max(72),
   referralCode: z.string().trim().max(20).optional().nullable(),
 });
@@ -29,6 +29,11 @@ export const signUpUser = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => signUpSchema.parse(data))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { normalizePhone } = await import("@/lib/phone.server");
+
+    const phone = normalizePhone(data.phone);
+    if (!phone)
+      return { ok: false as const, error: "Enter a valid 10-digit Indian mobile number." };
 
     const { data: existing } = await supabaseAdmin
       .from("profiles")
@@ -36,6 +41,14 @@ export const signUpUser = createServerFn({ method: "POST" })
       .ilike("username", data.username)
       .maybeSingle();
     if (existing) return { ok: false as const, error: "That username is already taken." };
+
+    const { data: phoneTaken } = await supabaseAdmin
+      .from("profiles")
+      .select("id")
+      .eq("phone", phone)
+      .maybeSingle();
+    if (phoneTaken)
+      return { ok: false as const, error: "An account with that phone number already exists." };
 
     let referrer: { id: string } | null = null;
     if (data.referralCode) {
@@ -48,17 +61,19 @@ export const signUpUser = createServerFn({ method: "POST" })
       referrer = ref;
     }
 
+    const syntheticEmail = `${data.username.toLowerCase()}@esportsroyale.local`;
+
     const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
-      email: data.email,
+      email: syntheticEmail,
       password: data.password,
       email_confirm: true,
-      user_metadata: { username: data.username },
+      user_metadata: { username: data.username, phone },
     });
     if (createError || !created.user) {
       return {
         ok: false as const,
         error: createError?.message?.includes("already")
-          ? "An account with that email already exists."
+          ? "That username is already taken."
           : "Could not create the account. Try again.",
       };
     }
@@ -67,7 +82,8 @@ export const signUpUser = createServerFn({ method: "POST" })
     const { error: profileError } = await supabaseAdmin.from("profiles").insert({
       id: userId,
       username: data.username,
-      email: data.email,
+      email: syntheticEmail,
+      phone,
       referral_code: makeReferralCode(data.username),
       referred_by: referrer?.id ?? null,
     });
@@ -96,10 +112,10 @@ export const signInWithUsername = createServerFn({ method: "POST" })
     const { data: profile } = await supabaseAdmin
       .from("profiles")
       .select("id, email, banned")
-      .or(`username.ilike.${identifier},email.ilike.${identifier}`)
+      .ilike("username", identifier)
       .maybeSingle();
 
-    if (!profile) return { ok: false as const, error: "Invalid username or password." };
+    if (!profile?.email) return { ok: false as const, error: "Invalid username or password." };
     if (profile.banned) return { ok: false as const, error: "This account has been banned." };
 
     if (data.admin) {

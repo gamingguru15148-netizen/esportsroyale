@@ -121,14 +121,14 @@ function ProfilePage() {
         <div className="min-w-0">
           <h1 className="truncate font-display text-xl font-black">{profile?.username ?? "—"}</h1>
           <div className="flex items-center gap-1.5">
-            <p className="truncate text-xs text-muted-foreground">{profile?.email}</p>
-            {profile?.email_verified ? (
+            <p className="truncate text-xs text-muted-foreground">{profile?.phone ?? "No phone number"}</p>
+            {profile?.phone_verified ? (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
                 <BadgeCheck className="h-3 w-3" /> Verified
               </span>
             ) : (
               <Link
-                to="/verify-email"
+                to="/verify-phone"
                 className="inline-flex shrink-0 items-center gap-1 rounded-full bg-destructive/15 px-1.5 py-0.5 text-[10px] font-semibold text-destructive"
               >
                 <ShieldAlert className="h-3 w-3" /> Verify

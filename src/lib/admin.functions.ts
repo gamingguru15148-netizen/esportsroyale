@@ -54,7 +54,7 @@ export const reviewDeposit = createServerFn({ method: "POST" })
     // Referral bonus: only on a qualifying deposit of 10 or more
     const { data: profile } = await supabaseAdmin
       .from("profiles")
-      .select("id, has_deposited, referred_by, username, email_verified")
+      .select("id, has_deposited, referred_by, username, phone_verified")
       .eq("id", deposit.user_id)
       .maybeSingle();
 
@@ -67,14 +67,14 @@ export const reviewDeposit = createServerFn({ method: "POST" })
       if (profile.referred_by) {
         const { data: referrerProfile } = await supabaseAdmin
           .from("profiles")
-          .select("email_verified")
+          .select("phone_verified")
           .eq("id", profile.referred_by)
           .maybeSingle();
-        referrerVerified = Boolean(referrerProfile?.email_verified);
+        referrerVerified = Boolean(referrerProfile?.phone_verified);
       }
 
-      // Referral rewards require both accounts to have a verified email
-      if (profile.referred_by && deposit.amount >= 10 && profile.email_verified && referrerVerified) {
+      // Referral rewards require both accounts to have a verified phone
+      if (profile.referred_by && deposit.amount >= 10 && profile.phone_verified && referrerVerified) {
         const { data: settings } = await supabaseAdmin
           .from("app_settings")
           .select("referral_bonus")
