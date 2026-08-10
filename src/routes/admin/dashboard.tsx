@@ -783,7 +783,6 @@ function UserRow({
     id: string;
     username: string;
     phone: string | null;
-    phone_verified: boolean;
     coins: number;
     banned: boolean;
   };
@@ -798,7 +797,7 @@ function UserRow({
           {profile.username} {profile.banned && <span className="text-destructive">(banned)</span>}
         </p>
         <p className="truncate text-xs text-muted-foreground">
-          {profile.phone ?? "No phone"} {profile.phone_verified ? "✓" : "· unverified"} · {profile.coins} coins
+          {profile.phone ?? "No phone"} · {profile.coins} coins
         </p>
       </div>
       <div className="flex items-center gap-2">

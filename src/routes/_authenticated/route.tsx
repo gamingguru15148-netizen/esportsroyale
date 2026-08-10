@@ -3,7 +3,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Gamepad2, Trophy, Users, ListChecks, Wallet, User } from "lucide-react";
 import { CoinAmount, CoinIcon } from "@/components/CoinIcon";
 import { useProfile } from "@/hooks/useAuth";
-import { VerifyPhoneBanner } from "@/components/VerifyPhoneBanner";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -46,7 +45,6 @@ function AppLayout() {
         </div>
       </header>
 
-      <VerifyPhoneBanner />
 
 
       <main className="relative mx-auto w-full max-w-3xl px-4 pb-28 pt-5">

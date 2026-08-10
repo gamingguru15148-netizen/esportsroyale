@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label";
 import { CoinIcon } from "@/components/CoinIcon";
 import { MathCaptcha, newCaptcha, isCaptchaValid } from "@/components/MathCaptcha";
 import { signUpUser, signInWithUsername } from "@/lib/auth.functions";
-import { sendPhoneOtp } from "@/lib/phone.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 const searchSchema = z.object({
@@ -34,6 +33,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<"login" | "register">(search.mode ?? "login");
   const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [referral, setReferral] = useState(search.ref ?? "");
@@ -61,7 +61,7 @@ function AuthPage() {
     try {
       if (mode === "register") {
         const res = await signUpUser({
-          data: { username, phone, password, referralCode: referral || null },
+          data: { username, email, phone, password, referralCode: referral || null },
         });
         if (!res.ok) {
           toast.error(res.error);
@@ -75,13 +75,7 @@ function AuthPage() {
         setCaptcha(newCaptcha());
         return;
       }
-      if (mode === "register") {
-        await sendPhoneOtp({ data: { phone: null } }).catch(() => null);
-        toast.success("Account created — verify your phone number.");
-        navigate({ to: "/verify-phone" });
-        return;
-      }
-      toast.success("Welcome back!");
+      toast.success(mode === "register" ? "Account created!" : "Welcome back!");
       navigate({ to: "/play" });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Something went wrong.");
@@ -130,6 +124,21 @@ function AuthPage() {
                 required
               />
             </div>
+
+            {mode === "register" && (
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@gmail.com"
+                  autoComplete="email"
+                  required
+                />
+              </div>
+            )}
 
             {mode === "register" && (
               <div className="space-y-2">
