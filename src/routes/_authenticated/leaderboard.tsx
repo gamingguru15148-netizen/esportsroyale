@@ -72,7 +72,7 @@ function Board({ rows, unit, loading }: { rows: LeaderRow[]; unit: string; loadi
           >
             {i < 3 ? <Crown className="h-4 w-4" /> : i + 1}
           </span>
-          <PlayerAvatar path={row.avatar_url} username={row.username} />
+          
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{row.username}</p>
             <p className="text-xs text-muted-foreground">
