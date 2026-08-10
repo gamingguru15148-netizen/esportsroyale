@@ -93,9 +93,6 @@ export const submitDeposit = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { requireVerifiedPhone } = await import("@/lib/phone.server");
-    const notVerified = await requireVerifiedPhone(supabaseAdmin, context.userId);
-    if (notVerified) return { ok: false as const, error: notVerified };
 
     const { data: dupe } = await supabaseAdmin
       .from("deposits")
@@ -130,9 +127,6 @@ export const requestWithdraw = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { requireVerifiedPhone } = await import("@/lib/phone.server");
-    const notVerified = await requireVerifiedPhone(supabaseAdmin, context.userId);
-    if (notVerified) return { ok: false as const, error: notVerified };
 
 
     const { data: settings } = await supabaseAdmin
@@ -190,9 +184,6 @@ export const submitTask = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { requireVerifiedPhone } = await import("@/lib/phone.server");
-    const notVerified = await requireVerifiedPhone(supabaseAdmin, context.userId);
-    if (notVerified) return { ok: false as const, error: notVerified };
 
     const { data: task } = await supabaseAdmin
       .from("tasks")
@@ -253,9 +244,6 @@ export const redeemCode = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { requireVerifiedPhone } = await import("@/lib/phone.server");
-    const notVerified = await requireVerifiedPhone(supabaseAdmin, context.userId);
-    if (notVerified) return { ok: false as const, error: notVerified };
 
     const code = data.code.toUpperCase();
 
