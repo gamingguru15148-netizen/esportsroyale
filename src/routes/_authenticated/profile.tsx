@@ -121,7 +121,7 @@ function ProfilePage() {
         <div className="min-w-0">
           <h1 className="truncate font-display text-xl font-black">{profile?.username ?? "—"}</h1>
           <p className="truncate text-xs text-muted-foreground">
-            {profile?.email ?? profile?.phone ?? "No contact details"}
+            {profile?.phone ?? "No phone number"}
           </p>
           <p className="text-xs text-muted-foreground">
             Member since {formatDateOnly(profile?.created_at)}
