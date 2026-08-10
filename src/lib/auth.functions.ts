@@ -8,6 +8,7 @@ const signUpSchema = z.object({
     .min(3, "Username must be at least 3 characters")
     .max(20, "Username must be under 20 characters")
     .regex(/^[a-zA-Z0-9_]+$/, "Only letters, numbers and underscores"),
+  email: z.string().trim().email("Enter a valid email address").max(120),
   phone: z.string().trim().min(10, "Enter a valid mobile number").max(20),
   password: z.string().min(6, "Password must be at least 6 characters").max(72),
   referralCode: z.string().trim().max(20).optional().nullable(),
@@ -61,10 +62,17 @@ export const signUpUser = createServerFn({ method: "POST" })
       referrer = ref;
     }
 
-    const syntheticEmail = `${data.username.toLowerCase()}@esportsroyale.local`;
+    const email = data.email.toLowerCase();
+    const { data: emailTaken } = await supabaseAdmin
+      .from("profiles")
+      .select("id")
+      .ilike("email", email)
+      .maybeSingle();
+    if (emailTaken)
+      return { ok: false as const, error: "An account with that email already exists." };
 
     const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
-      email: syntheticEmail,
+      email,
       password: data.password,
       email_confirm: true,
       user_metadata: { username: data.username, phone },
@@ -82,7 +90,7 @@ export const signUpUser = createServerFn({ method: "POST" })
     const { error: profileError } = await supabaseAdmin.from("profiles").insert({
       id: userId,
       username: data.username,
-      email: syntheticEmail,
+      email,
       phone,
       referral_code: makeReferralCode(data.username),
       referred_by: referrer?.id ?? null,
