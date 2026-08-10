@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useAvatarUrl } from "@/hooks/useAuth";
 import { getLeaderboard, type LeaderRow } from "@/lib/leaderboard.functions";
 import { Crown } from "lucide-react";
 
@@ -72,7 +70,7 @@ function Board({ rows, unit, loading }: { rows: LeaderRow[]; unit: string; loadi
           >
             {i < 3 ? <Crown className="h-4 w-4" /> : i + 1}
           </span>
-          <PlayerAvatar path={row.avatar_url} username={row.username} />
+          
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{row.username}</p>
             <p className="text-xs text-muted-foreground">
@@ -82,17 +80,5 @@ function Board({ rows, unit, loading }: { rows: LeaderRow[]; unit: string; loadi
         </li>
       ))}
     </ol>
-  );
-}
-
-function PlayerAvatar({ path, username }: { path: string | null; username: string }) {
-  const { data: url } = useAvatarUrl(path);
-  return (
-    <Avatar className="h-10 w-10 shrink-0 border border-primary/30">
-      {url && <AvatarImage src={url} alt={`${username} profile picture`} />}
-      <AvatarFallback className="bg-secondary text-xs font-bold">
-        {username.slice(0, 2).toUpperCase()}
-      </AvatarFallback>
-    </Avatar>
   );
 }

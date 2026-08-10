@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 export type Profile = {
   id: string;
   username: string;
-  avatar_url: string | null;
+  email: string | null;
   coins: number;
   referral_code: string;
   referred_by: string | null;
@@ -19,7 +19,7 @@ export type Profile = {
 };
 
 const PROFILE_COLUMNS =
-  "id, username, avatar_url, coins, referral_code, referred_by, banned, has_deposited, phone, phone_verified, phone_verified_at, created_at";
+  "id, username, email, coins, referral_code, referred_by, banned, has_deposited, phone, phone_verified, phone_verified_at, created_at";
 
 export function useSession() {
   const [session, setSession] = useState<Session | null>(null);
@@ -53,18 +53,6 @@ export function useProfile() {
         .maybeSingle();
       if (error) throw error;
       return data as unknown as Profile | null;
-    },
-  });
-}
-
-export function useAvatarUrl(path: string | null | undefined) {
-  return useQuery({
-    queryKey: ["avatar", path],
-    enabled: Boolean(path),
-    staleTime: 1000 * 60 * 30,
-    queryFn: async () => {
-      const { data } = await supabase.storage.from("avatars").createSignedUrl(path!, 60 * 60);
-      return data?.signedUrl ?? null;
     },
   });
 }

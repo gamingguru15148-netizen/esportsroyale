@@ -4,7 +4,6 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export type LeaderRow = {
   userId: string;
   username: string;
-  avatar_url: string | null;
   value: number;
   reward: number;
 };
@@ -18,12 +17,12 @@ export const getLeaderboard = createServerFn({ method: "GET" })
       await Promise.all([
         supabaseAdmin.from("tournament_entries").select("user_id, coins_won, kills"),
         supabaseAdmin.from("referrals").select("referrer_id, status"),
-        supabaseAdmin.from("profiles").select("id, username, avatar_url"),
+        supabaseAdmin.from("profiles").select("id, username"),
         supabaseAdmin.from("leaderboard_rewards").select("board, rank, reward_coins"),
       ]);
 
     const nameOf = new Map(
-      (profiles ?? []).map((p) => [p.id, { username: p.username, avatar_url: p.avatar_url }]),
+      (profiles ?? []).map((p) => [p.id, { username: p.username }]),
     );
     const rewardOf = (board: string, rank: number) =>
       (rewards ?? []).find((r) => r.board === board && r.rank === rank)?.reward_coins ?? 0;
@@ -46,7 +45,6 @@ export const getLeaderboard = createServerFn({ method: "GET" })
         .map(([userId, value], index) => ({
           userId,
           username: nameOf.get(userId)?.username ?? "Player",
-          avatar_url: nameOf.get(userId)?.avatar_url ?? null,
           value,
           reward: rewardOf(board, index + 1),
         }));
