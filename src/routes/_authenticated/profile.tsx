@@ -1,9 +1,9 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useAvatarUrl, useProfile, useSession, useSettings } from "@/hooks/useAuth";
+import { useProfile, useSettings } from "@/hooks/useAuth";
 import { changePassword } from "@/lib/app.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { CoinAmount } from "@/components/CoinIcon";
-import { Camera, FileText, LifeBuoy, LogOut, KeyRound, Send, Mail, MessageCircle, Cookie } from "lucide-react";
+import { FileText, LifeBuoy, LogOut, KeyRound, Send, Mail, MessageCircle, Cookie } from "lucide-react";
 import { clearCookieConsent } from "@/lib/cookie-consent";
 import { formatDateOnly } from "@/lib/format";
 
@@ -33,36 +33,14 @@ export const Route = createFileRoute("/_authenticated/profile")({
 });
 
 function ProfilePage() {
-  const { userId } = useSession();
   const { data: profile } = useProfile();
   const { data: settings } = useSettings();
-  const { data: avatarUrl } = useAvatarUrl(profile?.avatar_url);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [busy, setBusy] = useState(false);
-
-  async function onAvatar(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file || !userId) return;
-    if (file.size > 4 * 1024 * 1024) {
-      toast.error("Image must be under 4 MB.");
-      return;
-    }
-    const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-    const path = `${userId}/avatar-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from("avatars").upload(path, file, { upsert: true });
-    if (error) {
-      toast.error("Upload failed. Try another image.");
-      return;
-    }
-    await supabase.from("profiles").update({ avatar_url: path }).eq("id", userId);
-    toast.success("Profile picture updated.");
-    queryClient.invalidateQueries();
-  }
 
   async function onChangePassword() {
     setBusy(true);
@@ -91,43 +69,14 @@ function ProfilePage() {
 
   return (
     <div className="space-y-5">
-      <div className="glass-panel flex items-center gap-4 rounded-2xl p-5">
-        <div className="relative">
-          <div className="h-20 w-20 overflow-hidden rounded-full border-2 border-primary/50 bg-secondary">
-            {avatarUrl ? (
-              <img src={avatarUrl} alt="Your profile picture" className="h-full w-full object-cover" />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center font-display text-2xl text-muted-foreground">
-                {profile?.username?.[0]?.toUpperCase() ?? "?"}
-              </div>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            aria-label="Change profile picture"
-            className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground"
-          >
-            <Camera className="h-4 w-4" />
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={onAvatar}
-          />
-        </div>
-        <div className="min-w-0">
-          <h1 className="truncate font-display text-xl font-black">{profile?.username ?? "—"}</h1>
-          <p className="truncate text-xs text-muted-foreground">
-            {profile?.phone ?? "No phone number"}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Member since {formatDateOnly(profile?.created_at)}
-          </p>
-          <CoinAmount value={profile?.coins} className="mt-1 text-sm text-accent" />
-        </div>
+      <div className="glass-panel rounded-2xl p-5">
+        <h1 className="truncate font-display text-xl font-black">{profile?.username ?? "—"}</h1>
+        <p className="truncate text-xs text-muted-foreground">{profile?.email ?? "No email"}</p>
+        <p className="truncate text-xs text-muted-foreground">{profile?.phone ?? "No phone number"}</p>
+        <p className="text-xs text-muted-foreground">
+          Member since {formatDateOnly(profile?.created_at)}
+        </p>
+        <CoinAmount value={profile?.coins} className="mt-1 text-sm text-accent" />
       </div>
 
       <Dialog>
