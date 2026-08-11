@@ -80,23 +80,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Esports Royale — Play Tournaments, Win Coins" },
+      { title: "Esports Royale — Experience the Royal" },
       {
         name: "description",
         content:
-          "Daily esports tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI.",
+          "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:title", content: "Esports Royale — Play Tournaments, Win Coins" },
-      { name: "twitter:title", content: "Esports Royale — Play Tournaments, Win Coins" },
-      { property: "og:description", content: "Daily esports tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI." },
-      { name: "twitter:description", content: "Daily esports tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI." },
+      { property: "og:title", content: "Esports Royale — Experience the Royal" },
+      { name: "twitter:title", content: "Esports Royale — Experience the Royal" },
+      { property: "og:description", content: "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI." },
+      { name: "twitter:description", content: "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI." },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/kBrfR1EEmOaTxvpGf75BTjDiibD2/social-images/social-1785349462342-file_000000007010820bb88ad77dec0f6b38.webp" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/kBrfR1EEmOaTxvpGf75BTjDiibD2/social-images/social-1785349462342-file_000000007010820bb88ad77dec0f6b38.webp" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {

@@ -1,21 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Trophy, Users, Wallet, ListChecks } from "lucide-react";
-import { CoinIcon } from "@/components/CoinIcon";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Esports Royale — Play Tournaments, Win Coins" },
+      { title: "Esports Royale — Experience the Royal" },
       {
         name: "description",
         content:
-          "Daily esports tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI.",
+          "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI.",
       },
-      { property: "og:title", content: "Esports Royale — Play Tournaments, Win Coins" },
+      { property: "og:title", content: "Esports Royale — Experience the Royal" },
       {
         property: "og:description",
-        content: "Daily esports tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI.",
+        content: "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI.",
       },
     ],
   }),
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/")({
 });
 
 const features = [
-  { icon: Trophy, title: "Daily Tournaments", text: "Fresh matches with prize pools and per-kill rewards." },
+  { icon: Trophy, title: "Daily Free Fire", text: "Fresh Free Fire matches with prize pools and per-kill rewards." },
   { icon: Users, title: "Refer & Earn", text: "You and your friend both get coins on their first deposit." },
   { icon: ListChecks, title: "Tasks", text: "Simple tasks, instant coin rewards once approved." },
   { icon: Wallet, title: "Fast UPI Payouts", text: "Withdraw from just 30 coins straight to your UPI ID." },
@@ -36,7 +36,7 @@ function Landing() {
       <div className="relative mx-auto flex min-h-screen max-w-5xl flex-col px-5 py-10">
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CoinIcon className="h-8 w-8" />
+            <BrandLogo className="h-10 w-10" />
             <span className="font-display text-lg font-bold tracking-wide text-foreground">
               ESPORTS ROYALE
             </span>
@@ -47,7 +47,7 @@ function Landing() {
         </header>
 
         <main className="flex flex-1 flex-col justify-center py-16">
-          <p className="font-display text-xs tracking-[0.35em] text-accent">SEASON LIVE</p>
+          <p className="font-display text-xs tracking-[0.35em] text-accent">EXPERIENCE THE ROYAL</p>
           <h1 className="mt-4 max-w-2xl font-display text-4xl font-black leading-tight text-foreground sm:text-6xl">
             Battle daily.{" "}
             <span className="text-glow bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
@@ -56,8 +56,8 @@ function Landing() {
             Cash out.
           </h1>
           <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-            Enter tournaments, climb the leaderboard, invite your squad and withdraw your winnings
-            over UPI — all in one place.
+            Enter Free Fire tournaments, climb the leaderboard, invite your squad and withdraw your
+            winnings over UPI — all in one place.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg" variant="glow">
