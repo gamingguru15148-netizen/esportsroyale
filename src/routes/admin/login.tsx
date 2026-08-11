@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CoinIcon } from "@/components/CoinIcon";
+import { BrandLogo } from "@/components/BrandLogo";
 import { MathCaptcha, newCaptcha, isCaptchaValid } from "@/components/MathCaptcha";
 import { signInWithUsername } from "@/lib/auth.functions";
 import { supabase } from "@/integrations/supabase/client";
@@ -61,7 +61,7 @@ function AdminLogin() {
       <div className="pointer-events-none absolute inset-0 bg-royale" />
       <div className="relative w-full max-w-md">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2">
-          <CoinIcon className="h-9 w-9" />
+          <BrandLogo className="h-9 w-9" />
           <span className="font-display text-xl font-black tracking-wide">ESPORTS ROYALE</span>
         </Link>
         <div className="glass-panel rounded-2xl p-6">

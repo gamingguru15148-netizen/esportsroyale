@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CoinIcon } from "@/components/CoinIcon";
+import { BrandLogo } from "@/components/BrandLogo";
 import { MathCaptcha, newCaptcha, isCaptchaValid } from "@/components/MathCaptcha";
 import { signUpUser, signInWithUsername } from "@/lib/auth.functions";
 import { supabase } from "@/integrations/supabase/client";
@@ -89,9 +89,12 @@ function AuthPage() {
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-10">
       <div className="pointer-events-none absolute inset-0 bg-royale" />
       <div className="relative w-full max-w-md">
-        <Link to="/" className="mb-6 flex items-center justify-center gap-2">
-          <CoinIcon className="h-9 w-9" />
+        <Link to="/" className="mb-6 flex flex-col items-center justify-center gap-2">
+          <BrandLogo className="h-16 w-16" />
           <span className="font-display text-xl font-black tracking-wide">ESPORTS ROYALE</span>
+          <span className="font-display text-[11px] tracking-[0.35em] text-accent">
+            EXPERIENCE THE ROYAL
+          </span>
         </Link>
 
         <div className="glass-panel rounded-2xl p-6">
@@ -118,11 +121,22 @@ function AuthPage() {
               <Input
                 id="username"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="royale_player"
+                onChange={(e) =>
+                  setUsername(
+                    mode === "register"
+                      ? e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "")
+                      : e.target.value,
+                  )
+                }
+                placeholder="royaleplayer"
                 autoComplete="username"
                 required
               />
+              {mode === "register" && (
+                <p className="text-xs text-muted-foreground">
+                  Lowercase letters and numbers only.
+                </p>
+              )}
             </div>
 
             {mode === "register" && (

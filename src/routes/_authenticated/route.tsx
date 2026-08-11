@@ -1,8 +1,6 @@
 import { createFileRoute, Outlet, redirect, Link, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Gamepad2, Trophy, Users, ListChecks, Wallet, User } from "lucide-react";
-import { CoinAmount, CoinIcon } from "@/components/CoinIcon";
-import { useProfile } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -24,32 +22,16 @@ const navItems = [
 ] as const;
 
 function AppLayout() {
-  const { data: profile } = useProfile();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
     <div className="relative min-h-screen bg-background">
       <div className="pointer-events-none fixed inset-0 bg-royale" />
-      <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-3xl items-center gap-2 px-4">
-          <Link to="/play" className="flex items-center gap-2">
-            <CoinIcon className="h-7 w-7" />
-            <span className="font-display text-sm font-bold tracking-widest">ESPORTS ROYALE</span>
-          </Link>
-          <Link
-            to="/wallet"
-            className="ml-auto flex items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1.5"
-          >
-            <CoinAmount value={profile?.coins} className="text-sm text-accent" />
-          </Link>
-        </div>
-      </header>
 
-
-
-      <main className="relative mx-auto w-full max-w-3xl px-4 pb-28 pt-5">
+      <main className="relative mx-auto w-full max-w-3xl px-4 pb-28 pt-6">
         <Outlet />
       </main>
+
 
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 backdrop-blur">
         <div className="mx-auto grid max-w-3xl grid-cols-6">

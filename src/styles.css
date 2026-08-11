@@ -72,9 +72,9 @@
   --popover: oklch(0.2 0.055 262);
   --popover-foreground: oklch(0.95 0.02 220);
 
-  /* Electric cyan */
-  --primary: oklch(0.82 0.15 199);
-  --primary-foreground: oklch(0.16 0.06 262);
+  /* Royal blue */
+  --primary: oklch(0.66 0.18 250);
+  --primary-foreground: oklch(0.98 0.02 250);
 
   --secondary: oklch(0.28 0.06 260);
   --secondary-foreground: oklch(0.95 0.02 220);
@@ -82,8 +82,8 @@
   --muted: oklch(0.26 0.05 260);
   --muted-foreground: oklch(0.72 0.04 230);
 
-  /* Icy blue */
-  --accent: oklch(0.86 0.08 225);
+  /* Royal gold */
+  --accent: oklch(0.84 0.15 85);
   --accent-foreground: oklch(0.18 0.06 262);
 
   --destructive: oklch(0.63 0.22 22);
@@ -94,34 +94,35 @@
   --warning-foreground: oklch(0.16 0.06 262);
   --gold: oklch(0.84 0.15 85);
 
-  --border: oklch(0.34 0.06 245 / 60%);
+  --border: oklch(0.38 0.08 250 / 60%);
   --input: oklch(0.3 0.055 255);
-  --ring: oklch(0.82 0.15 199);
+  --ring: oklch(0.7 0.17 250);
 
-  --chart-1: oklch(0.82 0.15 199);
-  --chart-2: oklch(0.86 0.08 225);
+  --chart-1: oklch(0.66 0.18 250);
+  --chart-2: oklch(0.84 0.15 85);
   --chart-3: oklch(0.75 0.16 155);
   --chart-4: oklch(0.84 0.15 85);
   --chart-5: oklch(0.63 0.22 22);
 
   --sidebar: oklch(0.2 0.055 262);
   --sidebar-foreground: oklch(0.95 0.02 220);
-  --sidebar-primary: oklch(0.82 0.15 199);
-  --sidebar-primary-foreground: oklch(0.16 0.06 262);
+  --sidebar-primary: oklch(0.66 0.18 250);
+  --sidebar-primary-foreground: oklch(0.98 0.02 250);
   --sidebar-accent: oklch(0.26 0.05 260);
   --sidebar-accent-foreground: oklch(0.95 0.02 220);
-  --sidebar-border: oklch(0.34 0.06 245 / 60%);
-  --sidebar-ring: oklch(0.82 0.15 199);
+  --sidebar-border: oklch(0.38 0.08 250 / 60%);
+  --sidebar-ring: oklch(0.7 0.17 250);
 
-  --gradient-primary: linear-gradient(135deg, oklch(0.86 0.13 205), oklch(0.72 0.16 250));
+  --gradient-primary: linear-gradient(135deg, oklch(0.72 0.17 245), oklch(0.55 0.19 265));
   --gradient-surface: linear-gradient(160deg, oklch(0.24 0.06 262), oklch(0.19 0.055 262));
   --gradient-glow: radial-gradient(
     120% 90% at 50% 0%,
-    oklch(0.82 0.15 199 / 22%),
+    oklch(0.66 0.18 250 / 26%),
     transparent 70%
   );
-  --shadow-glow: 0 0 0 1px oklch(0.82 0.15 199 / 25%), 0 12px 40px -16px oklch(0.82 0.15 199 / 55%);
+  --shadow-glow: 0 0 0 1px oklch(0.84 0.15 85 / 30%), 0 12px 40px -16px oklch(0.66 0.18 250 / 70%);
   --shadow-card: 0 18px 40px -28px oklch(0.05 0.05 262 / 90%);
+
 }
 
 .dark {
