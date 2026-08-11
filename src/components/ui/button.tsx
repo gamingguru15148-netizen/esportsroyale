@@ -16,7 +16,7 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        glow: "bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold shadow-[var(--shadow-glow)] hover:brightness-110",
+        glow: "bg-gradient-to-r from-primary to-[oklch(0.55_0.19_265)] text-primary-foreground font-semibold shadow-[var(--shadow-glow)] hover:brightness-110",
 
       },
       size: {
