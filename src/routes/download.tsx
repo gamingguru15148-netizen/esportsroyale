@@ -6,13 +6,13 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/download")({
   head: () => ({
     meta: [
-      { title: "Esports Royale — Experience the Royal" },
+      { title: "Download Esports Royale — Experience the Royal" },
       {
         name: "description",
         content:
           "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI.",
       },
-      { property: "og:title", content: "Esports Royale — Experience the Royal" },
+      { property: "og:title", content: "Download Esports Royale — Experience the Royal" },
       {
         property: "og:description",
         content: "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI.",
