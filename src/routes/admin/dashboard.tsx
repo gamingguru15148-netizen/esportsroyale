@@ -305,7 +305,7 @@ type Tournament = {
 
 const emptyTournament = {
   title: "",
-  game: "BGMI",
+  game: "Free Fire",
   map: "",
   mode: "Squad",
   entry_fee: 10,
@@ -372,7 +372,6 @@ function TournamentManager({
         </h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Title" value={form.title} onChange={(v) => setForm({ ...form, title: v })} />
-          <Field label="Game" value={form.game} onChange={(v) => setForm({ ...form, game: v })} />
           <Field label="Map" value={form.map} onChange={(v) => setForm({ ...form, map: v })} />
           <Field label="Mode" value={form.mode} onChange={(v) => setForm({ ...form, mode: v })} />
           <Field
@@ -442,7 +441,7 @@ function TournamentManager({
               {t.title} <span className="text-xs text-muted-foreground">({t.status})</span>
             </p>
             <p className="text-xs text-muted-foreground">
-              {t.game} · {formatDateTime(t.start_time)} · {t.total_slots} slots
+              Free Fire · {formatDateTime(t.start_time)} · {t.total_slots} slots
             </p>
           </div>
           <div className="flex shrink-0 gap-2">

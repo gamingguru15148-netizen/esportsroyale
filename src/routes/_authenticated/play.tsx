@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useSession } from "@/hooks/useAuth";
+import { useSession, useProfile } from "@/hooks/useAuth";
 import { joinTournament } from "@/lib/app.functions";
 import { CoinAmount } from "@/components/CoinIcon";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,7 @@ export const Route = createFileRoute("/_authenticated/play")({
 
 function PlayPage() {
   const { userId } = useSession();
+  const { data: profile } = useProfile();
   const queryClient = useQueryClient();
   const [joining, setJoining] = useState<string | null>(null);
   const [joinTarget, setJoinTarget] = useState<{ id: string; title: string; fee: number } | null>(null);
@@ -60,7 +61,7 @@ function PlayPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tournament_entries")
-        .select("*, tournaments(title, game, start_time, status, room_id, room_password)")
+        .select("*, tournaments(title, start_time, status, room_id, room_password)")
         .eq("user_id", userId!)
         .order("joined_at", { ascending: false });
       if (error) throw error;
@@ -97,9 +98,17 @@ function PlayPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="font-display text-2xl font-black tracking-wide">Play</h1>
-        <p className="text-sm text-muted-foreground">Pick a match, pay the entry and drop in.</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-black tracking-wide">Play</h1>
+          <p className="text-sm text-muted-foreground">Free Fire matches. Experience the Royal.</p>
+        </div>
+        <Link
+          to="/wallet"
+          className="flex shrink-0 items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1.5"
+        >
+          <CoinAmount value={profile?.coins} className="text-sm text-accent" />
+        </Link>
       </div>
 
       <Tabs defaultValue="tournaments">
@@ -128,8 +137,7 @@ function PlayPage() {
                       </Badge>
                     </div>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {t.game}
-                      {t.mode ? ` · ${t.mode}` : ""} · {formatDateTime(t.start_time)}
+                      FREE FIRE{t.mode ? ` · ${t.mode}` : ""} · {formatDateTime(t.start_time)}
                     </p>
                   </div>
                   <div className="text-right">
@@ -181,7 +189,6 @@ function PlayPage() {
           {entries.data?.map((e) => {
             const t = e.tournaments as unknown as {
               title: string;
-              game: string;
               start_time: string;
               status: string;
               room_id: string | null;
@@ -193,7 +200,7 @@ function PlayPage() {
                   <div>
                     <h2 className="font-display text-sm font-bold">{t?.title ?? "Match"}</h2>
                     <p className="text-xs text-muted-foreground">
-                      {t?.game} · Joined {formatDateTime(e.joined_at)}
+                      FREE FIRE · Joined {formatDateTime(e.joined_at)}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Starts {formatDateTime(t?.start_time)}
