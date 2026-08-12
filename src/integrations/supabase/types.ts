@@ -144,8 +144,11 @@ export type Database = {
           coins: number
           created_at: string
           email: string | null
+          game_name: string | null
+          game_uid: string | null
           has_deposited: boolean
           id: string
+          level_confirmed: boolean
           phone: string | null
           phone_verified: boolean
           phone_verified_at: string | null
@@ -159,8 +162,11 @@ export type Database = {
           coins?: number
           created_at?: string
           email?: string | null
+          game_name?: string | null
+          game_uid?: string | null
           has_deposited?: boolean
           id: string
+          level_confirmed?: boolean
           phone?: string | null
           phone_verified?: boolean
           phone_verified_at?: string | null
@@ -174,8 +180,11 @@ export type Database = {
           coins?: number
           created_at?: string
           email?: string | null
+          game_name?: string | null
+          game_uid?: string | null
           has_deposited?: boolean
           id?: string
+          level_confirmed?: boolean
           phone?: string | null
           phone_verified?: boolean
           phone_verified_at?: string | null
@@ -380,6 +389,7 @@ export type Database = {
       tournament_entries: {
         Row: {
           coins_won: number
+          game_uid: string | null
           id: string
           ingame_name: string
           joined_at: string
@@ -391,6 +401,7 @@ export type Database = {
         }
         Insert: {
           coins_won?: number
+          game_uid?: string | null
           id?: string
           ingame_name: string
           joined_at?: string
@@ -402,6 +413,7 @@ export type Database = {
         }
         Update: {
           coins_won?: number
+          game_uid?: string | null
           id?: string
           ingame_name?: string
           joined_at?: string
