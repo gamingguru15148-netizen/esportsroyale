@@ -10,7 +10,7 @@ import {
   reviewTaskSubmission,
   saveTournament,
   deleteTournament,
-  recordEntryResult,
+  awardEntryCoins,
   saveTask,
   deleteTask,
   adjustUserCoins,
@@ -100,7 +100,7 @@ function AdminDashboard() {
       </header>
 
       <main className="relative mx-auto max-w-5xl px-4 py-6">
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
           <KPI label="Users" value={d.profiles.length} />
           <KPI label="Pending deposits" value={d.deposits.filter((x) => x.status === "pending").length} />
           <KPI
@@ -108,7 +108,12 @@ function AdminDashboard() {
             value={d.withdrawals.filter((x) => x.status === "pending").length}
           />
           <KPI label="Tournaments" value={d.tournaments.length} />
+          <KPI
+            label="Tasks approved"
+            value={d.submissions.filter((x) => x.status === "approved").length}
+          />
         </div>
+
 
         <Tabs defaultValue="deposits">
           <TabsList className="flex w-full flex-wrap">
@@ -172,13 +177,14 @@ function AdminDashboard() {
           </TabsContent>
 
           <TabsContent value="results" className="mt-4 space-y-2">
-            <ResultsManager
+            <SlotsManager
               entries={d.entries}
               tournaments={d.tournaments}
               usernameOf={usernameOf}
               onDone={refresh}
             />
           </TabsContent>
+
 
           <TabsContent value="tasks" className="mt-4 space-y-4">
             <TaskManager tasks={d.tasks} onDone={refresh} />
@@ -307,7 +313,7 @@ const emptyTournament = {
   title: "",
   game: "Free Fire",
   map: "",
-  mode: "Squad",
+  mode: "BR" as "BR" | "CS" | "LW",
   entry_fee: 10,
   prize_pool: 100,
   per_kill: 2,
@@ -373,7 +379,19 @@ function TournamentManager({
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Title" value={form.title} onChange={(v) => setForm({ ...form, title: v })} />
           <Field label="Map" value={form.map} onChange={(v) => setForm({ ...form, map: v })} />
-          <Field label="Mode" value={form.mode} onChange={(v) => setForm({ ...form, mode: v })} />
+          <div className="space-y-2">
+            <Label>Mode</Label>
+            <select
+              value={form.mode}
+              onChange={(e) => setForm({ ...form, mode: e.target.value as typeof form.mode })}
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="BR">BR — Battle Royale</option>
+              <option value="CS">CS — Clash Squad</option>
+              <option value="LW">LW — Lone Wolf</option>
+            </select>
+          </div>
+
           <Field
             label="Entry fee"
             value={String(form.entry_fee)}
