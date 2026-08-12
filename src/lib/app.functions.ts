@@ -2,15 +2,53 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
-export const joinTournament = createServerFn({ method: "POST" })
+export const saveGameIdentity = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
     z
       .object({
-        tournamentId: z.string().uuid(),
-        ingameName: z.string().trim().min(2, "Enter your in-game name").max(40),
+        gameUid: z
+          .string()
+          .trim()
+          .regex(/^[0-9]{6,15}$/, "Enter a valid Free Fire UID (numbers only)"),
+        gameName: z.string().trim().min(2, "Enter your in-game name").max(40),
+        levelConfirmed: z.literal(true, {
+          message: "Confirm your account is level 40 or above",
+        }),
       })
       .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("game_uid")
+      .eq("id", context.userId)
+      .maybeSingle();
+    if (!profile) return { ok: false as const, error: "Profile not found." };
+    if (profile.game_uid)
+      return { ok: false as const, error: "Your game details are already saved." };
+
+    const { data: taken } = await supabaseAdmin
+      .from("profiles")
+      .select("id")
+      .eq("game_uid", data.gameUid)
+      .maybeSingle();
+    if (taken) return { ok: false as const, error: "This UID is already linked to an account." };
+
+    const { error } = await supabaseAdmin
+      .from("profiles")
+      .update({ game_uid: data.gameUid, game_name: data.gameName, level_confirmed: true })
+      .eq("id", context.userId);
+    if (error) return { ok: false as const, error: "Could not save. Try again." };
+    return { ok: true as const };
+  });
+
+export const joinTournament = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ tournamentId: z.string().uuid() }).parse(d),
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -42,19 +80,23 @@ export const joinTournament = createServerFn({ method: "POST" })
 
     const { data: profile } = await supabaseAdmin
       .from("profiles")
-      .select("coins, banned")
+      .select("coins, banned, game_uid, game_name")
       .eq("id", userId)
       .maybeSingle();
     if (!profile || profile.banned) return { ok: false as const, error: "Account unavailable." };
+    if (!profile.game_uid || !profile.game_name)
+      return { ok: false as const, error: "Add your Game UID and in-game name first." };
     if (profile.coins < tournament.entry_fee)
       return { ok: false as const, error: "Not enough coins to join." };
 
     const { error: entryError } = await supabaseAdmin.from("tournament_entries").insert({
       tournament_id: data.tournamentId,
       user_id: userId,
-      ingame_name: data.ingameName,
+      ingame_name: profile.game_name,
+      game_uid: profile.game_uid,
     });
     if (entryError) return { ok: false as const, error: "Could not join. Try again." };
+
 
     if (tournament.entry_fee > 0) {
       const { error } = await supabaseAdmin.rpc("add_coins", {
