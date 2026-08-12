@@ -185,7 +185,7 @@ export const saveTournament = createServerFn({ method: "POST" })
         title: z.string().trim().min(2).max(80),
         game: z.string().trim().min(2).max(40),
         map: z.string().trim().max(40).optional().nullable(),
-        mode: z.string().trim().max(40).optional().nullable(),
+        mode: z.enum(["BR", "CS", "LW"]),
         entry_fee: z.number().int().min(0).max(100000),
         prize_pool: z.number().int().min(0).max(1000000),
         per_kill: z.number().int().min(0).max(10000),
