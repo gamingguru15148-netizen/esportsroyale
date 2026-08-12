@@ -79,6 +79,33 @@ function ProfilePage() {
         <CoinAmount value={profile?.coins} className="mt-1 text-sm text-accent" />
       </div>
 
+      <div className="glass-panel rounded-2xl p-5">
+        <h2 className="font-display text-sm font-bold tracking-wide">Free Fire details</h2>
+        {profile?.game_uid ? (
+          <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Game UID</p>
+              <p className="truncate font-semibold">{profile.game_uid}</p>
+            </div>
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                In-game name
+              </p>
+              <p className="truncate font-semibold">{profile.game_name}</p>
+            </div>
+          </div>
+        ) : (
+          <p className="mt-2 text-xs text-muted-foreground">
+            Not added yet — open Play to add your Game UID and in-game name.
+          </p>
+        )}
+        <p className="mt-3 text-xs text-muted-foreground">
+          These are used for every tournament and cannot be changed. Minimum account level to play
+          is 40.
+        </p>
+      </div>
+
+
       <Dialog>
         <DialogTrigger asChild>
           <button className="glass-panel flex w-full items-center gap-3 rounded-xl p-4 text-left">

@@ -10,7 +10,7 @@ import {
   reviewTaskSubmission,
   saveTournament,
   deleteTournament,
-  recordEntryResult,
+  awardEntryCoins,
   saveTask,
   deleteTask,
   adjustUserCoins,
@@ -100,7 +100,7 @@ function AdminDashboard() {
       </header>
 
       <main className="relative mx-auto max-w-5xl px-4 py-6">
-        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
           <KPI label="Users" value={d.profiles.length} />
           <KPI label="Pending deposits" value={d.deposits.filter((x) => x.status === "pending").length} />
           <KPI
@@ -108,7 +108,12 @@ function AdminDashboard() {
             value={d.withdrawals.filter((x) => x.status === "pending").length}
           />
           <KPI label="Tournaments" value={d.tournaments.length} />
+          <KPI
+            label="Tasks approved"
+            value={d.submissions.filter((x) => x.status === "approved").length}
+          />
         </div>
+
 
         <Tabs defaultValue="deposits">
           <TabsList className="flex w-full flex-wrap">
@@ -172,13 +177,14 @@ function AdminDashboard() {
           </TabsContent>
 
           <TabsContent value="results" className="mt-4 space-y-2">
-            <ResultsManager
+            <SlotsManager
               entries={d.entries}
               tournaments={d.tournaments}
               usernameOf={usernameOf}
               onDone={refresh}
             />
           </TabsContent>
+
 
           <TabsContent value="tasks" className="mt-4 space-y-4">
             <TaskManager tasks={d.tasks} onDone={refresh} />
@@ -307,7 +313,7 @@ const emptyTournament = {
   title: "",
   game: "Free Fire",
   map: "",
-  mode: "Squad",
+  mode: "BR" as "BR" | "CS" | "LW",
   entry_fee: 10,
   prize_pool: 100,
   per_kill: 2,
@@ -373,7 +379,19 @@ function TournamentManager({
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Title" value={form.title} onChange={(v) => setForm({ ...form, title: v })} />
           <Field label="Map" value={form.map} onChange={(v) => setForm({ ...form, map: v })} />
-          <Field label="Mode" value={form.mode} onChange={(v) => setForm({ ...form, mode: v })} />
+          <div className="space-y-2">
+            <Label>Mode</Label>
+            <select
+              value={form.mode}
+              onChange={(e) => setForm({ ...form, mode: e.target.value as typeof form.mode })}
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+            >
+              <option value="BR">BR — Battle Royale</option>
+              <option value="CS">CS — Clash Squad</option>
+              <option value="LW">LW — Lone Wolf</option>
+            </select>
+          </div>
+
           <Field
             label="Entry fee"
             value={String(form.entry_fee)}
@@ -454,7 +472,7 @@ function TournamentManager({
                   title: t.title,
                   game: t.game,
                   map: t.map ?? "",
-                  mode: t.mode ?? "",
+                  mode: (t.mode === "CS" || t.mode === "LW" ? t.mode : "BR") as "BR" | "CS" | "LW",
                   entry_fee: t.entry_fee,
                   prize_pool: t.prize_pool,
                   per_kill: t.per_kill,
@@ -486,7 +504,7 @@ function TournamentManager({
   );
 }
 
-function ResultsManager({
+function SlotsManager({
   entries,
   tournaments,
   usernameOf,
@@ -497,6 +515,7 @@ function ResultsManager({
     user_id: string;
     tournament_id: string;
     ingame_name: string;
+    game_uid?: string | null;
     placement: number | null;
     kills: number;
     coins_won: number;
@@ -508,11 +527,13 @@ function ResultsManager({
   onDone: () => void;
 }) {
   const [selected, setSelected] = useState(tournaments[0]?.id ?? "");
-  const [draft, setDraft] = useState<Record<string, { placement: string; kills: string; coins: string }>>(
-    {},
-  );
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState<string | null>(null);
 
-  const list = entries.filter((e) => e.tournament_id === selected);
+  const list = entries
+    .filter((e) => e.tournament_id === selected)
+    .sort((a, b) => a.joined_at.localeCompare(b.joined_at));
+  const tournament = tournaments.find((t) => t.id === selected);
 
   return (
     <div className="space-y-3">
@@ -529,72 +550,79 @@ function ResultsManager({
             </option>
           ))}
         </select>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Slots filled: {list.length}
+          {tournament ? ` / ${tournament.total_slots}` : ""}
+        </p>
       </div>
 
       {list.length === 0 && <Empty text="No players joined this tournament yet." />}
-      {list.map((e) => {
-        const dr = draft[e.id] ?? { placement: "", kills: "", coins: "" };
+      {list.map((e, i) => {
+        const dr = draft[e.id] ?? "";
         return (
           <div key={e.id} className="glass-panel space-y-3 rounded-xl p-3">
-            <div>
-              <p className="text-sm font-semibold">
-                {usernameOf.get(e.user_id) ?? "User"}{" "}
-                <span className="text-xs text-muted-foreground">as {e.ingame_name}</span>
-              </p>
-              <p className="text-xs text-muted-foreground">Joined {formatDateTime(e.joined_at)}</p>
-            </div>
-            {e.result_recorded ? (
-              <p className="text-xs text-primary">
-                Recorded — #{e.placement}, {e.kills} kills, {e.coins_won} coins
-              </p>
-            ) : (
-              <div className="flex flex-wrap items-end gap-2">
-                <Input
-                  className="w-24"
-                  placeholder="Rank"
-                  value={dr.placement}
-                  onChange={(ev) =>
-                    setDraft({ ...draft, [e.id]: { ...dr, placement: ev.target.value } })
-                  }
-                />
-                <Input
-                  className="w-24"
-                  placeholder="Kills"
-                  value={dr.kills}
-                  onChange={(ev) => setDraft({ ...draft, [e.id]: { ...dr, kills: ev.target.value } })}
-                />
-                <Input
-                  className="w-28"
-                  placeholder="Coins"
-                  value={dr.coins}
-                  onChange={(ev) => setDraft({ ...draft, [e.id]: { ...dr, coins: ev.target.value } })}
-                />
-                <Button
-                  size="sm"
-                  variant="glow"
-                  onClick={async () => {
-                    const res = await recordEntryResult({
-                      data: {
-                        entryId: e.id,
-                        placement: Number(dr.placement || 0),
-                        kills: Number(dr.kills || 0),
-                        coins: Number(dr.coins || 0),
-                      },
-                    });
-                    res.ok ? toast.success("Result saved") : toast.error(res.error);
-                    onDone();
-                  }}
-                >
-                  Save
-                </Button>
+            <div className="flex items-start gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary text-xs font-bold">
+                {i + 1}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">
+                  {e.ingame_name}{" "}
+                  <span className="text-xs text-muted-foreground">
+                    UID {e.game_uid ?? "—"}
+                  </span>
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {usernameOf.get(e.user_id) ?? "User"} · joined {formatDateTime(e.joined_at)}
+                </p>
+                {e.coins_won > 0 && (
+                  <p className="text-xs text-primary">Rewarded {e.coins_won} coins</p>
+                )}
               </div>
-            )}
+            </div>
+
+            <div className="flex flex-wrap items-end gap-2">
+              <Input
+                className="w-32"
+                placeholder="Reward coins"
+                inputMode="numeric"
+                value={dr}
+                onChange={(ev) =>
+                  setDraft({ ...draft, [e.id]: ev.target.value.replace(/[^0-9]/g, "") })
+                }
+              />
+              <Button
+                size="sm"
+                variant="glow"
+                disabled={busy === e.id || !dr}
+                onClick={async () => {
+                  setBusy(e.id);
+                  try {
+                    const res = await awardEntryCoins({
+                      data: { entryId: e.id, coins: Number(dr) },
+                    });
+                    if (!res.ok) {
+                      toast.error(res.error);
+                      return;
+                    }
+                    toast.success("Reward added");
+                    setDraft({ ...draft, [e.id]: "" });
+                    onDone();
+                  } finally {
+                    setBusy(null);
+                  }
+                }}
+              >
+                {busy === e.id ? "Saving…" : "Add reward"}
+              </Button>
+            </div>
           </div>
         );
       })}
     </div>
   );
 }
+
 
 function ProofPreview({ path }: { path: string }) {
   const { data: url } = useTaskProofUrl(path);

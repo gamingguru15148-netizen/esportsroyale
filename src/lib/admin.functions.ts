@@ -185,7 +185,7 @@ export const saveTournament = createServerFn({ method: "POST" })
         title: z.string().trim().min(2).max(80),
         game: z.string().trim().min(2).max(40),
         map: z.string().trim().max(40).optional().nullable(),
-        mode: z.string().trim().max(40).optional().nullable(),
+        mode: z.enum(["BR", "CS", "LW"]),
         entry_fee: z.number().int().min(0).max(100000),
         prize_pool: z.number().int().min(0).max(1000000),
         per_kill: z.number().int().min(0).max(10000),
@@ -221,15 +221,14 @@ export const deleteTournament = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
-export const recordEntryResult = createServerFn({ method: "POST" })
+export const awardEntryCoins = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
     z
       .object({
         entryId: z.string().uuid(),
-        placement: z.number().int().min(1).max(1000),
-        kills: z.number().int().min(0).max(1000),
-        coins: z.number().int().min(0).max(1000000),
+        coins: z.number().int().min(1).max(1000000),
+        note: z.string().trim().max(120).optional().nullable(),
       })
       .parse(d),
   )
@@ -239,33 +238,28 @@ export const recordEntryResult = createServerFn({ method: "POST" })
 
     const { data: entry } = await supabaseAdmin
       .from("tournament_entries")
-      .select("id, user_id, result_recorded, tournaments(title)")
+      .select("id, user_id, coins_won, tournaments(title)")
       .eq("id", data.entryId)
       .maybeSingle();
-    if (!entry) return { ok: false as const, error: "Entry not found." };
-    if (entry.result_recorded) return { ok: false as const, error: "Result already recorded." };
+    if (!entry) return { ok: false as const, error: "Slot not found." };
+
+    const t = entry.tournaments as unknown as { title: string } | null;
+    const { error } = await supabaseAdmin.rpc("add_coins", {
+      _user_id: entry.user_id,
+      _amount: data.coins,
+      _type: "prize",
+      _description: data.note || `Reward — ${t?.title ?? "tournament"}`,
+    });
+    if (error) return { ok: false as const, error: "Could not credit coins." };
 
     await supabaseAdmin
       .from("tournament_entries")
-      .update({
-        placement: data.placement,
-        kills: data.kills,
-        coins_won: data.coins,
-        result_recorded: true,
-      })
+      .update({ coins_won: (entry.coins_won ?? 0) + data.coins, result_recorded: true })
       .eq("id", data.entryId);
 
-    if (data.coins > 0) {
-      const t = entry.tournaments as unknown as { title: string } | null;
-      await supabaseAdmin.rpc("add_coins", {
-        _user_id: entry.user_id,
-        _amount: data.coins,
-        _type: "prize",
-        _description: `Prize — ${t?.title ?? "tournament"} (#${data.placement})`,
-      });
-    }
     return { ok: true as const };
   });
+
 
 export const saveTask = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

@@ -15,11 +15,15 @@ export type Profile = {
   phone: string | null;
   phone_verified: boolean;
   phone_verified_at: string | null;
+  game_uid: string | null;
+  game_name: string | null;
+  level_confirmed: boolean;
   created_at: string;
 };
 
 const PROFILE_COLUMNS =
-  "id, username, email, coins, referral_code, referred_by, banned, has_deposited, phone, phone_verified, phone_verified_at, created_at";
+  "id, username, email, coins, referral_code, referred_by, banned, has_deposited, phone, phone_verified, phone_verified_at, game_uid, game_name, level_confirmed, created_at";
+
 
 export function useSession() {
   const [session, setSession] = useState<Session | null>(null);
