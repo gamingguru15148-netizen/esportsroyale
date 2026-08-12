@@ -76,7 +76,7 @@ function AuthPage() {
         return;
       }
       toast.success(mode === "register" ? "Account created!" : "Welcome back!");
-      navigate({ to: "/play" });
+      navigate({ to: "/profile" });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Something went wrong.");
       setCaptcha(newCaptcha());
