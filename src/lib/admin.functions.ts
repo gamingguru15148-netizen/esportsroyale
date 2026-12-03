@@ -10,6 +10,23 @@ async function assertAdmin(context: { supabase: any; userId: string }) {
   if (!data) throw new Error("Forbidden");
 }
 
+async function audit(
+  adminId: string,
+  action: string,
+  targetType: string,
+  targetId: string | null,
+  details: Record<string, unknown> = {},
+) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await supabaseAdmin.from("admin_audit_log").insert({
+    admin_id: adminId,
+    action,
+    target_type: targetType,
+    target_id: targetId,
+    details: details as never,
+  });
+}
+
 export const checkIsAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -42,65 +59,34 @@ export const reviewDeposit = createServerFn({ method: "POST" })
       .update({ status: data.approve ? "approved" : "rejected", reviewed_at: new Date().toISOString() })
       .eq("id", data.id);
 
-    if (!data.approve) return { ok: true as const };
-
-    await supabaseAdmin.rpc("add_coins", {
-      _user_id: deposit.user_id,
-      _amount: deposit.amount,
-      _type: "deposit",
-      _description: `Deposit approved`,
-    });
-
-    // Referral bonus: only on a qualifying deposit of 10 or more
-    const { data: profile } = await supabaseAdmin
-      .from("profiles")
-      .select("id, has_deposited, referred_by, username")
-      .eq("id", deposit.user_id)
-      .maybeSingle();
-
-    if (profile) {
-      if (!profile.has_deposited) {
-        await supabaseAdmin.from("profiles").update({ has_deposited: true }).eq("id", profile.id);
-      }
-
-      if (profile.referred_by && deposit.amount >= 10) {
-        const { data: settings } = await supabaseAdmin
-          .from("app_settings")
-          .select("referral_bonus")
-          .eq("id", 1)
-          .maybeSingle();
-        const bonus = settings?.referral_bonus ?? 5;
-
-        const { data: referral } = await supabaseAdmin
-          .from("referrals")
-          .select("id, status")
-          .eq("referred_id", profile.id)
-          .maybeSingle();
-
-        if (!referral || referral.status !== "rewarded") {
-          await supabaseAdmin.rpc("add_coins", {
-            _user_id: profile.referred_by,
-            _amount: bonus,
-            _type: "referral_bonus",
-            _description: `Referral bonus — ${profile.username} deposited 10 or more`,
-          });
-          await supabaseAdmin.rpc("add_coins", {
-            _user_id: profile.id,
-            _amount: bonus,
-            _type: "referral_bonus",
-            _description: "Referral bonus — deposit of 10 or more",
-          });
-          if (referral) {
-            await supabaseAdmin
-              .from("referrals")
-              .update({ status: "rewarded", rewarded_at: new Date().toISOString() })
-              .eq("id", referral.id);
-          }
-        }
-      }
+    if (!data.approve) {
+      await audit(context.userId, "deposit_rejected", "deposit", deposit.id, {
+        user_id: deposit.user_id, amount: deposit.amount,
+      });
+      return { ok: true as const };
     }
 
-
+    const { data: settings } = await supabaseAdmin
+      .from("app_settings")
+      .select("rupees_per_coin")
+      .eq("id", 1)
+      .maybeSingle();
+    const rate = Number(settings?.rupees_per_coin ?? 1) || 1;
+    const coins = Math.floor(deposit.amount / rate);
+    await supabaseAdmin.rpc("add_coins", {
+      _user_id: deposit.user_id,
+      _amount: coins,
+      _type: "deposit",
+      _description: `Added money approved (Rs ${deposit.amount})`,
+    });
+    await supabaseAdmin.from("profiles").update({ has_deposited: true }).eq("id", deposit.user_id);
+    const { data: referral } = await supabaseAdmin.rpc("process_referral_on_deposit", {
+      _user_id: deposit.user_id,
+      _amount: coins,
+    });
+    await audit(context.userId, "deposit_approved", "deposit", deposit.id, {
+      user_id: deposit.user_id, amount: deposit.amount, referral,
+    });
     return { ok: true as const };
   });
 
@@ -140,6 +126,9 @@ export const reviewWithdrawal = createServerFn({ method: "POST" })
         _description: "Withdrawal rejected — coins refunded",
       });
     }
+    await audit(context.userId, data.approve ? "withdrawal_approved" : "withdrawal_rejected", "withdrawal", w.id, {
+      user_id: w.user_id, amount: w.amount, upi_id: w.upi_id,
+    });
     return { ok: true as const };
   });
 
@@ -173,6 +162,9 @@ export const reviewTaskSubmission = createServerFn({ method: "POST" })
         _description: `Task reward — ${task?.title ?? "task"}`,
       });
     }
+    await audit(context.userId, data.approve ? "task_approved" : "task_rejected", "task_submission", sub.id, {
+      user_id: sub.user_id, task_id: sub.task_id,
+    });
     return { ok: true as const };
   });
 
@@ -194,19 +186,23 @@ export const saveTournament = createServerFn({ method: "POST" })
         room_id: z.string().trim().max(40).optional().nullable(),
         room_password: z.string().trim().max(40).optional().nullable(),
         status: z.enum(["upcoming", "live", "completed", "cancelled"]),
+        registration_closes_at: z.string().optional().nullable(),
       })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { id, ...values } = data;
+    const { id, ...rest } = data;
+    const values = { ...rest, registration_closes_at: rest.registration_closes_at || rest.start_time };
     if (id) {
       const { error } = await supabaseAdmin.from("tournaments").update(values).eq("id", id);
       if (error) return { ok: false as const, error: error.message };
+      await audit(context.userId, "tournament_edited", "tournament", id, { title: values.title });
     } else {
-      const { error } = await supabaseAdmin.from("tournaments").insert(values);
+      const { data: created, error } = await supabaseAdmin.from("tournaments").insert(values).select("id").single();
       if (error) return { ok: false as const, error: error.message };
+      await audit(context.userId, "tournament_created", "tournament", created?.id ?? null, { title: values.title });
     }
     return { ok: true as const };
   });
@@ -218,6 +214,7 @@ export const deleteTournament = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("tournaments").delete().eq("id", data.id);
+    await audit(context.userId, "tournament_deleted", "tournament", data.id);
     return { ok: true as const };
   });
 
@@ -331,6 +328,7 @@ export const setUserBanned = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("profiles").update({ banned: data.banned }).eq("id", data.userId);
+    await audit(context.userId, data.banned ? "user_banned" : "user_unbanned", "user", data.userId);
     return { ok: true as const };
   });
 
@@ -347,6 +345,7 @@ export const saveSettings = createServerFn({ method: "POST" })
         min_withdraw: z.number().int().min(1).max(100000),
         min_deposit: z.number().int().min(1).max(100000),
         referral_bonus: z.number().int().min(0).max(10000),
+        rupees_per_coin: z.number().positive().max(1000).optional(),
 
       })
       .parse(d),
@@ -401,6 +400,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       rewards,
       codes,
       claims,
+      flagged,
     ] = await Promise.all([
       supabaseAdmin.from("profiles").select("*").order("created_at", { ascending: false }).limit(200),
       supabaseAdmin.from("deposits").select("*").order("created_at", { ascending: false }).limit(200),
@@ -421,6 +421,12 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       supabaseAdmin.from("leaderboard_rewards").select("*").order("rank", { ascending: true }),
       supabaseAdmin.from("redeem_codes").select("*").order("created_at", { ascending: false }).limit(200),
       supabaseAdmin.from("redeem_claims").select("code_id, user_id").limit(2000),
+      supabaseAdmin
+        .from("referrals")
+        .select("*")
+        .eq("status", "flagged")
+        .order("created_at", { ascending: false })
+        .limit(200),
     ]);
 
     return {
@@ -435,6 +441,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       rewards: rewards.data ?? [],
       codes: codes.data ?? [],
       claims: claims.data ?? [],
+      flagged: flagged.data ?? [],
     };
 
   });
@@ -473,10 +480,12 @@ export const saveRedeemCode = createServerFn({ method: "POST" })
       min_deposit: data.min_deposit,
       active: data.active,
     };
-    const { error } = data.id
-      ? await supabaseAdmin.from("redeem_codes").update(payload).eq("id", data.id)
-      : await supabaseAdmin.from("redeem_codes").insert(payload);
+    const { data: saved, error } = data.id
+      ? await supabaseAdmin.from("redeem_codes").update(payload).eq("id", data.id).select("id").single()
+      : await supabaseAdmin.from("redeem_codes").insert(payload).select("id").single();
     if (error) return { ok: false as const, error: "That code already exists." };
+    const action = !data.id ? "code_created" : data.active ? "code_edited" : "code_disabled";
+    await audit(context.userId, action, "redeem_code", saved?.id ?? data.id ?? null, payload);
     return { ok: true as const };
   });
 
@@ -487,5 +496,49 @@ export const deleteRedeemCode = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("redeem_codes").delete().eq("id", data.id);
+    await audit(context.userId, "code_deleted", "redeem_code", data.id);
     return { ok: true as const };
+  });
+
+export const reviewFlaggedReferral = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), approve: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: r } = await supabaseAdmin.from("referrals").select("id, status").eq("id", data.id).maybeSingle();
+    if (!r || r.status !== "flagged") return { ok: false as const, error: "Already reviewed." };
+    if (data.approve) {
+      const { error } = await supabaseAdmin.rpc("pay_referral", { _referral_id: data.id });
+      if (error) return { ok: false as const, error: "Could not pay bonus." };
+    } else {
+      await supabaseAdmin.from("referrals").update({ status: "blocked" }).eq("id", data.id);
+    }
+    await audit(context.userId, data.approve ? "referral_approved" : "referral_rejected", "referral", data.id);
+    return { ok: true as const };
+  });
+
+export const listAuditLog = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ action: z.string().max(60).optional().nullable() }).parse(d ?? {}))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let q = supabaseAdmin
+      .from("admin_audit_log")
+      .select("id, admin_id, action, target_type, target_id, details, created_at")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (data.action) q = q.eq("action", data.action);
+    const { data: rows } = await q;
+    const ids = Array.from(new Set((rows ?? []).map((r) => r.admin_id)));
+    const { data: admins } = ids.length
+      ? await supabaseAdmin.from("profiles").select("id, username").in("id", ids)
+      : { data: [] as { id: string; username: string }[] };
+    const names = new Map((admins ?? []).map((a) => [a.id, a.username]));
+    return (rows ?? []).map((r) => ({
+      ...r,
+      details: JSON.stringify(r.details ?? {}),
+      admin_name: names.get(r.admin_id) ?? "admin",
+    }));
   });

@@ -14,12 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      action_attempts: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      admin_audit_log: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          target_id: string | null
+          target_type: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target_id?: string | null
+          target_type?: string | null
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target_id?: string | null
+          target_type?: string | null
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           id: number
           min_deposit: number
           min_withdraw: number
           referral_bonus: number
+          rupees_per_coin: number
           support_email: string | null
           support_whatsapp: string | null
           terms: string | null
@@ -33,6 +87,7 @@ export type Database = {
           min_deposit?: number
           min_withdraw?: number
           referral_bonus?: number
+          rupees_per_coin?: number
           support_email?: string | null
           support_whatsapp?: string | null
           terms?: string | null
@@ -45,6 +100,7 @@ export type Database = {
           min_deposit?: number
           min_withdraw?: number
           referral_bonus?: number
+          rupees_per_coin?: number
           support_email?: string | null
           support_whatsapp?: string | null
           terms?: string | null
@@ -277,6 +333,7 @@ export type Database = {
       referrals: {
         Row: {
           created_at: string
+          flag_reason: string | null
           id: string
           referred_id: string
           referrer_id: string
@@ -286,6 +343,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          flag_reason?: string | null
           id?: string
           referred_id: string
           referrer_id: string
@@ -294,6 +352,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          flag_reason?: string | null
           id?: string
           referred_id?: string
           referrer_id?: string
@@ -455,6 +514,7 @@ export type Database = {
           mode: string | null
           per_kill: number
           prize_pool: number
+          registration_closes_at: string | null
           room_id: string | null
           room_password: string | null
           start_time: string
@@ -473,6 +533,7 @@ export type Database = {
           mode?: string | null
           per_kill?: number
           prize_pool?: number
+          registration_closes_at?: string | null
           room_id?: string | null
           room_password?: string | null
           start_time: string
@@ -490,6 +551,7 @@ export type Database = {
           mode?: string | null
           per_kill?: number
           prize_pool?: number
+          registration_closes_at?: string | null
           room_id?: string | null
           room_password?: string | null
           start_time?: string
@@ -597,6 +659,32 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      hit_rate_limit: {
+        Args: {
+          _action: string
+          _max: number
+          _user_id: string
+          _window_minutes: number
+        }
+        Returns: boolean
+      }
+      join_tournament_atomic: {
+        Args: { _tournament_id: string; _user_id: string }
+        Returns: Json
+      }
+      pay_referral: { Args: { _referral_id: string }; Returns: Json }
+      process_referral_on_deposit: {
+        Args: { _amount: number; _user_id: string }
+        Returns: string
+      }
+      redeem_code_atomic: {
+        Args: { _code: string; _user_id: string }
+        Returns: Json
+      }
+      request_withdrawal_atomic: {
+        Args: { _amount: number; _upi: string; _user_id: string }
+        Returns: Json
       }
     }
     Enums: {

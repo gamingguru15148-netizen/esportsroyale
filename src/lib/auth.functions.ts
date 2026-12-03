@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { passwordSchema } from "@/lib/password";
 
 const signUpSchema = z.object({
   username: z
@@ -10,7 +11,7 @@ const signUpSchema = z.object({
     .regex(/^[a-z0-9]+$/, "Only lowercase letters and numbers"),
   email: z.string().trim().email("Enter a valid email address").max(120),
   phone: z.string().trim().min(10, "Enter a valid mobile number").max(20),
-  password: z.string().min(6, "Password must be at least 6 characters").max(72),
+  password: passwordSchema,
   referralCode: z.string().trim().max(20).optional().nullable(),
 });
 

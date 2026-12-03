@@ -1,6 +1,22 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { passwordSchema } from "@/lib/password";
+
+type Admin = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
+
+async function allow(admin: Admin, userId: string, action: string, max: number, minutes: number) {
+  const { data, error } = await admin.rpc("hit_rate_limit", {
+    _user_id: userId, _action: action, _max: max, _window_minutes: minutes,
+  });
+  return !error && data === true;
+}
+
+function rpcResult(data: unknown): { ok: boolean; error?: string; amount?: number } {
+  const r = (data ?? {}) as { ok?: boolean; error?: string; amount?: number };
+  return { ok: Boolean(r.ok), ...(r.error ? { error: r.error } : {}), ...(typeof r.amount === "number" ? { amount: r.amount } : {}) };
+}
+
 
 export const saveGameIdentity = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -47,75 +63,19 @@ export const saveGameIdentity = createServerFn({ method: "POST" })
 
 export const joinTournament = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
-    z.object({ tournamentId: z.string().uuid() }).parse(d),
-  )
+  .inputValidator((d: unknown) => z.object({ tournamentId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const userId = context.userId;
-
-    const { data: tournament } = await supabaseAdmin
-      .from("tournaments")
-      .select("id, entry_fee, total_slots, status, title")
-      .eq("id", data.tournamentId)
-      .maybeSingle();
-    if (!tournament) return { ok: false as const, error: "Tournament not found." };
-    if (tournament.status !== "upcoming" && tournament.status !== "live")
-      return { ok: false as const, error: "This tournament is closed." };
-
-    const { data: existing } = await supabaseAdmin
-      .from("tournament_entries")
-      .select("id")
-      .eq("tournament_id", data.tournamentId)
-      .eq("user_id", userId)
-      .maybeSingle();
-    if (existing) return { ok: false as const, error: "You already joined this tournament." };
-
-    const { count } = await supabaseAdmin
-      .from("tournament_entries")
-      .select("id", { count: "exact", head: true })
-      .eq("tournament_id", data.tournamentId);
-    if ((count ?? 0) >= tournament.total_slots)
-      return { ok: false as const, error: "All slots are full." };
-
-    const { data: profile } = await supabaseAdmin
-      .from("profiles")
-      .select("coins, banned, game_uid, game_name")
-      .eq("id", userId)
-      .maybeSingle();
-    if (!profile || profile.banned) return { ok: false as const, error: "Account unavailable." };
-    if (!profile.game_uid || !profile.game_name)
-      return { ok: false as const, error: "Add your Game UID and in-game name first." };
-    if (profile.coins < tournament.entry_fee)
-      return { ok: false as const, error: "Not enough coins to join." };
-
-    const { error: entryError } = await supabaseAdmin.from("tournament_entries").insert({
-      tournament_id: data.tournamentId,
-      user_id: userId,
-      ingame_name: profile.game_name,
-      game_uid: profile.game_uid,
+    const { data: res, error } = await supabaseAdmin.rpc("join_tournament_atomic", {
+      _user_id: context.userId,
+      _tournament_id: data.tournamentId,
     });
-    if (entryError) return { ok: false as const, error: "Could not join. Try again." };
-
-
-    if (tournament.entry_fee > 0) {
-      const { error } = await supabaseAdmin.rpc("add_coins", {
-        _user_id: userId,
-        _amount: -tournament.entry_fee,
-        _type: "entry_fee",
-        _description: `Entry fee — ${tournament.title}`,
-      });
-      if (error) {
-        await supabaseAdmin
-          .from("tournament_entries")
-          .delete()
-          .eq("tournament_id", data.tournamentId)
-          .eq("user_id", userId);
-        return { ok: false as const, error: "Not enough coins to join." };
-      }
+    if (error) {
+      if (error.code === "23505") return { ok: false as const, error: "You already joined this tournament." };
+      return { ok: false as const, error: "Could not join. Try again." };
     }
-
-    return { ok: true as const };
+    const r = rpcResult(res);
+    return r.ok ? { ok: true as const } : { ok: false as const, error: r.error ?? "Could not join." };
   });
 
 export const submitDeposit = createServerFn({ method: "POST" })
@@ -135,6 +95,9 @@ export const submitDeposit = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    if (!(await allow(supabaseAdmin, context.userId, "deposit", 5, 60)))
+      return { ok: false as const, error: "Too many add-money requests. Try again in an hour." };
 
     const { data: dupe } = await supabaseAdmin
       .from("deposits")
@@ -169,45 +132,16 @@ export const requestWithdraw = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-
-    const { data: settings } = await supabaseAdmin
-      .from("app_settings")
-      .select("min_withdraw")
-      .eq("id", 1)
-      .maybeSingle();
-    const min = settings?.min_withdraw ?? 30;
-    if (data.amount < min)
-      return { ok: false as const, error: `Minimum withdrawal is ${min} coins.` };
-
-    const { data: profile } = await supabaseAdmin
-      .from("profiles")
-      .select("coins, banned")
-      .eq("id", context.userId)
-      .maybeSingle();
-    if (!profile || profile.banned) return { ok: false as const, error: "Account unavailable." };
-    if (profile.coins < data.amount)
-      return { ok: false as const, error: "Not enough coins in your wallet." };
-
-    const { data: withdrawal, error } = await supabaseAdmin
-      .from("withdrawals")
-      .insert({ user_id: context.userId, amount: data.amount, upi_id: data.upiId })
-      .select("id")
-      .single();
-    if (error || !withdrawal) return { ok: false as const, error: "Could not submit. Try again." };
-
-    const { error: coinError } = await supabaseAdmin.rpc("add_coins", {
+    if (!(await allow(supabaseAdmin, context.userId, "withdraw", 3, 60)))
+      return { ok: false as const, error: "Too many withdrawal requests. Try again in an hour." };
+    const { data: res, error } = await supabaseAdmin.rpc("request_withdrawal_atomic", {
       _user_id: context.userId,
-      _amount: -data.amount,
-      _type: "withdraw_hold",
-      _description: `Withdrawal requested to ${data.upiId}`,
+      _amount: data.amount,
+      _upi: data.upiId,
     });
-    if (coinError) {
-      await supabaseAdmin.from("withdrawals").delete().eq("id", withdrawal.id);
-      return { ok: false as const, error: "Not enough coins in your wallet." };
-    }
-
-    return { ok: true as const };
+    if (error) return { ok: false as const, error: "Could not submit. Try again." };
+    const r = rpcResult(res);
+    return r.ok ? { ok: true as const } : { ok: false as const, error: r.error ?? "Could not submit." };
   });
 
 export const submitTask = createServerFn({ method: "POST" })
@@ -234,13 +168,19 @@ export const submitTask = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!task || !task.active) return { ok: false as const, error: "This task is no longer active." };
 
+    if (!(await allow(supabaseAdmin, context.userId, "task_submit", 10, 60)))
+      return { ok: false as const, error: "Too many submissions. Try again in an hour." };
+
     const { error } = await supabaseAdmin.from("task_submissions").insert({
       task_id: data.taskId,
       user_id: context.userId,
       proof: data.proof || null,
       proof_image_path: data.proofImagePath || null,
     });
-    if (error) return { ok: false as const, error: "You already submitted this task." };
+    if (error) {
+      if (error.code === "23505") return { ok: false as const, error: "You already submitted this task." };
+      return { ok: false as const, error: "Could not submit. Try again." };
+    }
     return { ok: true as const };
   });
 
@@ -251,7 +191,7 @@ export const changePassword = createServerFn({ method: "POST" })
     z
       .object({
         currentPassword: z.string().min(1, "Enter your current password").max(72),
-        newPassword: z.string().min(6, "New password must be at least 6 characters").max(72),
+        newPassword: passwordSchema,
       })
       .parse(d),
   )
@@ -266,11 +206,26 @@ export const changePassword = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!profile?.email) return { ok: false as const, error: "Profile not found." };
 
+    const { count: fails } = await supabaseAdmin
+      .from("action_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", context.userId)
+      .eq("action", "password_fail")
+      .gte("created_at", new Date(Date.now() - 15 * 60 * 1000).toISOString());
+    if ((fails ?? 0) >= 5)
+      return {
+        ok: false as const,
+        error: "Too many wrong attempts. Please wait 15 minutes and try again.",
+      };
+
     const check = await createSupabasePublicClient().auth.signInWithPassword({
       email: profile.email,
       password: data.currentPassword,
     });
-    if (check.error) return { ok: false as const, error: "Current password is incorrect." };
+    if (check.error) {
+      await supabaseAdmin.from("action_attempts").insert({ user_id: context.userId, action: "password_fail" });
+      return { ok: false as const, error: "Current password is incorrect." };
+    }
 
     const { error } = await supabaseAdmin.auth.admin.updateUserById(context.userId, {
       password: data.newPassword,
@@ -286,64 +241,18 @@ export const redeemCode = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const code = data.code.toUpperCase();
-
-    const { data: row } = await supabaseAdmin
-      .from("redeem_codes")
-      .select("*")
-      .eq("code", code)
-      .maybeSingle();
-    if (!row || !row.active) return { ok: false as const, error: "This code is not valid." };
-
-    const { data: mine } = await supabaseAdmin
-      .from("redeem_claims")
-      .select("id")
-      .eq("code_id", row.id)
-      .eq("user_id", context.userId)
-      .maybeSingle();
-    if (mine) return { ok: false as const, error: "You already used this code." };
-
-    const { count } = await supabaseAdmin
-      .from("redeem_claims")
-      .select("id", { count: "exact", head: true })
-      .eq("code_id", row.id);
-    if ((count ?? 0) >= row.max_claims)
-      return { ok: false as const, error: "This code has been fully claimed." };
-
-    if (row.min_deposit > 0) {
-      const { data: deposits } = await supabaseAdmin
-        .from("deposits")
-        .select("amount")
-        .eq("user_id", context.userId)
-        .eq("status", "approved");
-      const total = (deposits ?? []).reduce((sum, d) => sum + (d.amount ?? 0), 0);
-      if (total < row.min_deposit)
-        return {
-          ok: false as const,
-          error: `Deposit ₹${row.min_deposit} in total to unlock this code.`,
-        };
-    }
-
-    const { error: claimError } = await supabaseAdmin
-      .from("redeem_claims")
-      .insert({ code_id: row.id, user_id: context.userId, amount: row.amount });
-    if (claimError) return { ok: false as const, error: "You already used this code." };
-
-    const { error: coinError } = await supabaseAdmin.rpc("add_coins", {
+    if (!(await allow(supabaseAdmin, context.userId, "redeem", 10, 60)))
+      return { ok: false as const, error: "Too many code attempts. Try again in an hour." };
+    const { data: res, error } = await supabaseAdmin.rpc("redeem_code_atomic", {
       _user_id: context.userId,
-      _amount: row.amount,
-      _type: "code",
-      _description: `Redeem code ${row.code}`,
+      _code: data.code,
     });
-    if (coinError) {
-      await supabaseAdmin
-        .from("redeem_claims")
-        .delete()
-        .eq("code_id", row.id)
-        .eq("user_id", context.userId);
-      return { ok: false as const, error: "Could not credit coins. Try again." };
+    if (error) {
+      if (error.code === "23505") return { ok: false as const, error: "You already used this code." };
+      return { ok: false as const, error: "Could not redeem. Try again." };
     }
-
-    return { ok: true as const, amount: row.amount };
+    const r = rpcResult(res);
+    return r.ok
+      ? { ok: true as const, amount: r.amount ?? 0 }
+      : { ok: false as const, error: r.error ?? "This code is not valid." };
   });
