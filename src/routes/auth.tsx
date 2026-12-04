@@ -9,10 +9,12 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { MathCaptcha, newCaptcha, isCaptchaValid } from "@/components/MathCaptcha";
 import { signUpUser, signInWithUsername } from "@/lib/auth.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 
 const searchSchema = z.object({
   mode: z.enum(["login", "register"]).optional(),
   ref: z.string().max(20).optional(),
+  next: z.string().max(2000).optional(),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -76,7 +78,9 @@ function AuthPage() {
         return;
       }
       toast.success(mode === "register" ? "Account created!" : "Welcome back!");
-      navigate({ to: "/profile" });
+      const next = oauthReturnPath(search.next);
+      if (next !== "/") window.location.assign(next);
+      else navigate({ to: "/profile" });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Something went wrong.");
       setCaptcha(newCaptcha());
