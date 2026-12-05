@@ -54,7 +54,7 @@ function PlayPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tournaments")
-        .select("*")
+        .select("id, title, game, map, mode, entry_fee, prize_pool, per_kill, total_slots, start_time, status, registration_closes_at, rules")
         .in("status", ["upcoming", "live"])
         .order("start_time", { ascending: true });
       if (error) throw error;

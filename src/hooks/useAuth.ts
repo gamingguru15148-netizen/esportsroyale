@@ -50,13 +50,10 @@ export function useProfile() {
     queryKey: ["profile", userId],
     enabled: Boolean(userId),
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select(PROFILE_COLUMNS)
-        .eq("id", userId!)
-        .maybeSingle();
+      const { data, error } = await supabase.rpc("get_my_profile");
       if (error) throw error;
-      return data as unknown as Profile | null;
+      void PROFILE_COLUMNS;
+      return ((data as unknown as Profile[] | null)?.[0] ?? null);
     },
   });
 }

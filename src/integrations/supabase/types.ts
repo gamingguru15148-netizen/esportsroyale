@@ -69,6 +69,7 @@ export type Database = {
       }
       app_settings: {
         Row: {
+          announcement: string | null
           id: number
           min_deposit: number
           min_withdraw: number
@@ -83,6 +84,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          announcement?: string | null
           id?: number
           min_deposit?: number
           min_withdraw?: number
@@ -96,6 +98,7 @@ export type Database = {
           upi_qr_url?: string | null
         }
         Update: {
+          announcement?: string | null
           id?: number
           min_deposit?: number
           min_withdraw?: number
@@ -163,6 +166,40 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          dedupe_key: string | null
+          id: string
+          read_at: string | null
+          title: string
+          type: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string | null
+          created_at?: string
+          dedupe_key?: string | null
+          id?: string
+          read_at?: string | null
+          title: string
+          type?: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          dedupe_key?: string | null
+          id?: string
+          read_at?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       phone_otps: {
         Row: {
           attempts: number
@@ -200,6 +237,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          ban_reason: string | null
           banned: boolean
           coins: number
           created_at: string
@@ -208,6 +246,7 @@ export type Database = {
           game_uid: string | null
           has_deposited: boolean
           id: string
+          last_login_at: string | null
           level_confirmed: boolean
           phone: string | null
           phone_verified: boolean
@@ -219,6 +258,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
+          ban_reason?: string | null
           banned?: boolean
           coins?: number
           created_at?: string
@@ -227,6 +267,7 @@ export type Database = {
           game_uid?: string | null
           has_deposited?: boolean
           id: string
+          last_login_at?: string | null
           level_confirmed?: boolean
           phone?: string | null
           phone_verified?: boolean
@@ -237,6 +278,7 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          ban_reason?: string | null
           banned?: boolean
           coins?: number
           created_at?: string
@@ -245,6 +287,7 @@ export type Database = {
           game_uid?: string | null
           has_deposited?: boolean
           id?: string
+          last_login_at?: string | null
           level_confirmed?: boolean
           phone?: string | null
           phone_verified?: boolean
@@ -372,6 +415,78 @@ export type Database = {
             columns: ["referrer_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      result_submissions: {
+        Row: {
+          created_at: string
+          id: string
+          image_path: string
+          note: string | null
+          status: string
+          tournament_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          image_path: string
+          note?: string | null
+          status?: string
+          tournament_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_path?: string
+          note?: string | null
+          status?: string
+          tournament_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "result_submissions_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      room_details: {
+        Row: {
+          release_at: string | null
+          room_id: string | null
+          room_password: string | null
+          tournament_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          release_at?: string | null
+          room_id?: string | null
+          room_password?: string | null
+          tournament_id: string
+          updated_at?: string
+        }
+        Update: {
+          release_at?: string | null
+          room_id?: string | null
+          room_password?: string | null
+          tournament_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "room_details_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: true
+            referencedRelation: "tournaments"
             referencedColumns: ["id"]
           },
         ]
@@ -514,9 +629,11 @@ export type Database = {
           mode: string | null
           per_kill: number
           prize_pool: number
+          prizes_paid_at: string | null
           registration_closes_at: string | null
           room_id: string | null
           room_password: string | null
+          rules: string | null
           start_time: string
           status: string
           title: string
@@ -533,9 +650,11 @@ export type Database = {
           mode?: string | null
           per_kill?: number
           prize_pool?: number
+          prizes_paid_at?: string | null
           registration_closes_at?: string | null
           room_id?: string | null
           room_password?: string | null
+          rules?: string | null
           start_time: string
           status?: string
           title: string
@@ -551,9 +670,11 @@ export type Database = {
           mode?: string | null
           per_kill?: number
           prize_pool?: number
+          prizes_paid_at?: string | null
           registration_closes_at?: string | null
           room_id?: string | null
           room_password?: string | null
+          rules?: string | null
           start_time?: string
           status?: string
           title?: string
@@ -653,6 +774,35 @@ export type Database = {
         }
         Returns: number
       }
+      get_my_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          avatar_url: string | null
+          ban_reason: string | null
+          banned: boolean
+          coins: number
+          created_at: string
+          email: string | null
+          game_name: string | null
+          game_uid: string | null
+          has_deposited: boolean
+          id: string
+          last_login_at: string | null
+          level_confirmed: boolean
+          phone: string | null
+          phone_verified: boolean
+          phone_verified_at: string | null
+          referral_code: string
+          referred_by: string | null
+          username: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "profiles"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -673,7 +823,21 @@ export type Database = {
         Args: { _tournament_id: string; _user_id: string }
         Returns: Json
       }
+      notify: {
+        Args: {
+          _body: string
+          _key?: string
+          _title: string
+          _type: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
       pay_referral: { Args: { _referral_id: string }; Returns: Json }
+      pay_tournament_prizes: {
+        Args: { _admin_id: string; _tournament_id: string }
+        Returns: Json
+      }
       process_referral_on_deposit: {
         Args: { _amount: number; _user_id: string }
         Returns: string
