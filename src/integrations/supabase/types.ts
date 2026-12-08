@@ -850,6 +850,10 @@ export type Database = {
         Args: { _amount: number; _upi: string; _user_id: string }
         Returns: Json
       }
+      save_tournament_with_room: {
+        Args: { _admin_id: string; _id: string; _room: Json; _tournament: Json }
+        Returns: string
+      }
     }
     Enums: {
       app_role: "admin" | "user"

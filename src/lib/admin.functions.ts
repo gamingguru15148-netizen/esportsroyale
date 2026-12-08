@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { tournamentInputSchema, tournamentValues } from "@/lib/tournament-input";
 
 async function assertAdmin(context: { supabase: any; userId: string }) {
   const { data } = await context.supabase.rpc("has_role", {
@@ -170,40 +171,18 @@ export const reviewTaskSubmission = createServerFn({ method: "POST" })
 
 export const saveTournament = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
-    z
-      .object({
-        id: z.string().uuid().optional().nullable(),
-        title: z.string().trim().min(2).max(80),
-        game: z.string().trim().min(2).max(40),
-        map: z.string().trim().max(40).optional().nullable(),
-        mode: z.enum(["BR", "CS", "LW"]),
-        entry_fee: z.number().int().min(0).max(100000),
-        prize_pool: z.number().int().min(0).max(1000000),
-        per_kill: z.number().int().min(0).max(10000),
-        total_slots: z.number().int().min(2).max(1000),
-        start_time: z.string(),
-        room_id: z.string().trim().max(40).optional().nullable(),
-        room_password: z.string().trim().max(40).optional().nullable(),
-        status: z.enum(["upcoming", "live", "completed", "cancelled"]),
-        registration_closes_at: z.string().optional().nullable(),
-      })
-      .parse(d),
-  )
+  .inputValidator((d: unknown) => tournamentInputSchema.parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { id, ...rest } = data;
-    const values = { ...rest, registration_closes_at: rest.registration_closes_at || rest.start_time };
-    if (id) {
-      const { error } = await supabaseAdmin.from("tournaments").update(values).eq("id", id);
-      if (error) return { ok: false as const, error: error.message };
-      await audit(context.userId, "tournament_edited", "tournament", id, { title: values.title });
-    } else {
-      const { data: created, error } = await supabaseAdmin.from("tournaments").insert(values).select("id").single();
-      if (error) return { ok: false as const, error: error.message };
-      await audit(context.userId, "tournament_created", "tournament", created?.id ?? null, { title: values.title });
-    }
+    const values = tournamentValues(data);
+    const { error } = await supabaseAdmin.rpc("save_tournament_with_room", {
+      _admin_id: context.userId,
+      _id: values.id as never,
+      _tournament: values.tournament,
+      _room: values.room,
+    });
+    if (error) return { ok: false as const, error: "Could not save the tournament. Try again." };
     return { ok: true as const };
   });
 
@@ -401,6 +380,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       codes,
       claims,
       flagged,
+      rooms,
     ] = await Promise.all([
       supabaseAdmin.from("profiles").select("*").order("created_at", { ascending: false }).limit(200),
       supabaseAdmin.from("deposits").select("*").order("created_at", { ascending: false }).limit(200),
@@ -427,13 +407,23 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         .eq("status", "flagged")
         .order("created_at", { ascending: false })
         .limit(200),
+      supabaseAdmin.from("room_details").select("tournament_id, room_id, room_password, release_at"),
     ]);
+
+    const failed = [profiles, deposits, withdrawals, tournaments, entries, tasks, submissions, settings, rewards, codes, claims, flagged, rooms].some((result) => result.error);
+    if (failed) throw new Error("The admin panel could not load its data. Please try again.");
+    const roomsById = new Map((rooms.data ?? []).map((room) => [room.tournament_id, room]));
 
     return {
       profiles: profiles.data ?? [],
       deposits: deposits.data ?? [],
       withdrawals: withdrawals.data ?? [],
-      tournaments: tournaments.data ?? [],
+      tournaments: (tournaments.data ?? []).map((tournament) => ({
+        ...tournament,
+        room_id: roomsById.get(tournament.id)?.room_id ?? null,
+        room_password: roomsById.get(tournament.id)?.room_password ?? null,
+        release_at: roomsById.get(tournament.id)?.release_at ?? null,
+      })),
       entries: entries.data ?? [],
       tasks: tasks.data ?? [],
       submissions: submissions.data ?? [],

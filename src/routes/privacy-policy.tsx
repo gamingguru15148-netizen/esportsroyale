@@ -6,6 +6,8 @@ import { clearCookieConsent } from "@/lib/cookie-consent";
 export const Route = createFileRoute("/privacy-policy")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Privacy Policy — Esports Royale" },
       {
         name: "description",

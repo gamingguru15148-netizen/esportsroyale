@@ -14,6 +14,8 @@ import { ExternalLink, ImagePlus, X } from "lucide-react";
 export const Route = createFileRoute("/_authenticated/tasks")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Tasks — Esports Royale" },
       { name: "description", content: "Complete simple tasks and earn coins once an admin approves your proof." },
       { property: "og:title", content: "Tasks — Esports Royale" },

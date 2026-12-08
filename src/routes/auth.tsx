@@ -21,6 +21,8 @@ export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Sign in — Esports Royale" },
       { name: "description", content: "Log in or create your Esports Royale account to join tournaments." },
       { property: "og:title", content: "Sign in — Esports Royale" },

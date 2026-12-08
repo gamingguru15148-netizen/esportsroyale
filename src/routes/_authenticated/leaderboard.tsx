@@ -7,6 +7,8 @@ import { Crown } from "lucide-react";
 export const Route = createFileRoute("/_authenticated/leaderboard")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Leaderboard — Esports Royale" },
       { name: "description", content: "See the top players and top referrers of the season." },
       { property: "og:title", content: "Leaderboard — Esports Royale" },

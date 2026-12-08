@@ -23,6 +23,8 @@ import { ArrowDownToLine, ArrowUpFromLine, Copy, Gift, Timer } from "lucide-reac
 export const Route = createFileRoute("/_authenticated/wallet")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Wallet — Esports Royale" },
       { name: "description", content: "Add coins over UPI, withdraw your winnings and review every transaction." },
       { property: "og:title", content: "Wallet — Esports Royale" },

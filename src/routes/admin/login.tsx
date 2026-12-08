@@ -13,6 +13,8 @@ import { ShieldCheck } from "lucide-react";
 export const Route = createFileRoute("/admin/login")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Admin Login — Esports Royale" },
       { name: "description", content: "Restricted admin access for managing Esports Royale tournaments and payouts." },
       { property: "og:title", content: "Admin Login — Esports Royale" },

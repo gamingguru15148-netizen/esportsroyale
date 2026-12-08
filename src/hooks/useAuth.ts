@@ -21,10 +21,6 @@ export type Profile = {
   created_at: string;
 };
 
-const PROFILE_COLUMNS =
-  "id, username, email, coins, referral_code, referred_by, banned, has_deposited, phone, phone_verified, phone_verified_at, game_uid, game_name, level_confirmed, created_at";
-
-
 export function useSession() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
@@ -52,7 +48,6 @@ export function useProfile() {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_my_profile");
       if (error) throw error;
-      void PROFILE_COLUMNS;
       return ((data as unknown as Profile[] | null)?.[0] ?? null);
     },
   });
@@ -64,7 +59,8 @@ export function useAssetUrl(path: string | null | undefined) {
     enabled: Boolean(path),
     staleTime: 1000 * 60 * 30,
     queryFn: async () => {
-      const { data } = await supabase.storage.from("app-assets").createSignedUrl(path!, 60 * 60);
+      if (!path) return null;
+      const { data } = await supabase.storage.from("app-assets").createSignedUrl(path, 60 * 60);
       return data?.signedUrl ?? null;
     },
   });
@@ -91,7 +87,8 @@ export function useTaskProofUrl(path: string | null | undefined) {
     enabled: Boolean(path),
     staleTime: 1000 * 60 * 30,
     queryFn: async () => {
-      const { data } = await supabase.storage.from("task-proofs").createSignedUrl(path!, 60 * 60);
+      if (!path) return null;
+      const { data } = await supabase.storage.from("task-proofs").createSignedUrl(path, 60 * 60);
       return data?.signedUrl ?? null;
     },
   });

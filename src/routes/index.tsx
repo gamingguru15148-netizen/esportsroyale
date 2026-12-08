@@ -6,13 +6,15 @@ export const Route = createFileRoute("/")({
   },
   head: () => ({
     meta: [
-      { title: "Sign in — Esports Royale" },
+      { title: "Esports Royale — Account Access" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content:
           "Sign in or create your Esports Royale account to join daily Free Fire tournaments and withdraw winnings via UPI.",
       },
-      { property: "og:title", content: "Sign in — Esports Royale" },
+      { property: "og:title", content: "Esports Royale — Account Access" },
       {
         property: "og:description",
         content:

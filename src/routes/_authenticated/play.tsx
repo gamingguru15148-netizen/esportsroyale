@@ -25,6 +25,8 @@ import { Swords, Users, Skull, MapPin, ShieldAlert } from "lucide-react";
 export const Route = createFileRoute("/_authenticated/play")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Play — Esports Royale" },
       { name: "description", content: "Join live and upcoming Free Fire BR, Clash Squad and Lone Wolf matches." },
       { property: "og:title", content: "Play — Esports Royale" },
@@ -66,10 +68,11 @@ function PlayPage() {
     queryKey: ["entries", userId],
     enabled: Boolean(userId),
     queryFn: async () => {
+      if (!userId) return [];
       const { data, error } = await supabase
         .from("tournament_entries")
         .select("tournament_id")
-        .eq("user_id", userId!);
+        .eq("user_id", userId);
       if (error) throw error;
       return data;
     },

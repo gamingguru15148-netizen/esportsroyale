@@ -36,6 +36,8 @@ export const Route = createFileRoute("/admin/dashboard")({
   ssr: false,
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Admin Dashboard — Esports Royale" },
       { name: "description", content: "Manage tournaments, tasks, deposits, withdrawals, users and settings." },
       { property: "og:title", content: "Admin Dashboard — Esports Royale" },
@@ -306,6 +308,7 @@ type Tournament = {
   start_time: string;
   room_id: string | null;
   room_password: string | null;
+  release_at: string | null;
   status: string;
 };
 
@@ -321,6 +324,7 @@ const emptyTournament = {
   start_time: "",
   room_id: "",
   room_password: "",
+  release_at: "",
   status: "upcoming" as const,
 };
 
@@ -355,6 +359,7 @@ function TournamentManager({
           start_time: new Date(form.start_time).toISOString(),
           room_id: form.room_id || null,
           room_password: form.room_password || null,
+          release_at: form.release_at ? new Date(form.release_at).toISOString() : null,
           status: form.status,
         },
       });
@@ -439,6 +444,12 @@ function TournamentManager({
             value={form.room_password}
             onChange={(v) => setForm({ ...form, room_password: v })}
           />
+          <div className="space-y-2">
+            <Label htmlFor="room-release">Room release time</Label>
+            <Input id="room-release" type="datetime-local" value={form.release_at}
+              onChange={(e) => setForm({ ...form, release_at: e.target.value })} />
+            <p className="text-xs text-muted-foreground">Defaults to 15 minutes before the match starts.</p>
+          </div>
         </div>
         <div className="flex gap-2">
           <Button variant="glow" disabled={busy} onClick={save}>
@@ -477,9 +488,10 @@ function TournamentManager({
                   prize_pool: t.prize_pool,
                   per_kill: t.per_kill,
                   total_slots: t.total_slots,
-                  start_time: new Date(t.start_time).toISOString().slice(0, 16),
+                  start_time: localDateTime(t.start_time),
                   room_id: t.room_id ?? "",
                   room_password: t.room_password ?? "",
+                  release_at: t.release_at ? localDateTime(t.release_at) : "",
                   status: t.status as typeof emptyTournament.status,
                 })
               }
@@ -1044,6 +1056,11 @@ function Field({
       <Input value={value} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
+}
+
+function localDateTime(value: string) {
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
 function CodeManager({

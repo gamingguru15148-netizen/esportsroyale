@@ -92,8 +92,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: "Esports Royale — Experience the Royal" },
       { property: "og:description", content: "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI." },
       { name: "twitter:description", content: "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your coins via UPI." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/kBrfR1EEmOaTxvpGf75BTjDiibD2/social-images/social-1785349462342-file_000000007010820bb88ad77dec0f6b38.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/kBrfR1EEmOaTxvpGf75BTjDiibD2/social-images/social-1785349462342-file_000000007010820bb88ad77dec0f6b38.webp" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

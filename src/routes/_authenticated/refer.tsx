@@ -12,6 +12,8 @@ import { formatDateTime } from "@/lib/format";
 export const Route = createFileRoute("/_authenticated/refer")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Refer & Earn — Esports Royale" },
       { name: "description", content: "Share your referral link — you and your friend both earn coins on their first deposit." },
       { property: "og:title", content: "Refer & Earn — Esports Royale" },

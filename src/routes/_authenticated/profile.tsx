@@ -23,6 +23,8 @@ import { formatDateOnly } from "@/lib/format";
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Profile — Esports Royale" },
       { name: "description", content: "Manage your profile picture, password, support contact and account settings." },
       { property: "og:title", content: "Profile — Esports Royale" },
