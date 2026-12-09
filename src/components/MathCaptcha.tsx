@@ -30,7 +30,7 @@ export function MathCaptcha({
 
   return (
     <div className="space-y-2">
-      <Label htmlFor="captcha">Security check</Label>
+      <Label htmlFor="captcha">Captcha</Label>
       <div className="flex items-center gap-2">
         <div className="flex h-10 min-w-24 items-center justify-center rounded-md border border-border bg-secondary px-3 font-display text-base tracking-widest text-accent select-none">
           {mounted ? `${value.a} + ${value.b}` : "? + ?"}

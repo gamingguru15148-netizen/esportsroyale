@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAppSession as requireSupabaseAuth } from "./session.functions";
 
 export type LeaderRow = {
   userId: string;

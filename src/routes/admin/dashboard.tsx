@@ -885,7 +885,6 @@ function SettingsManager({
     upi_id: string | null;
     upi_qr_url: string | null;
     support_email: string | null;
-    support_whatsapp: string | null;
     terms: string | null;
     min_withdraw: number;
     min_deposit: number;
@@ -897,7 +896,6 @@ function SettingsManager({
   const [form, setForm] = useState({
     upi_id: settings?.upi_id ?? "",
     support_email: settings?.support_email ?? "",
-    support_whatsapp: settings?.support_whatsapp ?? "",
     terms: settings?.terms ?? "",
     min_withdraw: settings?.min_withdraw ?? 30,
     min_deposit: settings?.min_deposit ?? 10,
@@ -936,11 +934,6 @@ function SettingsManager({
             onChange={(v) => setForm({ ...form, support_email: v })}
           />
           <Field
-            label="Support WhatsApp"
-            value={form.support_whatsapp}
-            onChange={(v) => setForm({ ...form, support_whatsapp: v })}
-          />
-          <Field
             label="Min withdraw"
             value={String(form.min_withdraw)}
             onChange={(v) => setForm({ ...form, min_withdraw: Number(v || 0) })}
@@ -973,7 +966,6 @@ function SettingsManager({
                 upi_id: form.upi_id || null,
                 upi_qr_url: settings?.upi_qr_url ?? null,
                 support_email: form.support_email || null,
-                support_whatsapp: form.support_whatsapp || null,
                 terms: form.terms || null,
                 min_withdraw: Number(form.min_withdraw),
                 min_deposit: Number(form.min_deposit),

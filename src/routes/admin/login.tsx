@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { PasswordInput } from "@/components/PasswordInput";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -53,6 +54,8 @@ function AdminLogin() {
       });
       toast.success("Admin session started.");
       navigate({ to: "/admin/dashboard" });
+    } catch {
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -84,7 +87,7 @@ function AdminLogin() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="admin-password">Password</Label>
-              <Input
+              <PasswordInput
                 id="admin-password"
                 type="password"
                 value={password}

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAppSession as requireSupabaseAuth } from "./session.functions";
 import { z } from "zod";
 import { tournamentInputSchema, tournamentValues } from "@/lib/tournament-input";
 
@@ -260,7 +260,7 @@ export const saveTask = createServerFn({ method: "POST" })
     const { error } = id
       ? await supabaseAdmin.from("tasks").update(values).eq("id", id)
       : await supabaseAdmin.from("tasks").insert(values);
-    if (error) return { ok: false as const, error: error.message };
+    if (error) return { ok: false as const, error: "Something went wrong. Please try again." };
     return { ok: true as const };
   });
 
@@ -319,7 +319,6 @@ export const saveSettings = createServerFn({ method: "POST" })
         upi_id: z.string().trim().max(80).optional().nullable(),
         upi_qr_url: z.string().trim().max(300).optional().nullable(),
         support_email: z.string().trim().max(120).optional().nullable(),
-        support_whatsapp: z.string().trim().max(40).optional().nullable(),
         terms: z.string().trim().max(20000).optional().nullable(),
         min_withdraw: z.number().int().min(1).max(100000),
         min_deposit: z.number().int().min(1).max(100000),
@@ -336,7 +335,7 @@ export const saveSettings = createServerFn({ method: "POST" })
       .from("app_settings")
       .update({ ...data, updated_at: new Date().toISOString() })
       .eq("id", 1);
-    if (error) return { ok: false as const, error: error.message };
+    if (error) return { ok: false as const, error: "Something went wrong. Please try again." };
     return { ok: true as const };
   });
 
@@ -357,7 +356,7 @@ export const saveLeaderboardReward = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin
       .from("leaderboard_rewards")
       .upsert(data, { onConflict: "board,rank" });
-    if (error) return { ok: false as const, error: error.message };
+    if (error) return { ok: false as const, error: "Something went wrong. Please try again." };
     return { ok: true as const };
   });
 

@@ -5,216 +5,90 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { PasswordInput } from "@/components/PasswordInput";
 import { BrandLogo } from "@/components/BrandLogo";
 import { MathCaptcha, newCaptcha, isCaptchaValid } from "@/components/MathCaptcha";
-import { signUpUser, signInWithUsername } from "@/lib/auth.functions";
+import { signUpUser, signInAccount } from "@/lib/auth.functions";
+import { registrationSchema, loginSchema, fieldErrors, friendlyError } from "@/lib/account-validation";
 import { supabase } from "@/integrations/supabase/client";
 import { oauthReturnPath } from "@/lib/oauth-return-path";
 
-const searchSchema = z.object({
-  mode: z.enum(["login", "register"]).optional(),
-  ref: z.string().max(20).optional(),
-  next: z.string().max(2000).optional(),
-});
-
+const searchSchema = z.object({ mode: z.enum(["login", "register"]).optional(), ref: z.string().max(20).optional(), next: z.string().max(2000).optional() });
 export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
-  head: () => ({
-    meta: [
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { title: "Sign in — Esports Royale" },
-      { name: "description", content: "Log in or create your Esports Royale account to join tournaments." },
-      { property: "og:title", content: "Sign in — Esports Royale" },
-      { property: "og:description", content: "Log in or create your Esports Royale account." },
-    ],
-  }),
-  component: AuthPage,
+  head: () => ({ meta: [
+    { title: "Sign in — Esports Royale" },
+    { name: "description", content: "Sign in by phone or email, or create your Free Fire tournament account." },
+    { property: "og:title", content: "Sign in — Esports Royale" },
+    { property: "og:description", content: "Your next Free Fire match starts here." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
+  ] }), component: AuthPage,
 });
-
 function AuthPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"login" | "register">(search.mode ?? "login");
   const [username, setUsername] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [referral, setReferral] = useState(search.ref ?? "");
+  const [accepted, setAccepted] = useState(false);
   const [captcha, setCaptcha] = useState(newCaptcha);
   const [busy, setBusy] = useState(false);
-
-  async function establishSession(user: string, pass: string) {
-    const res = await signInWithUsername({ data: { username: user, password: pass } });
-    if (!res.ok) return res.error;
-    await supabase.auth.setSession({
-      access_token: res.access_token,
-      refresh_token: res.refresh_token,
-    });
-    return null;
-  }
-
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const errorFor = (key: string) => errors[key] ? <p id={`${key}-error`} role="alert" className="text-sm text-destructive">{errors[key]}</p> : null;
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!isCaptchaValid(captcha)) {
-      toast.error("Captcha answer is incorrect.");
-      setCaptcha(newCaptcha());
-      return;
-    }
-    setBusy(true);
+    if (busy) return;
+    const payload = { username, email, phone, password, referralCode: referral || null, termsAccepted: accepted };
+    const parsed = mode === "register" ? registrationSchema.safeParse(payload) : loginSchema.safeParse({ identifier, password });
+    const nextErrors = parsed.success ? {} : fieldErrors(parsed.error);
+    if (!isCaptchaValid(captcha)) nextErrors['captcha'] = "Captcha answer is incorrect.";
+    if (Object.keys(nextErrors).length) { setErrors(nextErrors); return; }
+    setErrors({}); setBusy(true);
     try {
       if (mode === "register") {
-        const res = await signUpUser({
-          data: { username, email, phone, password, referralCode: referral || null },
-        });
-        if (!res.ok) {
-          toast.error(res.error);
-          setCaptcha(newCaptcha());
-          return;
-        }
+        const created = await signUpUser({ data: payload });
+        if (!created.ok) { setErrors('fields' in created ? created.fields ?? { form: created.error } : { form: created.error }); return; }
       }
-      const err = await establishSession(username, password);
-      if (err) {
-        toast.error(err);
-        setCaptcha(newCaptcha());
-        return;
-      }
+      const res = await signInAccount({ data: { identifier: mode === "register" ? email : identifier, password } });
+      if (!res.ok) { setErrors({ form: res.error }); setCaptcha(newCaptcha()); return; }
+      const { error } = await supabase.auth.setSession({ access_token: res.access_token, refresh_token: res.refresh_token });
+      if (error) { setErrors({ form: "Could not start your session. Please try again." }); return; }
       toast.success(mode === "register" ? "Account created!" : "Welcome back!");
       const next = oauthReturnPath(search.next);
-      if (next !== "/") window.location.assign(next);
-      else navigate({ to: "/profile" });
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Something went wrong.");
-      setCaptcha(newCaptcha());
-    } finally {
-      setBusy(false);
-    }
+      if (next !== "/") window.location.assign(next); else navigate({ to: "/profile" });
+    } catch (error) { setErrors({ form: friendlyError(error) }); }
+    finally { setBusy(false); }
   }
-
-  return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-10">
-      <div className="pointer-events-none absolute inset-0 bg-royale" />
-      <div className="relative w-full max-w-md">
-        <Link to="/" className="mb-6 flex flex-col items-center justify-center gap-2">
-          <BrandLogo className="h-16 w-16" />
-          <span className="font-display text-xl font-black tracking-wide">ESPORTS ROYALE</span>
-          <span className="font-display text-[11px] tracking-[0.35em] text-accent">
-            EXPERIENCE THE ROYAL
-          </span>
-        </Link>
-
-        <div className="glass-panel rounded-2xl p-6">
-          <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg bg-secondary p-1">
-            {(["login", "register"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setMode(m)}
-                className={`rounded-md py-2 font-display text-xs tracking-widest transition-colors ${
-                  mode === m
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {m === "login" ? "LOGIN" : "REGISTER"}
-              </button>
-            ))}
-          </div>
-
-          <form onSubmit={onSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
-              <Input
-                id="username"
-                value={username}
-                onChange={(e) =>
-                  setUsername(
-                    mode === "register"
-                      ? e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "")
-                      : e.target.value,
-                  )
-                }
-                placeholder="royaleplayer"
-                autoComplete="username"
-                required
-              />
-              {mode === "register" && (
-                <p className="text-xs text-muted-foreground">
-                  Lowercase letters and numbers only.
-                </p>
-              )}
-            </div>
-
-            {mode === "register" && (
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@gmail.com"
-                  autoComplete="email"
-                  required
-                />
-              </div>
-            )}
-
-            {mode === "register" && (
-              <div className="space-y-2">
-                <Label htmlFor="phone">Mobile number</Label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  inputMode="numeric"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, "").slice(0, 10))}
-                  placeholder="9876543210"
-                  autoComplete="tel"
-                  required
-                />
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                autoComplete={mode === "register" ? "new-password" : "current-password"}
-                required
-              />
-            </div>
-
-            {mode === "register" && (
-              <div className="space-y-2">
-                <Label htmlFor="referral">Referral code (optional)</Label>
-                <Input
-                  id="referral"
-                  value={referral}
-                  onChange={(e) => setReferral(e.target.value.toUpperCase())}
-                  placeholder="ROYALE1234"
-                />
-              </div>
-            )}
-
-            <MathCaptcha value={captcha} onChange={setCaptcha} />
-
-            <Button type="submit" variant="glow" className="w-full" disabled={busy}>
-              {busy ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
-            </Button>
-          </form>
+  return <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
+    <div className="w-full max-w-md">
+      <Link to="/" className="mb-7 flex flex-col items-center gap-2"><BrandLogo className="h-16 w-16" /><span className="font-display text-lg font-bold">ESPORTS ROYALE</span><span className="text-sm text-muted-foreground">Experience the Royal</span></Link>
+      <div className="rounded-lg border border-border bg-card p-6 shadow-[var(--shadow-card)]">
+        <div className="mb-6 grid grid-cols-2 gap-1 rounded-md bg-secondary p-1">
+          {(['login','register'] as const).map(m => <Button key={m} type="button" variant={mode === m ? "default" : "ghost"} aria-pressed={mode === m} onClick={() => { setMode(m); setErrors({}); }}>{m === 'login' ? 'Log in' : 'Register'}</Button>)}
         </div>
-
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          <Link to="/terms" className="hover:text-primary">
-            Terms &amp; Conditions
-          </Link>
-        </p>
+        <h1 className="mb-1 text-2xl font-bold">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
+        <p className="mb-6 text-sm text-muted-foreground">{mode === 'login' ? 'Your next match is waiting.' : 'Join the Free Fire competition.'}</p>
+        <form noValidate onSubmit={onSubmit} className="space-y-4">
+          {mode === 'login' ? <div className="space-y-2"><Label htmlFor="identifier">Phone or email</Label><Input id="identifier" autoComplete="username" value={identifier} onChange={e => setIdentifier(e.target.value)} placeholder="Phone number or you@gmail.com" aria-invalid={Boolean(errors['identifier'])} aria-describedby="identifier-error" />{errorFor('identifier')}</div> : <>
+            <div className="space-y-2"><Label htmlFor="username">Username</Label><Input id="username" maxLength={20} autoComplete="username" value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9]/g,''))} placeholder="royaleplayer" aria-invalid={Boolean(errors['username'])} aria-describedby="username-error" />{errorFor('username')}<p className="text-xs text-muted-foreground">Lowercase letters and numbers only.</p></div>
+            <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@gmail.com" aria-invalid={Boolean(errors['email'])} aria-describedby="email-error" />{errorFor('email')}</div>
+            <div className="space-y-2"><Label htmlFor="phone">Phone number</Label><Input id="phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength={10} value={phone} onChange={e => setPhone(e.target.value.replace(/[^0-9]/g,''))} placeholder="9876543210" aria-invalid={Boolean(errors['phone'])} aria-describedby="phone-error" />{errorFor('phone')}</div>
+          </>}
+          <div className="space-y-2"><Label htmlFor="password">Password</Label><PasswordInput id="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} aria-invalid={Boolean(errors['password'])} aria-describedby="password-error password-rule" />{errorFor('password')}{mode === 'register' && <p id="password-rule" className="text-xs text-muted-foreground">At least 8 characters and at least one number.</p>}</div>
+          {mode === 'register' && <>
+            <div className="space-y-2"><Label htmlFor="referral">Referral code (optional)</Label><Input id="referral" maxLength={20} value={referral} onChange={e => setReferral(e.target.value.toUpperCase())} placeholder="ROYALE1234" />{errorFor('referralCode')}</div>
+            <div className="flex min-h-11 items-center gap-3"><Checkbox id="terms" checked={accepted} onCheckedChange={v => setAccepted(v === true)} aria-invalid={Boolean(errors['termsAccepted'])} /><Label htmlFor="terms" className="leading-relaxed">I accept the <Link to="/terms" className="text-primary underline" target="_blank">Terms &amp; Conditions</Link></Label></div>{errorFor('termsAccepted')}
+          </>}
+          <MathCaptcha value={captcha} onChange={setCaptcha} />{errorFor('captcha')}{errorFor('form')}
+          <Button type="submit" className="w-full" disabled={busy}>{busy ? "Please wait…" : mode === 'login' ? 'Log in' : 'Create account'}</Button>
+        </form>
       </div>
+      <p className="mt-5 text-center text-xs text-muted-foreground"><Link to="/terms" className="underline">Terms &amp; Conditions</Link> · <Link to="/privacy-policy" className="underline">Privacy Policy</Link></p>
     </div>
-  );
+  </div>;
 }

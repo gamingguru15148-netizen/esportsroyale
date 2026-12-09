@@ -1,152 +1,98 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { passwordSchema } from "@/lib/password";
-
-const signUpSchema = z.object({
-  username: z
-    .string()
-    .trim()
-    .min(3, "Username must be at least 3 characters")
-    .max(20, "Username must be under 20 characters")
-    .regex(/^[a-z0-9]+$/, "Only lowercase letters and numbers"),
-  email: z.string().trim().email("Enter a valid email address").max(120),
-  phone: z.string().trim().min(10, "Enter a valid mobile number").max(20),
-  password: passwordSchema,
-  referralCode: z.string().trim().max(20).optional().nullable(),
-});
-
-const signInSchema = z.object({
-  username: z.string().trim().min(1).max(64),
-  password: z.string().min(1).max(72),
-  admin: z.boolean().optional(),
-});
-
-function makeReferralCode(username: string) {
-  const base = username.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 6) || "ROYALE";
-  const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `${base}${suffix}`;
-}
+import { registrationSchema, loginSchema, fieldErrors } from "./account-validation";
 
 export const signUpUser = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => signUpSchema.parse(data))
+  .inputValidator((data: unknown) => data)
   .handler(async ({ data }) => {
+    const parsed = registrationSchema.safeParse(data);
+    if (!parsed.success) return { ok: false as const, error: "Please check your details.", fields: fieldErrors(parsed.error) };
+    const input = parsed.data;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { normalizePhone } = await import("@/lib/phone.server");
-
-    const phone = normalizePhone(data.phone);
-    if (!phone)
-      return { ok: false as const, error: "Enter a valid 10-digit Indian mobile number." };
-
-    const { data: existing } = await supabaseAdmin
-      .from("profiles")
-      .select("id")
-      .ilike("username", data.username)
-      .maybeSingle();
-    if (existing) return { ok: false as const, error: "That username is already taken." };
-
-    const { data: phoneTaken } = await supabaseAdmin
-      .from("profiles")
-      .select("id")
-      .eq("phone", phone)
-      .maybeSingle();
-    if (phoneTaken)
-      return { ok: false as const, error: "An account with that phone number already exists." };
-
-    let referrer: { id: string } | null = null;
-    if (data.referralCode) {
-      const { data: ref } = await supabaseAdmin
-        .from("profiles")
-        .select("id")
-        .ilike("referral_code", data.referralCode)
-        .maybeSingle();
-      if (!ref) return { ok: false as const, error: "That referral code doesn't exist." };
-      referrer = ref;
+    const phone = normalizePhone(input.phone);
+    if (!phone) return { ok: false as const, error: "Enter a valid 10-digit Indian mobile number." };
+    const email = input.email.toLowerCase();
+    for (const [column, value, message] of [
+      ["username", input.username, "That username is already taken."],
+      ["email", email, "An account with that email already exists."],
+      ["phone", phone, "An account with that phone number already exists."],
+    ] as const) {
+      const { data: existing, error } = await supabaseAdmin.from("profiles").select("id").eq(column, value).maybeSingle();
+      if (error) return { ok: false as const, error: "Something went wrong. Please try again." };
+      if (existing) return { ok: false as const, error: message };
     }
-
-    const email = data.email.toLowerCase();
-    const { data: emailTaken } = await supabaseAdmin
-      .from("profiles")
-      .select("id")
-      .ilike("email", email)
-      .maybeSingle();
-    if (emailTaken)
-      return { ok: false as const, error: "An account with that email already exists." };
-
-    const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
-      email,
-      password: data.password,
-      email_confirm: true,
-      user_metadata: { username: data.username, phone },
-    });
-    if (createError || !created.user) {
-      return {
-        ok: false as const,
-        error: createError?.message?.includes("already")
-          ? "That username is already taken."
-          : "Could not create the account. Try again.",
-      };
+    let referrerId: string | null = null;
+    if (input.referralCode) {
+      const { data: ref, error } = await supabaseAdmin.from("profiles").select("id").ilike("referral_code", input.referralCode).maybeSingle();
+      if (error) return { ok: false as const, error: "Something went wrong. Please try again." };
+      if (!ref) return { ok: false as const, error: "That referral code doesn't exist.", fields: { referralCode: "That referral code doesn't exist." } };
+      referrerId = ref.id;
     }
-
-    const userId = created.user.id;
-    const { error: profileError } = await supabaseAdmin.from("profiles").insert({
-      id: userId,
-      username: data.username,
-      email,
-      phone,
-      referral_code: makeReferralCode(data.username),
-      referred_by: referrer?.id ?? null,
+    // Preserve the existing no-verification registration behavior.
+    const { data: created, error } = await supabaseAdmin.auth.admin.createUser({ email, password: input.password, email_confirm: true, user_metadata: { username: input.username } });
+    if (error || !created.user) return { ok: false as const, error: error?.message?.toLowerCase().includes("already") ? "An account with that email already exists." : "Could not create your account. Please try again." };
+    const { error: profileError } = await supabaseAdmin.rpc("finish_registration", {
+      _user_id: created.user.id, _username: input.username, _email: email, _phone: phone,
+      _referral_code: `${input.username.slice(0, 6).toUpperCase()}${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`,
+      ... (referrerId ? { _referrer_id: referrerId } : {}),
     });
     if (profileError) {
-      await supabaseAdmin.auth.admin.deleteUser(userId);
-      return { ok: false as const, error: "Could not create the profile. Try again." };
+      await supabaseAdmin.auth.admin.deleteUser(created.user.id);
+      return { ok: false as const, error: profileError.code === "23505" ? "Those account details are already in use. Please check them." : "Could not create your account. Please try again." };
     }
-
-    await supabaseAdmin.from("user_roles").insert({ user_id: userId, role: "user" });
-    if (referrer) {
-      await supabaseAdmin
-        .from("referrals")
-        .insert({ referrer_id: referrer.id, referred_id: userId, status: "pending" });
-    }
-
     return { ok: true as const };
   });
 
-export const signInWithUsername = createServerFn({ method: "POST" })
-  .inputValidator((data: unknown) => signInSchema.parse(data))
+export const signInAccount = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => data)
   .handler(async ({ data }) => {
+    const parsed = loginSchema.safeParse(data);
+    if (!parsed.success) return { ok: false as const, error: "Please check your details.", fields: fieldErrors(parsed.error) };
+    const { identifier, password } = parsed.data;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { createSupabasePublicClient } = await import("@/lib/supabase-public.server");
-
-    const identifier = data.username;
-    const { data: profile } = await supabaseAdmin
-      .from("profiles")
-      .select("id, email, banned")
-      .ilike("username", identifier)
-      .maybeSingle();
-
-    if (!profile?.email) return { ok: false as const, error: "Invalid username or password." };
-    if (profile.banned) return { ok: false as const, error: "This account has been banned." };
-
-    if (data.admin) {
-      const { data: isAdmin } = await supabaseAdmin.rpc("has_role", {
-        _user_id: profile.id,
-        _role: "admin",
-      });
-      if (!isAdmin) return { ok: false as const, error: "This account is not an admin." };
-    }
-
-    const publicClient = createSupabasePublicClient();
-    const { data: session, error } = await publicClient.auth.signInWithPassword({
-      email: profile.email,
-      password: data.password,
-    });
-    if (error || !session.session) {
-      return { ok: false as const, error: "Invalid username or password." };
-    }
-
-    return {
-      ok: true as const,
-      access_token: session.session.access_token,
-      refresh_token: session.session.refresh_token,
-    };
+    const { normalizePhone } = await import("@/lib/phone.server");
+    const emailLogin = identifier.includes("@");
+    const { data: profile } = await supabaseAdmin.from("profiles").select("id,email,banned,ban_reason")
+      .eq(emailLogin ? "email" : "phone", emailLogin ? identifier.toLowerCase() : normalizePhone(identifier) ?? "").maybeSingle();
+    if (!profile?.email) return { ok: false as const, error: "Phone/email or password is incorrect." };
+    return await authenticate(profile, password, false);
   });
+
+// The separate admin login retains its existing username credential.
+export const signInWithUsername = createServerFn({ method: "POST" })
+  .inputValidator((data: unknown) => data)
+  .handler(async ({ data }) => {
+    const parsed = z.object({ username: z.string().trim().min(1).max(64), password: z.string().min(1).max(72), admin: z.literal(true) }).safeParse(data);
+    if (!parsed.success) return { ok: false as const, error: "Enter your admin username and password." };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: profile } = await supabaseAdmin.from("profiles").select("id,email,banned,ban_reason").ilike("username", parsed.data.username).maybeSingle();
+    if (!profile?.email) return { ok: false as const, error: "Username or password is incorrect." };
+    return await authenticate(profile, parsed.data.password, true);
+  });
+
+async function authenticate(profile: { id: string; email: string | null; banned: boolean; ban_reason: string | null }, password: string, admin: boolean) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { createSupabasePublicClient } = await import("@/lib/supabase-public.server");
+  const { count, error: limitError } = await supabaseAdmin.from("action_attempts").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("action", "login_fail").gte("created_at", new Date(Date.now() - 15 * 60 * 1000).toISOString());
+  if (limitError) return { ok: false as const, error: "Something went wrong. Please try again." };
+  if ((count ?? 0) >= 5) return { ok: false as const, error: "Too many attempts. Please wait 15 minutes and try again." };
+  if (!profile.email) return { ok: false as const, error: "Phone/email or password is incorrect." };
+  const client = createSupabasePublicClient();
+  const { data: session, error } = await client.auth.signInWithPassword({ email: profile.email, password });
+  if (error || !session.session) {
+    await supabaseAdmin.from("action_attempts").insert({ user_id: profile.id, action: "login_fail" });
+    return { ok: false as const, error: "Phone/email or password is incorrect." };
+  }
+  if (profile.banned) {
+    await client.auth.signOut();
+    return { ok: false as const, error: `This account has been banned.${profile.ban_reason ? ` Reason: ${profile.ban_reason}` : " Contact support for help."}` };
+  }
+  if (admin) {
+    const { data: isAdmin } = await client.rpc("has_role", { _user_id: profile.id, _role: "admin" });
+    if (!isAdmin) { await client.auth.signOut(); return { ok: false as const, error: "This account is not an admin." }; }
+  }
+  const { error: stampError } = await supabaseAdmin.from("profiles").update({ last_login_at: new Date().toISOString() }).eq("id", profile.id);
+  if (stampError) { await client.auth.signOut(); return { ok: false as const, error: "Could not start your session. Please try again." }; }
+  return { ok: true as const, access_token: session.session.access_token, refresh_token: session.session.refresh_token };
+}

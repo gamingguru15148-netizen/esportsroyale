@@ -29,6 +29,13 @@
       "when": 1796743164547,
       "tag": "0003_save_tournament_private_room_atomic",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796778826136,
+      "tag": "0004_reliable_registration_sessions",
+      "breakpoints": true
     }
   ]
 }

@@ -1,13 +1,9 @@
-# Finish pass
+# Current pass
+- [ ] Join-only identity setup and editable Profile details.
+- [ ] Remove WhatsApp and add support bot.
+- [ ] Repair registration, phone/email login, friendly field errors, password controls, terms and captcha.
+- [ ] Seven-day login expiry on client and server.
+- [ ] Mobile-first theme/navigation, home, notifications, tournament states and wallet wording.
+- [ ] Focused tests and automatic build/type checks; no browser testing.
 
-- [ ] Step 0: repair private reads and room writes; verify player/admin pages.
-- [ ] Step 1: atomic approvals, audit/referral tabs, tournament fields, input and pending guards.
-- [ ] Step 2: gated room release and notifications.
-- [ ] Step 3: editable identity and join-time setup.
-- [ ] Step 4: wording, support, currency, password hints.
-- [ ] Step 5: seven-day sessions.
-- [ ] Step 6: notifications, results and remaining features.
-- [ ] Step 7: mobile-first UI and manifest-only installation.
-- [ ] Step 8: complete security and quality verification.
-
-MCP integration is out of scope and must remain unchanged. Stop after a complete step when budget is limited.
+MCP and consent integration must remain unchanged. No level or payment verification is added.

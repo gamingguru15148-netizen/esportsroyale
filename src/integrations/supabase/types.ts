@@ -774,6 +774,17 @@ export type Database = {
         }
         Returns: number
       }
+      finish_registration: {
+        Args: {
+          _email: string
+          _phone: string
+          _referral_code: string
+          _referrer_id?: string
+          _user_id: string
+          _username: string
+        }
+        Returns: undefined
+      }
       get_my_profile: {
         Args: Record<PropertyKey, never>
         Returns: {

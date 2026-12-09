@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireAppSession as requireSupabaseAuth } from "./session.functions";
+import { gameIdentitySchema } from "./account-validation";
 import { z } from "zod";
 import { passwordSchema } from "@/lib/password";
 
@@ -20,20 +21,7 @@ function rpcResult(data: unknown): { ok: boolean; error?: string; amount?: numbe
 
 export const saveGameIdentity = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
-    z
-      .object({
-        gameUid: z
-          .string()
-          .trim()
-          .regex(/^[0-9]{6,15}$/, "Enter a valid Free Fire UID (numbers only)"),
-        gameName: z.string().trim().min(2, "Enter your in-game name").max(40),
-        levelConfirmed: z.literal(true, {
-          message: "Confirm your account is level 40 or above",
-        }),
-      })
-      .parse(d),
-  )
+  .inputValidator((d: unknown) => gameIdentitySchema.parse(d))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -43,21 +31,19 @@ export const saveGameIdentity = createServerFn({ method: "POST" })
       .eq("id", context.userId)
       .maybeSingle();
     if (!profile) return { ok: false as const, error: "Profile not found." };
-    if (profile.game_uid)
-      return { ok: false as const, error: "Your game details are already saved." };
 
     const { data: taken } = await supabaseAdmin
       .from("profiles")
       .select("id")
       .eq("game_uid", data.gameUid)
       .maybeSingle();
-    if (taken) return { ok: false as const, error: "This UID is already linked to an account." };
+    if (taken && taken.id !== context.userId) return { ok: false as const, error: "This UID is already linked to an account." };
 
     const { error } = await supabaseAdmin
       .from("profiles")
-      .update({ game_uid: data.gameUid, game_name: data.gameName, level_confirmed: true })
+      .update({ game_uid: data.gameUid, game_name: data.gameName })
       .eq("id", context.userId);
-    if (error) return { ok: false as const, error: "Could not save. Try again." };
+    if (error) return { ok: false as const, error: error.code === "23505" ? "This UID is already linked to an account." : "Could not save. Try again." };
     return { ok: true as const };
   });
 
