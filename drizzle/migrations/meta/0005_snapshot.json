@@ -1,0 +1,18 @@
+{
+  "id": "c930378d-8624-4bd1-b0e9-9cd83171abcf",
+  "prevId": "7f0652f4-3c35-4f72-a84d-82a351b3d18c",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {},
+  "enums": {},
+  "schemas": {},
+  "views": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "checkConstraints": {},
+  "primaryKeys": {},
+  "foreignKeys": {},
+  "compositePrimaryKeys": {},
+  "uniqueConstraints": {}
+}

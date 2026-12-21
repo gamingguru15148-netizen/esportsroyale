@@ -69,7 +69,7 @@ export const submitDeposit = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     z
       .object({
-        amount: z.number().int().min(10, "Minimum deposit is 10").max(100000),
+        amount: z.number().int().min(10, "Minimum deposit is 10 Royal Coins").max(100000),
         utr: z
           .string()
           .trim()
@@ -106,7 +106,7 @@ export const requestWithdraw = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     z
       .object({
-        amount: z.number().int().min(30, "Minimum withdrawal is 30 coins").max(100000),
+        amount: z.number().int().min(30, "Minimum withdrawal is 30 Royal Coins").max(100000),
         upiId: z
           .string()
           .trim()

@@ -63,40 +63,40 @@
 :root {
   --radius: 0.75rem;
 
-  --background: oklch(0.17 0.055 262);
-  --foreground: oklch(0.95 0.02 220);
+  --background: rgb(3, 14, 39);
+  --foreground: rgb(225, 242, 248);
 
-  --surface: oklch(0.21 0.055 262);
-  --card: oklch(0.22 0.055 262);
-  --card-foreground: oklch(0.95 0.02 220);
-  --popover: oklch(0.2 0.055 262);
-  --popover-foreground: oklch(0.95 0.02 220);
+  --surface: rgb(10, 23, 49);
+  --card: rgb(12, 26, 52);
+  --card-foreground: rgb(225, 242, 248);
+  --popover: rgb(8, 21, 47);
+  --popover-foreground: rgb(225, 242, 248);
 
   /* Royal blue */
-  --primary: oklch(0.66 0.18 250);
-  --primary-foreground: oklch(0.98 0.02 250);
+  --primary: rgb(0, 111, 209);
+  --primary-foreground: rgb(239, 250, 255);
 
-  --secondary: oklch(0.28 0.06 260);
-  --secondary-foreground: oklch(0.95 0.02 220);
+  --secondary: rgb(23, 40, 70);
+  --secondary-foreground: rgb(225, 242, 248);
 
-  --muted: oklch(0.26 0.05 260);
-  --muted-foreground: oklch(0.72 0.04 230);
+  --muted: rgb(21, 36, 60);
+  --muted-foreground: rgb(140, 170, 185);
 
   /* Royal gold */
-  --accent: oklch(0.84 0.15 85);
-  --accent-foreground: oklch(0.18 0.06 262);
+  --accent: rgb(247, 194, 67);
+  --accent-foreground: rgb(3, 16, 44);
 
-  --destructive: oklch(0.63 0.22 22);
-  --destructive-foreground: oklch(0.98 0.01 220);
+  --destructive: rgb(204, 37, 56);
+  --destructive-foreground: rgb(250, 245, 246);
   --success: oklch(0.75 0.16 155);
   --success-foreground: oklch(0.16 0.06 262);
   --warning: oklch(0.82 0.15 80);
   --warning-foreground: oklch(0.16 0.06 262);
   --gold: oklch(0.84 0.15 85);
 
-  --border: oklch(0.38 0.08 250 / 60%);
-  --input: oklch(0.3 0.055 255);
-  --ring: oklch(0.7 0.17 250);
+  --border: rgb(29, 69, 107 / 60%);
+  --input: rgb(26, 47, 73);
+  --ring: rgb(57, 163, 255);
 
   --chart-1: oklch(0.66 0.18 250);
   --chart-2: oklch(0.84 0.15 85);

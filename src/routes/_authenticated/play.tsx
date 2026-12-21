@@ -165,8 +165,8 @@ function PlayPage() {
               </div>
 
               <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-                <Stat icon={Swords} label="Entry" value={`${t.entry_fee}`} />
-                <Stat icon={Skull} label="Per kill" value={`${t.per_kill}`} />
+                <Stat icon={Swords} label="Entry" value={<CoinAmount value={t.entry_fee} iconClassName="h-3.5 w-3.5" />} />
+                <Stat icon={Skull} label="Per kill" value={<CoinAmount value={t.per_kill} iconClassName="h-3.5 w-3.5" />} />
                 <Stat icon={Users} label="Slots" value={`${t.total_slots}`} />
               </div>
 
@@ -188,7 +188,13 @@ function PlayPage() {
                     disabled={joining === t.id}
                     onClick={() => { const target = { id: t.id, title: t.title, fee: t.entry_fee }; if (hasGameIdentity(profile)) setJoinTarget(target); else setSetupTarget(target); }}
                   >
-                    {joining === t.id ? "Joining…" : `Join for ${t.entry_fee} coins`}
+                    {joining === t.id ? (
+                      "Joining…"
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5">
+                        Join for <CoinAmount value={t.entry_fee} iconClassName="h-4 w-4" /> Royal Coins
+                      </span>
+                    )}
                   </Button>
                 )}
               </div>
@@ -202,7 +208,14 @@ function PlayPage() {
           <DialogHeader>
             <DialogTitle>Join {joinTarget?.title}</DialogTitle>
             <DialogDescription>
-              {joinTarget?.fee ? `${joinTarget.fee} coins will be deducted from your wallet.` : "Free entry."}
+              {joinTarget?.fee ? (
+                <span className="inline-flex flex-wrap items-center gap-1">
+                  <CoinAmount value={joinTarget.fee} iconClassName="h-3.5 w-3.5" /> Royal Coins will be
+                  deducted from your wallet.
+                </span>
+              ) : (
+                "Free entry."
+              )}
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-lg border border-border bg-secondary/60 p-3 text-sm">
@@ -219,7 +232,7 @@ function PlayPage() {
 
       <Dialog open={Boolean(setupTarget)} onOpenChange={(open) => !open && setSetupTarget(null)}>
         <DialogContent><DialogHeader><DialogTitle>Add your Free Fire details</DialogTitle><DialogDescription>We need your Game UID and in-game name to reserve this slot. You can edit them later on Profile.</DialogDescription></DialogHeader>
-          <GameIdentityForm uid={profile?.game_uid ?? ""} name={profile?.game_name ?? ""} label={`Save & join for ${setupTarget?.fee ?? 0} coins`} onSaved={async () => { const target = setupTarget; setSetupTarget(null); await confirmJoin(target); }} />
+          <GameIdentityForm uid={profile?.game_uid ?? ""} name={profile?.game_name ?? ""} label={<>Save &amp; join for <CoinAmount value={setupTarget?.fee ?? 0} iconClassName="h-4 w-4" /> Royal Coins</>} onSaved={async () => { const target = setupTarget; setSetupTarget(null); await confirmJoin(target); }} />
         </DialogContent>
       </Dialog>
     </div>
@@ -233,7 +246,7 @@ function Stat({
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
-  value: string;
+  value: React.ReactNode;
 }) {
   return (
     <div className="rounded-lg border border-border bg-secondary/60 px-2 py-2 text-center">

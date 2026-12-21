@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getLeaderboard, type LeaderRow } from "@/lib/leaderboard.functions";
 import { Crown } from "lucide-react";
+import { CoinAmount } from "@/components/CoinIcon";
 
 export const Route = createFileRoute("/_authenticated/leaderboard")({
   head: () => ({
@@ -40,7 +41,7 @@ function LeaderboardPage() {
           <TabsTrigger value="referrers">Top referrers</TabsTrigger>
         </TabsList>
         <TabsContent value="players" className="mt-4">
-          <Board rows={board.data?.players ?? []} unit="coins won" loading={board.isLoading} />
+          <Board rows={board.data?.players ?? []} unit="Royal Coins won" coins loading={board.isLoading} />
         </TabsContent>
         <TabsContent value="referrers" className="mt-4">
           <Board rows={board.data?.referrers ?? []} unit="referrals" loading={board.isLoading} />
@@ -50,7 +51,17 @@ function LeaderboardPage() {
   );
 }
 
-function Board({ rows, unit, loading }: { rows: LeaderRow[]; unit: string; loading: boolean }) {
+function Board({
+  rows,
+  unit,
+  coins = false,
+  loading,
+}: {
+  rows: LeaderRow[];
+  unit: string;
+  coins?: boolean;
+  loading: boolean;
+}) {
   if (loading) return <p className="text-sm text-muted-foreground">Loading ranks…</p>;
   if (rows.length === 0)
     return (
@@ -75,8 +86,13 @@ function Board({ rows, unit, loading }: { rows: LeaderRow[]; unit: string; loadi
           
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{row.username}</p>
-            <p className="text-xs text-muted-foreground">
-              {row.value.toLocaleString("en-IN")} {unit}
+            <p className="flex items-center gap-1 text-xs text-muted-foreground">
+              {coins ? (
+                <CoinAmount value={row.value} iconClassName="h-3.5 w-3.5" />
+              ) : (
+                row.value.toLocaleString("en-IN")
+              )}{" "}
+              {unit}
             </p>
           </div>
         </li>

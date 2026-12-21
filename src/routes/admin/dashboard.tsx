@@ -27,7 +27,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CoinIcon } from "@/components/CoinIcon";
+import { CoinAmount, CoinIcon } from "@/components/CoinIcon";
+import { RoyalCoinsRate } from "@/components/RoyalCoinsRate";
+import { withRoyalCoinsWording } from "@/lib/royal-coins";
 import { useAssetUrl, useTaskProofUrl } from "@/hooks/useAuth";
 import { formatDateTime } from "@/lib/format";
 import { LogOut } from "lucide-react";
@@ -135,7 +137,12 @@ function AdminDashboard() {
             {d.deposits.map((dep) => (
               <Row
                 key={dep.id}
-                title={`${usernameOf.get(dep.user_id) ?? "User"} · ${dep.amount} coins`}
+                title={
+                  <span className="inline-flex flex-wrap items-center gap-1.5">
+                    {usernameOf.get(dep.user_id) ?? "User"} ·{" "}
+                    <CoinAmount value={dep.amount} iconClassName="h-3.5 w-3.5" /> Royal Coins
+                  </span>
+                }
                 subtitle={`UTR ${dep.utr} · ${formatDateTime(dep.created_at)}`}
                 status={dep.status}
                 onApprove={async () => {
@@ -157,7 +164,12 @@ function AdminDashboard() {
             {d.withdrawals.map((w) => (
               <Row
                 key={w.id}
-                title={`${usernameOf.get(w.user_id) ?? "User"} · ${w.amount} coins`}
+                title={
+                  <span className="inline-flex flex-wrap items-center gap-1.5">
+                    {usernameOf.get(w.user_id) ?? "User"} ·{" "}
+                    <CoinAmount value={w.amount} iconClassName="h-3.5 w-3.5" /> Royal Coins
+                  </span>
+                }
                 subtitle={`${w.upi_id} · ${formatDateTime(w.created_at)}`}
                 status={w.status}
                 onApprove={async () => {
@@ -261,8 +273,8 @@ function Row({
   onApprove,
   onReject,
 }: {
-  title: string;
-  subtitle: string;
+  title: React.ReactNode;
+  subtitle: React.ReactNode;
   status: string;
   onApprove: () => void;
   onReject: () => void;
@@ -398,17 +410,17 @@ function TournamentManager({
           </div>
 
           <Field
-            label="Entry fee"
+            label="Entry fee (Royal Coins)"
             value={String(form.entry_fee)}
             onChange={(v) => setForm({ ...form, entry_fee: Number(v || 0) })}
           />
           <Field
-            label="Prize pool"
+            label="Prize pool (Royal Coins)"
             value={String(form.prize_pool)}
             onChange={(v) => setForm({ ...form, prize_pool: Number(v || 0) })}
           />
           <Field
-            label="Per kill"
+            label="Per kill (Royal Coins)"
             value={String(form.per_kill)}
             onChange={(v) => setForm({ ...form, per_kill: Number(v || 0) })}
           />
@@ -588,7 +600,9 @@ function SlotsManager({
                   {usernameOf.get(e.user_id) ?? "User"} · joined {formatDateTime(e.joined_at)}
                 </p>
                 {e.coins_won > 0 && (
-                  <p className="text-xs text-primary">Rewarded {e.coins_won} coins</p>
+                  <p className="inline-flex items-center gap-1 text-xs text-primary">
+                    Rewarded <CoinAmount value={e.coins_won} iconClassName="h-3.5 w-3.5" /> Royal Coins
+                  </p>
                 )}
               </div>
             </div>
@@ -596,7 +610,7 @@ function SlotsManager({
             <div className="flex flex-wrap items-end gap-2">
               <Input
                 className="w-32"
-                placeholder="Reward coins"
+                placeholder="Reward Royal Coins"
                 inputMode="numeric"
                 value={dr}
                 onChange={(ev) =>
@@ -727,7 +741,7 @@ function TaskManager({
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field
-            label="Reward coins"
+            label="Reward (Royal Coins)"
             value={String(form.reward_coins)}
             onChange={(v) => setForm({ ...form, reward_coins: Number(v || 0) })}
           />
@@ -773,8 +787,9 @@ function TaskManager({
         <div key={t.id} className="glass-panel flex items-center justify-between gap-3 rounded-xl p-3">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">{t.title}</p>
-            <p className="text-xs text-muted-foreground">
-              {t.reward_coins} coins · {t.active ? "active" : "inactive"}
+            <p className="flex items-center gap-1 text-xs text-muted-foreground">
+              <CoinAmount value={t.reward_coins} iconClassName="h-3.5 w-3.5" /> Royal Coins ·{" "}
+              {t.active ? "active" : "inactive"}
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -835,14 +850,15 @@ function UserRow({
         <p className="truncate text-sm font-semibold">
           {profile.username} {profile.banned && <span className="text-destructive">(banned)</span>}
         </p>
-        <p className="truncate text-xs text-muted-foreground">
-          {profile.phone ?? "No phone"} · {profile.coins} coins
+        <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">
+          {profile.phone ?? "No phone"} ·{" "}
+          <CoinAmount value={profile.coins} iconClassName="h-3.5 w-3.5" /> Royal Coins
         </p>
       </div>
       <div className="flex items-center gap-2">
         <Input
           className="w-24"
-          placeholder="+/- coins"
+          placeholder="+/- Royal Coins"
           value={amount}
           onChange={(e) => setAmount(e.target.value.replace(/[^0-9-]/g, ""))}
         />
@@ -853,7 +869,7 @@ function UserRow({
             const res = await adjustUserCoins({
               data: { userId: profile.id, amount: Number(amount || 0), note: "Manual adjustment" },
             });
-            res.ok ? toast.success("Coins updated") : toast.error(res.error);
+            res.ok ? toast.success("Royal Coins updated") : toast.error(res.error);
             setAmount("");
             onDone();
           }}
@@ -922,6 +938,7 @@ function SettingsManager({
     <div className="space-y-4">
       <div className="glass-panel space-y-3 rounded-xl p-4">
         <h3 className="font-display text-sm font-bold">Payments &amp; support</h3>
+        <RoyalCoinsRate />
         <Field label="UPI ID" value={form.upi_id} onChange={(v) => setForm({ ...form, upi_id: v })} />
         <div className="space-y-2">
           <Label>UPI QR image</Label>
@@ -934,18 +951,18 @@ function SettingsManager({
             onChange={(v) => setForm({ ...form, support_email: v })}
           />
           <Field
-            label="Min withdraw"
+            label="Min withdraw (Royal Coins)"
             value={String(form.min_withdraw)}
             onChange={(v) => setForm({ ...form, min_withdraw: Number(v || 0) })}
           />
           <Field
-            label="Min deposit"
+            label="Min deposit (Royal Coins)"
             value={String(form.min_deposit)}
             onChange={(v) => setForm({ ...form, min_deposit: Number(v || 0) })}
           />
 
           <Field
-            label="Referral bonus"
+            label="Referral bonus (Royal Coins)"
             value={String(form.referral_bonus)}
             onChange={(v) => setForm({ ...form, referral_bonus: Number(v || 0) })}
           />
@@ -1000,7 +1017,7 @@ function SettingsManager({
           />
           <Input
             className="w-28"
-            placeholder="Coins"
+            placeholder="Royal Coins"
             value={String(reward.reward_coins)}
             onChange={(e) => setReward({ ...reward, reward_coins: Number(e.target.value || 0) })}
           />
@@ -1024,7 +1041,8 @@ function SettingsManager({
         <ul className="space-y-1 text-xs text-muted-foreground">
           {rewards.map((r) => (
             <li key={r.id}>
-              {r.board} · rank {r.rank} → {r.reward_coins} coins
+              {r.board} · rank {r.rank} →{" "}
+              <CoinAmount value={r.reward_coins} iconClassName="h-3 w-3" /> Royal Coins
             </li>
           ))}
         </ul>
@@ -1091,7 +1109,7 @@ function CodeManager({
             onChange={(v) => setForm({ ...form, code: v.toUpperCase() })}
           />
           <Field
-            label="Coins"
+            label="Royal Coins"
             value={String(form.amount)}
             onChange={(v) => setForm({ ...form, amount: Number(v.replace(/[^0-9]/g, "") || 0) })}
           />
@@ -1101,7 +1119,7 @@ function CodeManager({
             onChange={(v) => setForm({ ...form, max_claims: Number(v.replace(/[^0-9]/g, "") || 0) })}
           />
           <Field
-            label="Min total deposit ₹ (0 = no condition)"
+            label="Min total deposit in Rs (0 = no condition)"
             value={String(form.min_deposit)}
             onChange={(v) => setForm({ ...form, min_deposit: Number(v.replace(/[^0-9]/g, "") || 0) })}
           />
@@ -1136,9 +1154,10 @@ function CodeManager({
         <div key={c.id} className="glass-panel flex flex-wrap items-center gap-3 rounded-xl p-4">
           <div className="min-w-0 flex-1">
             <p className="font-display text-sm font-bold tracking-widest">{c.code}</p>
-            <p className="text-xs text-muted-foreground">
-              {c.amount} coins · {usedCount(c.id)}/{c.max_claims} claimed
-              {c.min_deposit > 0 ? ` · needs ₹${c.min_deposit} deposited` : ""}
+            <p className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+              <CoinAmount value={c.amount} iconClassName="h-3.5 w-3.5" /> Royal Coins ·{" "}
+              {usedCount(c.id)}/{c.max_claims} claimed
+              {c.min_deposit > 0 ? ` · needs Rs ${c.min_deposit} deposited` : ""}
               {c.active ? "" : " · disabled"}
             </p>
           </div>

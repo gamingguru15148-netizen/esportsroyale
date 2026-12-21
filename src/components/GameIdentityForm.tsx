@@ -7,7 +7,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 
-export function GameIdentityForm({ uid = "", name = "", onSaved, label = "Save details" }: { uid?: string; name?: string; onSaved?: () => void | Promise<void>; label?: string }) {
+export function GameIdentityForm({ uid = "", name = "", onSaved, label = "Save details" }: { uid?: string; name?: string; onSaved?: () => void | Promise<void>; label?: React.ReactNode }) {
   const [gameUid, setUid] = useState(uid);
   const [gameName, setName] = useState(name);
   const [errors, setErrors] = useState<Record<string, string>>({});

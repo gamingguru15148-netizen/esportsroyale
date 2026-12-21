@@ -17,7 +17,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CoinAmount, CoinIcon } from "@/components/CoinIcon";
+import { RoyalCoinsRate } from "@/components/RoyalCoinsRate";
 import { formatDateTime } from "@/lib/format";
+import {
+  formatRoyalCoinRate,
+  royalCoinsLabel,
+  useRupeesPerCoin,
+  withRoyalCoinsWording,
+} from "@/lib/royal-coins";
 import { ArrowDownToLine, ArrowUpFromLine, Copy, Gift, Timer } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/wallet")({
@@ -26,9 +33,9 @@ export const Route = createFileRoute("/_authenticated/wallet")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Wallet — Esports Royale" },
-      { name: "description", content: "Add coins over UPI, withdraw your winnings and review every transaction." },
+      { name: "description", content: "Add Royal Coins over UPI, withdraw your winnings and review every transaction." },
       { property: "og:title", content: "Wallet — Esports Royale" },
-      { property: "og:description", content: "Add coins, withdraw winnings, track history." },
+      { property: "og:description", content: "Add Royal Coins, withdraw winnings, track history." },
     ],
   }),
   component: WalletPage,
@@ -54,6 +61,7 @@ function WalletPage() {
 
   const minWithdraw = settings?.min_withdraw ?? 30;
   const minDeposit = settings?.min_deposit ?? 10;
+  const rupeesPerCoin = useRupeesPerCoin();
 
 
   useEffect(() => {
@@ -106,7 +114,7 @@ function WalletPage() {
         toast.error(res.error);
         return;
       }
-      toast.success(`Code redeemed — ${res.amount} coins added.`);
+      toast.success(`Code redeemed — ${royalCoinsLabel(res.amount ?? 0)} added.`);
       setCode("");
       queryClient.invalidateQueries();
     } catch {
@@ -119,7 +127,7 @@ function WalletPage() {
   async function onDeposit() {
     const value = Number(amount);
     if (!Number.isInteger(value) || value < minDeposit) {
-      toast.error(`Minimum deposit is ${minDeposit} coins.`);
+      toast.error(`Minimum deposit is ${royalCoinsLabel(minDeposit)}.`);
       return;
     }
 
@@ -130,7 +138,7 @@ function WalletPage() {
         toast.error(res.error);
         return;
       }
-      toast.success("Deposit submitted — coins are added after admin approval.");
+      toast.success("Deposit submitted — Royal Coins are added after admin approval.");
       setDepositOpen(false);
       setAmount("");
       setUtr("");
@@ -145,7 +153,7 @@ function WalletPage() {
   async function onWithdraw() {
     const value = Number(wAmount);
     if (!Number.isInteger(value) || value < minWithdraw) {
-      toast.error(`Minimum withdrawal is ${minWithdraw} coins.`);
+      toast.error(`Minimum withdrawal is ${royalCoinsLabel(minWithdraw)}.`);
       return;
     }
     setBusy(true);
@@ -179,8 +187,12 @@ function WalletPage() {
             {(profile?.coins ?? 0).toLocaleString("en-IN")}
           </span>
         </div>
+        <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-accent">Royal Coins</p>
+        <div className="mt-3 flex justify-center">
+          <RoyalCoinsRate />
+        </div>
         <p className="mt-2 text-[11px] text-muted-foreground">
-          Minimum deposit {minDeposit} · Minimum withdrawal {minWithdraw}
+          Minimum deposit {royalCoinsLabel(minDeposit)} · Minimum withdrawal {royalCoinsLabel(minWithdraw)}
         </p>
         <div className="mt-5 grid grid-cols-3 gap-2 rounded-xl border border-border bg-secondary/60 p-1">
           <Button
@@ -213,8 +225,9 @@ function WalletPage() {
       {panel === "code" && (
       <section id="code" className="glass-panel space-y-3 rounded-xl p-4">
         <h2 className="font-display text-sm font-bold tracking-wide">Redeem a code</h2>
+        <RoyalCoinsRate />
         <p className="text-xs text-muted-foreground">
-          Enter a code shared by the admins to get free coins. Some codes unlock only after you have
+          Enter a code shared by the admins to get free Royal Coins. Some codes unlock only after you have
           deposited a set amount.
         </p>
         <div className="space-y-2">
@@ -238,7 +251,7 @@ function WalletPage() {
       {panel === "withdraw" && (
       <section id="withdraw" className="glass-panel space-y-3 rounded-xl p-4">
         <h2 className="font-display text-sm font-bold tracking-wide">Withdraw</h2>
-        <p className="text-xs text-muted-foreground">Minimum {minWithdraw} coins. Paid to your UPI ID after review.</p>
+        <p className="text-xs text-muted-foreground">Minimum {royalCoinsLabel(minWithdraw)}. Paid to your UPI ID after review.</p>
         <div className="space-y-2">
           <Label htmlFor="wamount">Amount</Label>
           <Input
@@ -266,7 +279,7 @@ function WalletPage() {
 
       <Tabs defaultValue="history">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="history">Coin history</TabsTrigger>
+          <TabsTrigger value="history">Royal Coins history</TabsTrigger>
           <TabsTrigger value="requests">Requests</TabsTrigger>
         </TabsList>
 
@@ -279,17 +292,18 @@ function WalletPage() {
           {transactions.data?.map((t) => (
             <div key={t.id} className="glass-panel flex items-center justify-between rounded-xl p-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{t.description ?? t.type}</p>
+                <p className="truncate text-sm font-semibold">
+                  {withRoyalCoinsWording(t.description ?? t.type)}
+                </p>
                 <p className="text-xs text-muted-foreground">{formatDateTime(t.created_at)}</p>
               </div>
-              <span
+              <CoinAmount
+                value={t.amount}
+                signed
                 className={`shrink-0 font-display text-sm font-bold ${
                   t.amount >= 0 ? "text-primary" : "text-destructive"
                 }`}
-              >
-                {t.amount >= 0 ? "+" : ""}
-                {t.amount}
-              </span>
+              />
             </div>
           ))}
         </TabsContent>
@@ -326,10 +340,10 @@ function WalletPage() {
       <Dialog open={depositOpen} onOpenChange={setDepositOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Add coins</DialogTitle>
+            <DialogTitle>Add Royal Coins</DialogTitle>
             <DialogDescription>
-              Minimum deposit is ₹{minDeposit}. Pay to the UPI below, then submit your UTR number.
-              Coins are credited after review.
+              Minimum deposit is {royalCoinsLabel(minDeposit)}. Pay to the UPI below, then submit your
+              UTR number. Royal Coins are credited after review. {formatRoyalCoinRate(rupeesPerCoin)}.
 
             </DialogDescription>
           </DialogHeader>
@@ -365,7 +379,7 @@ function WalletPage() {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="amount">Amount paid (coins)</Label>
+            <Label htmlFor="amount">Amount paid (Royal Coins)</Label>
             <Input
               id="amount"
               inputMode="numeric"

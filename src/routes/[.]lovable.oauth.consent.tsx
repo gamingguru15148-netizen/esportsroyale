@@ -65,7 +65,7 @@ function Consent() {
         <BrandLogo className="mx-auto h-14 w-14" />
         <h1 className="font-display text-lg font-black">Connect {name} to your account</h1>
         <p className="text-sm text-muted-foreground">
-          This lets {name} read your Esports Royale profile, coins, tournaments and wallet history as you.
+          This lets {name} read your Esports Royale profile, Royal Coins, tournaments and wallet history as you.
         </p>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="grid grid-cols-2 gap-3">

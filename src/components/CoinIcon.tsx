@@ -1,7 +1,7 @@
 type CoinIconProps = { className?: string; title?: string };
 
-/** Esports Royale coin: an "R" monogram wearing a crown. */
-export function CoinIcon({ className = "h-5 w-5", title = "Coins" }: CoinIconProps) {
+/** Royal Coins symbol: an "R" monogram wearing a crown. */
+export function CoinIcon({ className = "h-5 w-5", title = "Royal Coins" }: CoinIconProps) {
   return (
     <svg viewBox="0 0 48 48" className={className} role="img" aria-label={title}>
       <defs>
@@ -44,17 +44,21 @@ export function CoinIcon({ className = "h-5 w-5", title = "Coins" }: CoinIconPro
 
 export function CoinAmount({
   value,
+  signed = false,
   className = "",
   iconClassName = "h-4 w-4",
 }: {
   value: number | null | undefined;
+  signed?: boolean;
   className?: string;
   iconClassName?: string;
 }) {
+  const amount = value ?? 0;
   return (
     <span className={`inline-flex items-center gap-1.5 font-semibold tabular-nums ${className}`}>
       <CoinIcon className={iconClassName} />
-      {(value ?? 0).toLocaleString("en-IN")}
+      {signed && amount > 0 ? "+" : ""}
+      {amount.toLocaleString("en-IN")}
     </span>
   );
 }

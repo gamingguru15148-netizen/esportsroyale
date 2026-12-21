@@ -6,8 +6,10 @@ import { useProfile, useSession, useSettings } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 
 import { CoinAmount } from "@/components/CoinIcon";
+import { RoyalCoinsRate } from "@/components/RoyalCoinsRate";
 import { Copy, Share2, UserPlus } from "lucide-react";
 import { formatDateTime } from "@/lib/format";
+import { royalCoinsLabel } from "@/lib/royal-coins";
 
 export const Route = createFileRoute("/_authenticated/refer")({
   head: () => ({
@@ -15,9 +17,9 @@ export const Route = createFileRoute("/_authenticated/refer")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Refer & Earn — Esports Royale" },
-      { name: "description", content: "Share your referral link — you and your friend both earn coins on their first deposit." },
+      { name: "description", content: "Share your referral link — you and your friend both earn Royal Coins on their first deposit." },
       { property: "og:title", content: "Refer & Earn — Esports Royale" },
-      { property: "og:description", content: "Both of you earn coins on their first deposit." },
+      { property: "og:description", content: "Both of you earn Royal Coins on their first deposit." },
     ],
   }),
   component: ReferPage,
@@ -66,10 +68,13 @@ function ReferPage() {
       <div>
         <h1 className="font-display text-2xl font-black tracking-wide">Refer &amp; Earn</h1>
         <p className="text-sm text-muted-foreground">
-          You get <span className="text-accent">{bonus} coins</span> and your friend gets{" "}
-          <span className="text-accent">{bonus} coins</span> when they deposit ₹10 or more.
+          You get <CoinAmount value={bonus} className="text-accent" /> and your friend gets{" "}
+          <CoinAmount value={bonus} className="text-accent" /> when they deposit{" "}
+          {royalCoinsLabel(10)} or more.
         </p>
-
+        <div className="mt-3">
+          <RoyalCoinsRate />
+        </div>
       </div>
 
       <div className="glass-panel rounded-xl p-4">
@@ -126,7 +131,11 @@ function ReferPage() {
                     : "bg-secondary text-muted-foreground"
                 }`}
               >
-                {r.status === "rewarded" ? `+${bonus} coins` : "Awaiting ₹10 deposit"}
+                {r.status === "rewarded" ? (
+                  <CoinAmount value={bonus} signed iconClassName="h-3 w-3" />
+                ) : (
+                  `Awaiting ${royalCoinsLabel(10)} deposit`
+                )}
               </span>
             </div>
           );

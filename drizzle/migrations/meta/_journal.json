@@ -36,6 +36,13 @@
       "when": 1796778826136,
       "tag": "0004_reliable_registration_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797866417813,
+      "tag": "0005_royal_coins_wording",
+      "breakpoints": true
     }
   ]
 }

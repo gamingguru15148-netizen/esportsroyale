@@ -10,7 +10,7 @@ export default defineMcp({
   name: "esports-royale",
   title: "Esports Royale",
   version: "0.1.0",
-  instructions: "Tools for Esports Royale, a Free Fire tournament app: view your profile and coins, browse open tournaments and read your wallet history.",
+  instructions: "Tools for Esports Royale, a Free Fire tournament app: view your profile and Royal Coins, browse open tournaments and read your wallet history.",
   auth: auth.oauth.issuer({
     issuer: `https://${projectRef}.supabase.co/auth/v1`,
     acceptedAudiences: "authenticated",

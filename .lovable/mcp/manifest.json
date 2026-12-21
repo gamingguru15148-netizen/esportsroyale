@@ -19,7 +19,7 @@
       {
         "name": "get_my_profile",
         "title": "Get my profile",
-        "description": "Show the signed-in player's username, coin balance, Free Fire UID and in-game name.",
+        "description": "Show the signed-in player's username, Royal Coins balance, Free Fire UID and in-game name.",
         "annotations": {
           "readOnlyHint": true,
           "openWorldHint": false
@@ -61,7 +61,7 @@
       {
         "name": "my_wallet_history",
         "title": "My wallet history",
-        "description": "List the signed-in player's latest 50 coin transactions.",
+        "description": "List the signed-in player's latest 50 Royal Coins transactions.",
         "annotations": {
           "readOnlyHint": true,
           "openWorldHint": false

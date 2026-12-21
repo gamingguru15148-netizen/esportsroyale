@@ -4,7 +4,7 @@ import { supabaseForUser } from "../supabase";
 export default defineTool({
   name: "get_my_profile",
   title: "Get my profile",
-  description: "Show the signed-in player's username, coin balance, Free Fire UID and in-game name.",
+  description: "Show the signed-in player's username, Royal Coins balance, Free Fire UID and in-game name.",
   inputSchema: {},
   annotations: { readOnlyHint: true, openWorldHint: false },
   handler: async (_args, ctx) => {

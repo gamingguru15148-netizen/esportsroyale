@@ -4,7 +4,7 @@ import { supabaseForUser } from "../supabase";
 export default defineTool({
   name: "my_wallet_history",
   title: "My wallet history",
-  description: "List the signed-in player's latest 50 coin transactions.",
+  description: "List the signed-in player's latest 50 Royal Coins transactions.",
   inputSchema: {},
   annotations: { readOnlyHint: true, openWorldHint: false },
   handler: async (_args, ctx) => {

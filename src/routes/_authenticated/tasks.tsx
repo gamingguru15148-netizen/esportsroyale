@@ -17,9 +17,9 @@ export const Route = createFileRoute("/_authenticated/tasks")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Tasks — Esports Royale" },
-      { name: "description", content: "Complete simple tasks and earn coins once an admin approves your proof." },
+      { name: "description", content: "Complete simple tasks and earn Royal Coins once an admin approves your proof." },
       { property: "og:title", content: "Tasks — Esports Royale" },
-      { property: "og:description", content: "Complete tasks, earn coins." },
+      { property: "og:description", content: "Complete tasks, earn Royal Coins." },
     ],
   }),
   component: TasksPage,
@@ -138,7 +138,7 @@ function TasksPage() {
     <div className="space-y-5">
       <div>
         <h1 className="font-display text-2xl font-black tracking-wide">Tasks</h1>
-        <p className="text-sm text-muted-foreground">Finish a task, submit proof, get coins on approval.</p>
+        <p className="text-sm text-muted-foreground">Finish a task, submit proof, get Royal Coins on approval.</p>
       </div>
 
       {tasks.data?.length === 0 && (

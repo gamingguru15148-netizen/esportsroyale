@@ -64,8 +64,10 @@ function AuthPage() {
     } catch (error) { setErrors({ form: friendlyError(error) }); }
     finally { setBusy(false); }
   }
-  return <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
-    <div className="w-full max-w-md">
+  return <div className="relative min-h-screen">
+    <div className="pointer-events-none absolute inset-0 bg-royale" />
+    <div className="relative flex min-h-screen items-center justify-center px-4 py-8">
+      <div className="w-full max-w-md">
       <Link to="/" className="mb-7 flex flex-col items-center gap-2"><BrandLogo className="h-16 w-16" /><span className="font-display text-lg font-bold">ESPORTS ROYALE</span><span className="text-sm text-muted-foreground">Experience the Royal</span></Link>
       <div className="rounded-lg border border-border bg-card p-6 shadow-[var(--shadow-card)]">
         <div className="mb-6 grid grid-cols-2 gap-1 rounded-md bg-secondary p-1">
@@ -89,6 +91,7 @@ function AuthPage() {
         </form>
       </div>
       <p className="mt-5 text-center text-xs text-muted-foreground"><Link to="/terms" className="underline">Terms &amp; Conditions</Link> · <Link to="/privacy-policy" className="underline">Privacy Policy</Link></p>
+      </div>
     </div>
   </div>;
 }

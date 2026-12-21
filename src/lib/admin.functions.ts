@@ -78,7 +78,7 @@ export const reviewDeposit = createServerFn({ method: "POST" })
       _user_id: deposit.user_id,
       _amount: coins,
       _type: "deposit",
-      _description: `Added money approved (Rs ${deposit.amount})`,
+      _description: `Added money approved (${coins} Royal Coins)`,
     });
     await supabaseAdmin.from("profiles").update({ has_deposited: true }).eq("id", deposit.user_id);
     const { data: referral } = await supabaseAdmin.rpc("process_referral_on_deposit", {
@@ -117,14 +117,14 @@ export const reviewWithdrawal = createServerFn({ method: "POST" })
         user_id: w.user_id,
         type: "withdraw",
         amount: 0,
-        description: `Withdrawal of ${w.amount} coins paid to ${w.upi_id}`,
+        description: `Withdrawal of ${w.amount} Royal Coins paid to ${w.upi_id}`,
       });
     } else {
       await supabaseAdmin.rpc("add_coins", {
         _user_id: w.user_id,
         _amount: w.amount,
         _type: "withdraw_refund",
-        _description: "Withdrawal rejected — coins refunded",
+        _description: "Withdrawal rejected — Royal Coins refunded",
       });
     }
     await audit(context.userId, data.approve ? "withdrawal_approved" : "withdrawal_rejected", "withdrawal", w.id, {
@@ -226,7 +226,7 @@ export const awardEntryCoins = createServerFn({ method: "POST" })
       _type: "prize",
       _description: data.note || `Reward — ${t?.title ?? "tournament"}`,
     });
-    if (error) return { ok: false as const, error: "Could not credit coins." };
+    if (error) return { ok: false as const, error: "Could not credit Royal Coins." };
 
     await supabaseAdmin
       .from("tournament_entries")
