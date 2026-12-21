@@ -68,6 +68,6 @@ function ProfilePage() {
     <Button asChild variant="outline" className="w-full justify-start"><Link to="/terms"><FileText /> Terms &amp; Conditions</Link></Button>
     <Button asChild variant="outline" className="w-full justify-start"><Link to="/privacy-policy"><FileText /> Privacy Policy</Link></Button>
     <Button variant="outline" className="w-full justify-start" onClick={() => { clearCookieConsent(); toast.success('Choose your cookie preferences below.'); }}><Cookie /> Cookie preferences</Button>
-    <Dialog><DialogTrigger asChild><Button variant="outline" className="w-full justify-start text-destructive"><LogOut /> Log out</Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Log out?</DialogTitle><DialogDescription>You can log in again with your phone or email.</DialogDescription></DialogHeader><Button variant="destructive" disabled={busy} onClick={onSignOut}>{busy ? 'Signing out…' : 'Log out'}</Button></DialogContent></Dialog>
+    <Dialog><DialogTrigger asChild><Button variant="outline" className="w-full justify-start text-destructive"><LogOut /> Log out</Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Log out?</DialogTitle><DialogDescription>You can log in again with your phone, email or username.</DialogDescription></DialogHeader><Button variant="destructive" disabled={busy} onClick={onSignOut}>{busy ? 'Signing out…' : 'Log out'}</Button></DialogContent></Dialog>
   </div>;
 }

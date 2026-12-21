@@ -52,10 +52,24 @@ export const signInAccount = createServerFn({ method: "POST" })
     const { identifier, password } = parsed.data;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { normalizePhone } = await import("@/lib/phone.server");
+    const select = "id,email,banned,ban_reason";
     const emailLogin = identifier.includes("@");
-    const { data: profile } = await supabaseAdmin.from("profiles").select("id,email,banned,ban_reason")
-      .eq(emailLogin ? "email" : "phone", emailLogin ? identifier.toLowerCase() : normalizePhone(identifier) ?? "").maybeSingle();
-    if (!profile?.email) return { ok: false as const, error: "Phone/email or password is incorrect." };
+    const isPhone = !emailLogin && /^(?:\+91|91)?[6-9][0-9]{9}$/.test(identifier);
+    let profile: { id: string; email: string | null; banned: boolean; ban_reason: string | null } | null = null;
+    if (emailLogin) {
+      const { data } = await supabaseAdmin.from("profiles").select(select).eq("email", identifier.toLowerCase()).maybeSingle();
+      profile = data;
+    } else {
+      if (isPhone) {
+        const { data } = await supabaseAdmin.from("profiles").select(select).eq("phone", normalizePhone(identifier) ?? "").maybeSingle();
+        profile = data;
+      }
+      if (!profile) {
+        const { data } = await supabaseAdmin.from("profiles").select(select).ilike("username", identifier).maybeSingle();
+        profile = data;
+      }
+    }
+    if (!profile?.email) return { ok: false as const, error: "Phone, email, username or password is incorrect." };
     return await authenticate(profile, password, false);
   });
 
@@ -77,12 +91,12 @@ async function authenticate(profile: { id: string; email: string | null; banned:
   const { count, error: limitError } = await supabaseAdmin.from("action_attempts").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("action", "login_fail").gte("created_at", new Date(Date.now() - 15 * 60 * 1000).toISOString());
   if (limitError) return { ok: false as const, error: "Something went wrong. Please try again." };
   if ((count ?? 0) >= 5) return { ok: false as const, error: "Too many attempts. Please wait 15 minutes and try again." };
-  if (!profile.email) return { ok: false as const, error: "Phone/email or password is incorrect." };
+  if (!profile.email) return { ok: false as const, error: "Phone, email, username or password is incorrect." };
   const client = createSupabasePublicClient();
   const { data: session, error } = await client.auth.signInWithPassword({ email: profile.email, password });
   if (error || !session.session) {
     await supabaseAdmin.from("action_attempts").insert({ user_id: profile.id, action: "login_fail" });
-    return { ok: false as const, error: "Phone/email or password is incorrect." };
+    return { ok: false as const, error: "Phone, email, username or password is incorrect." };
   }
   if (profile.banned) {
     await client.auth.signOut();

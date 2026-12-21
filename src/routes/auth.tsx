@@ -19,7 +19,7 @@ export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({ meta: [
     { title: "Sign in — Esports Royale" },
-    { name: "description", content: "Sign in by phone or email, or create your Free Fire tournament account." },
+    { name: "description", content: "Sign in by phone, email or username, or create your Free Fire tournament account." },
     { property: "og:title", content: "Sign in — Esports Royale" },
     { property: "og:description", content: "Your next Free Fire match starts here." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
@@ -74,7 +74,7 @@ function AuthPage() {
         <h1 className="mb-1 text-2xl font-bold">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
         <p className="mb-6 text-sm text-muted-foreground">{mode === 'login' ? 'Your next match is waiting.' : 'Join the Free Fire competition.'}</p>
         <form noValidate onSubmit={onSubmit} className="space-y-4">
-          {mode === 'login' ? <div className="space-y-2"><Label htmlFor="identifier">Phone or email</Label><Input id="identifier" autoComplete="username" value={identifier} onChange={e => setIdentifier(e.target.value)} placeholder="Phone number or you@gmail.com" aria-invalid={Boolean(errors['identifier'])} aria-describedby="identifier-error" />{errorFor('identifier')}</div> : <>
+          {mode === 'login' ? <div className="space-y-2"><Label htmlFor="identifier">Phone, email or username</Label><Input id="identifier" autoComplete="username" value={identifier} onChange={e => setIdentifier(e.target.value)} placeholder="Phone, email or username" aria-invalid={Boolean(errors['identifier'])} aria-describedby="identifier-error" />{errorFor('identifier')}</div> : <>
             <div className="space-y-2"><Label htmlFor="username">Username</Label><Input id="username" maxLength={20} autoComplete="username" value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9]/g,''))} placeholder="royaleplayer" aria-invalid={Boolean(errors['username'])} aria-describedby="username-error" />{errorFor('username')}<p className="text-xs text-muted-foreground">Lowercase letters and numbers only.</p></div>
             <div className="space-y-2"><Label htmlFor="email">Email</Label><Input id="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@gmail.com" aria-invalid={Boolean(errors['email'])} aria-describedby="email-error" />{errorFor('email')}</div>
             <div className="space-y-2"><Label htmlFor="phone">Phone number</Label><Input id="phone" type="tel" inputMode="numeric" autoComplete="tel" maxLength={10} value={phone} onChange={e => setPhone(e.target.value.replace(/[^0-9]/g,''))} placeholder="9876543210" aria-invalid={Boolean(errors['phone'])} aria-describedby="phone-error" />{errorFor('phone')}</div>

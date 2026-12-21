@@ -14,7 +14,7 @@ export const registrationSchema = z.object({
   termsAccepted: z.literal(true, { errorMap: () => ({ message: "Please accept the Terms & Conditions to continue." }) }),
 });
 export const loginSchema = z.object({
-  identifier: z.string().trim().min(1, "Enter your phone number or email.").max(120).refine(v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || /^(?:\+91|91)?[6-9][0-9]{9}$/.test(v), "Enter a valid phone number or email."),
+  identifier: z.string().trim().min(1, "Enter your phone number, email or username.").max(120).refine(v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || /^(?:\+91|91)?[6-9][0-9]{9}$/.test(v) || /^[a-zA-Z0-9]{3,20}$/.test(v), "Enter a valid phone number, email or username."),
   password: z.string().min(1, "Enter your password.").max(72),
 });
 export function fieldErrors(error: z.ZodError): Record<string, string> {
