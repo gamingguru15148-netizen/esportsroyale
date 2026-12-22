@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Esports Royale — Freefire. Competition. Earn" },
+      { title: "Esports Royale — Experience the Royal" },
       {
         name: "description",
         content:
@@ -94,8 +94,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:title", content: "Esports Royale — Freefire. Competition. Earn" },
-      { name: "twitter:title", content: "Esports Royale — Freefire. Competition. Earn" },
+      { property: "og:title", content: "Esports Royale — Experience the Royal" },
+      { name: "twitter:title", content: "Esports Royale — Experience the Royal" },
       { property: "og:description", content: "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your Royal Coins via UPI." },
       { name: "twitter:description", content: "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your Royal Coins via UPI." },
     ],

@@ -2,6 +2,8 @@ import { createFileRoute, Outlet, redirect, Link, useRouterState } from "@tansta
 import { supabase } from "@/integrations/supabase/client";
 import { Gamepad2, Trophy, Users, ListChecks, Wallet, User } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { useProfile } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -24,6 +26,7 @@ const navItems = [
 
 function AppLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { data: profile } = useProfile();
 
   return (
     <div className="relative min-h-screen bg-background">
@@ -37,9 +40,22 @@ function AppLayout() {
               Esports Royale
             </span>
           </Link>
-          <span className="ml-auto rounded-full border border-black bg-card px-3 py-1 font-display text-[10px] font-bold uppercase tracking-[0.2em] text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25">
-            Live Lobby
-          </span>
+          <div className="ml-auto flex items-center gap-2">
+            <span className="hidden rounded-full border border-black bg-card px-3 py-1 font-display text-[10px] font-bold uppercase tracking-[0.2em] text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 sm:inline-flex">
+              Live Lobby
+            </span>
+            <Link
+              to="/profile"
+              aria-label="Open profile"
+              className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
+            >
+              <PlayerAvatar
+                avatarUrl={profile?.avatar_url}
+                name={profile?.username}
+                className="h-9 w-9 transition-transform duration-150 hover:scale-105"
+              />
+            </Link>
+          </div>
         </div>
       </header>
 

@@ -68,7 +68,7 @@ function AuthPage() {
     <div className="pointer-events-none absolute inset-0 bg-royale" />
     <div className="relative flex min-h-screen items-center justify-center px-4 pb-44 pt-8">
       <div className="w-full max-w-md">
-      <Link to="/" className="mb-7 flex flex-col items-center gap-2"><BrandLogo className="h-16 w-16" /><span className="font-display text-xl font-black uppercase tracking-[0.18em] text-foreground">Esports Royale</span><span className="font-display text-[11px] font-bold uppercase tracking-[0.28em] text-accent">Freefire. Competition. Earn</span></Link>
+      <Link to="/" className="mb-7 flex flex-col items-center gap-2"><BrandLogo className="h-16 w-16" /><span className="font-display text-xl font-black uppercase tracking-[0.18em] text-foreground">Esports Royale</span><span className="font-display text-[11px] font-bold uppercase tracking-[0.28em] text-accent">Experience the Royal</span></Link>
       <div className="panel rounded-xl p-6 ring-1 ring-inset ring-[#65AFFF]/25">
         <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-[#65AFFF]/25">
           {(['login','register'] as const).map(m => <Button key={m} type="button" variant={mode === m ? "default" : "ghost"} aria-pressed={mode === m} className={mode === m ? undefined : "min-h-9 shadow-none"} onClick={() => { setMode(m); setErrors({}); }}>{m === 'login' ? 'Login' : 'Register'}</Button>)}

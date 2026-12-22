@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { AVATAR_BUCKET, isDirectAvatarUrl } from "@/lib/avatar";
 
 export type Profile = {
   id: string;
   username: string;
   email: string | null;
+  avatar_url: string | null;
   coins: number;
   referral_code: string;
   referred_by: string | null;
@@ -49,6 +51,21 @@ export function useProfile() {
       const { data, error } = await supabase.rpc("get_my_profile");
       if (error) throw error;
       return ((data as unknown as Profile[] | null)?.[0] ?? null);
+    },
+  });
+}
+
+export function useAvatarUrl(avatarUrl: string | null | undefined) {
+  const direct = Boolean(avatarUrl && isDirectAvatarUrl(avatarUrl));
+  return useQuery({
+    queryKey: ["avatar-url", avatarUrl],
+    enabled: Boolean(avatarUrl) && !direct,
+    staleTime: 1000 * 60 * 45,
+    queryFn: async () => {
+      if (!avatarUrl) return null;
+      const { data, error } = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(avatarUrl, 60 * 60);
+      if (error) return null;
+      return data?.signedUrl ?? null;
     },
   });
 }
