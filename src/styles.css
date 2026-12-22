@@ -129,6 +129,10 @@
   --chart-4: #ffb020;
   --chart-5: #ff5449;
 
+  --category-tournaments: var(--gold);
+  --category-challenges: var(--chart-1);
+  --category-league: var(--chart-3);
+
   --sidebar: #003259;
   --sidebar-foreground: #ffffff;
   --sidebar-primary: #ffd000;

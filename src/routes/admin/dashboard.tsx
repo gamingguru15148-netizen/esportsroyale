@@ -33,6 +33,8 @@ import { withRoyalCoinsWording } from "@/lib/royal-coins";
 import { useAssetUrl, useTaskProofUrl } from "@/hooks/useAuth";
 import { formatDateTime } from "@/lib/format";
 import { LogOut } from "lucide-react";
+import { BannerManager } from "@/components/admin/BannerManager";
+import type { Banner } from "@/lib/banners";
 
 export const Route = createFileRoute("/admin/dashboard")({
   ssr: false,
@@ -124,6 +126,7 @@ function AdminDashboard() {
             <TabsTrigger value="deposits">Deposits</TabsTrigger>
             <TabsTrigger value="withdrawals">Withdrawals</TabsTrigger>
             <TabsTrigger value="tournaments">Tournaments</TabsTrigger>
+            <TabsTrigger value="banners">Banners</TabsTrigger>
             <TabsTrigger value="results">Results</TabsTrigger>
             <TabsTrigger value="tasks">Tasks</TabsTrigger>
             <TabsTrigger value="users">Users</TabsTrigger>
@@ -188,6 +191,10 @@ function AdminDashboard() {
 
           <TabsContent value="tournaments" className="mt-4">
             <TournamentManager tournaments={d.tournaments} onDone={refresh} />
+          </TabsContent>
+
+          <TabsContent value="banners" className="mt-4">
+            <BannerManager banners={(d.banners ?? []) as Banner[]} onDone={refresh} />
           </TabsContent>
 
           <TabsContent value="results" className="mt-4 space-y-2">

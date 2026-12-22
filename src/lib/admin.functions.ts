@@ -2,31 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireAppSession as requireSupabaseAuth } from "./session.functions";
 import { z } from "zod";
 import { tournamentInputSchema, tournamentValues } from "@/lib/tournament-input";
-
-async function assertAdmin(context: { supabase: any; userId: string }) {
-  const { data } = await context.supabase.rpc("has_role", {
-    _user_id: context.userId,
-    _role: "admin",
-  });
-  if (!data) throw new Error("Forbidden");
-}
-
-async function audit(
-  adminId: string,
-  action: string,
-  targetType: string,
-  targetId: string | null,
-  details: Record<string, unknown> = {},
-) {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  await supabaseAdmin.from("admin_audit_log").insert({
-    admin_id: adminId,
-    action,
-    target_type: targetType,
-    target_id: targetId,
-    details: details as never,
-  });
-}
+import { assertAdmin, auditAdmin as audit } from "@/lib/admin-guard";
 
 export const checkIsAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -380,6 +356,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       claims,
       flagged,
       rooms,
+      banners,
     ] = await Promise.all([
       supabaseAdmin.from("profiles").select("*").order("created_at", { ascending: false }).limit(200),
       supabaseAdmin.from("deposits").select("*").order("created_at", { ascending: false }).limit(200),
@@ -407,9 +384,10 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false })
         .limit(200),
       supabaseAdmin.from("room_details").select("tournament_id, room_id, room_password, release_at"),
+      supabaseAdmin.from("banners").select("*").order("display_order", { ascending: true }).order("created_at", { ascending: true }),
     ]);
 
-    const failed = [profiles, deposits, withdrawals, tournaments, entries, tasks, submissions, settings, rewards, codes, claims, flagged, rooms].some((result) => result.error);
+    const failed = [profiles, deposits, withdrawals, tournaments, entries, tasks, submissions, settings, rewards, codes, claims, flagged, rooms, banners].some((result) => result.error);
     if (failed) throw new Error("The admin panel could not load its data. Please try again.");
     const roomsById = new Map((rooms.data ?? []).map((room) => [room.tournament_id, room]));
 
@@ -431,6 +409,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       codes: codes.data ?? [],
       claims: claims.data ?? [],
       flagged: flagged.data ?? [],
+      banners: banners.data ?? [],
     };
 
   });

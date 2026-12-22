@@ -50,6 +50,13 @@
       "when": 1797866417814,
       "tag": "0006_profile_avatar_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797930000000,
+      "tag": "0007_banners",
+      "breakpoints": true
     }
   ]
 }

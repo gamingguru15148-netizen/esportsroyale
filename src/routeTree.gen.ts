@@ -25,6 +25,9 @@ import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedPlayRouteImport } from './routes/_authenticated/play'
 import { Route as AuthenticatedLeaderboardRouteImport } from './routes/_authenticated/leaderboard'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as AuthenticatedPlayTournamentsRouteImport } from './routes/_authenticated/play_.tournaments'
+import { Route as AuthenticatedPlayLeagueRouteImport } from './routes/_authenticated/play_.league'
+import { Route as AuthenticatedPlayChallengesRouteImport } from './routes/_authenticated/play_.challenges'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 
 const TermsRoute = TermsRouteImport.update({
@@ -108,6 +111,23 @@ const Char91DotwellKnownChar93OauthProtectedResourceRoute =
     path: '/.well-known/oauth-protected-resource',
     getParentRoute: () => rootRouteImport,
   } as any)
+const AuthenticatedPlayTournamentsRoute =
+  AuthenticatedPlayTournamentsRouteImport.update({
+    id: '/play_/tournaments',
+    path: '/play/tournaments',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPlayLeagueRoute = AuthenticatedPlayLeagueRouteImport.update({
+  id: '/play_/league',
+  path: '/play/league',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPlayChallengesRoute =
+  AuthenticatedPlayChallengesRouteImport.update({
+    id: '/play_/challenges',
+    path: '/play/challenges',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   id: '/.lovable/oauth/consent',
   path: '/.lovable/oauth/consent',
@@ -131,6 +151,9 @@ export interface FileRoutesByFullPath {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/login': typeof AdminLoginRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/play/challenges': typeof AuthenticatedPlayChallengesRoute
+  '/play/league': typeof AuthenticatedPlayLeagueRoute
+  '/play/tournaments': typeof AuthenticatedPlayTournamentsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -149,6 +172,9 @@ export interface FileRoutesByTo {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/login': typeof AdminLoginRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/play/challenges': typeof AuthenticatedPlayChallengesRoute
+  '/play/league': typeof AuthenticatedPlayLeagueRoute
+  '/play/tournaments': typeof AuthenticatedPlayTournamentsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -169,6 +195,9 @@ export interface FileRoutesById {
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/login': typeof AdminLoginRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/_authenticated/play_/challenges': typeof AuthenticatedPlayChallengesRoute
+  '/_authenticated/play_/league': typeof AuthenticatedPlayLeagueRoute
+  '/_authenticated/play_/tournaments': typeof AuthenticatedPlayTournamentsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -189,6 +218,9 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/admin/login'
     | '/.lovable/oauth/consent'
+    | '/play/challenges'
+    | '/play/league'
+    | '/play/tournaments'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -207,6 +239,9 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/admin/login'
     | '/.lovable/oauth/consent'
+    | '/play/challenges'
+    | '/play/league'
+    | '/play/tournaments'
   id:
     | '__root__'
     | '/'
@@ -226,6 +261,9 @@ export interface FileRouteTypes {
     | '/admin/dashboard'
     | '/admin/login'
     | '/.lovable/oauth/consent'
+    | '/_authenticated/play_/challenges'
+    | '/_authenticated/play_/league'
+    | '/_authenticated/play_/tournaments'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -355,6 +393,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/play_/tournaments': {
+      id: '/_authenticated/play_/tournaments'
+      path: '/play/tournaments'
+      fullPath: '/play/tournaments'
+      preLoaderRoute: typeof AuthenticatedPlayTournamentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/play_/league': {
+      id: '/_authenticated/play_/league'
+      path: '/play/league'
+      fullPath: '/play/league'
+      preLoaderRoute: typeof AuthenticatedPlayLeagueRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/play_/challenges': {
+      id: '/_authenticated/play_/challenges'
+      path: '/play/challenges'
+      fullPath: '/play/challenges'
+      preLoaderRoute: typeof AuthenticatedPlayChallengesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/.lovable/oauth/consent': {
       id: '/.lovable/oauth/consent'
       path: '/.lovable/oauth/consent'
@@ -373,6 +432,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSupportRoute: typeof AuthenticatedSupportRoute
   AuthenticatedTasksRoute: typeof AuthenticatedTasksRoute
   AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
+  AuthenticatedPlayChallengesRoute: typeof AuthenticatedPlayChallengesRoute
+  AuthenticatedPlayLeagueRoute: typeof AuthenticatedPlayLeagueRoute
+  AuthenticatedPlayTournamentsRoute: typeof AuthenticatedPlayTournamentsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -383,6 +445,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSupportRoute: AuthenticatedSupportRoute,
   AuthenticatedTasksRoute: AuthenticatedTasksRoute,
   AuthenticatedWalletRoute: AuthenticatedWalletRoute,
+  AuthenticatedPlayChallengesRoute: AuthenticatedPlayChallengesRoute,
+  AuthenticatedPlayLeagueRoute: AuthenticatedPlayLeagueRoute,
+  AuthenticatedPlayTournamentsRoute: AuthenticatedPlayTournamentsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
