@@ -45,10 +45,23 @@ function LeaderboardPage() {
           <TabsTrigger value="referrers">Top Referrers</TabsTrigger>
         </TabsList>
         <TabsContent value="players" className="mt-4">
-          <Board rows={board.data?.players ?? []} unit="Royal Coins won" coins loading={board.isLoading} />
+          <Board
+            rows={board.data?.players ?? []}
+            unit="points"
+            showStats
+            loading={board.isLoading}
+            error={board.isError}
+            onRetry={() => void board.refetch()}
+          />
         </TabsContent>
         <TabsContent value="referrers" className="mt-4">
-          <Board rows={board.data?.referrers ?? []} unit="referrals" loading={board.isLoading} />
+          <Board
+            rows={board.data?.referrers ?? []}
+            unit="referrals"
+            loading={board.isLoading}
+            error={board.isError}
+            onRetry={() => void board.refetch()}
+          />
         </TabsContent>
       </Tabs>
     </div>
@@ -59,13 +72,34 @@ function Board({
   rows,
   unit,
   coins = false,
+  showStats = false,
   loading,
+  error,
+  onRetry,
 }: {
   rows: LeaderRow[];
   unit: string;
   coins?: boolean;
+  showStats?: boolean;
   loading: boolean;
+  error?: boolean;
+  onRetry?: () => void;
 }) {
+  if (error)
+    return (
+      <div className="glass-panel space-y-2 rounded-xl p-4 text-sm" role="alert">
+        <p className="text-destructive">Could not load the leaderboard.</p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-md border border-input px-3 py-1.5 text-xs font-semibold"
+          >
+            Try again
+          </button>
+        )}
+      </div>
+    );
   if (loading)
     return (
       <div className="space-y-2" aria-busy="true" aria-label="Loading ranks">
@@ -120,6 +154,16 @@ function Board({
               )}{" "}
               {unit}
             </p>
+            {showStats && (
+              <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums">
+                {row.totalWins} wins · {row.totalKills} kills · {row.totalBooyahs} booyahs
+              </p>
+            )}
+            {row.reward > 0 && (
+              <p className="mt-0.5 flex items-center gap-1 text-[11px] text-primary">
+                Rank reward <CoinAmount value={row.reward} iconClassName="h-3 w-3" />
+              </p>
+            )}
           </div>
         </li>
       ))}

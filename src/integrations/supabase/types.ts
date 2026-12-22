@@ -156,6 +156,132 @@ export type Database = {
         }
         Relationships: []
       }
+      challenge_audit_log: {
+        Row: {
+          action: string
+          challenge_id: string | null
+          created_at: string
+          details: Json
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          challenge_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          challenge_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      challenge_participants: {
+        Row: {
+          challenge_id: string
+          entry_fee_paid: number
+          id: string
+          idempotency_key: string
+          joined_at: string
+          prize_won: number
+          refunded_at: string | null
+          result_recorded: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          challenge_id: string
+          entry_fee_paid: number
+          id?: string
+          idempotency_key: string
+          joined_at?: string
+          prize_won?: number
+          refunded_at?: string | null
+          result_recorded?: boolean
+          user_id: string
+        }
+        Update: {
+          challenge_id?: string
+          entry_fee_paid?: number
+          id?: string
+          idempotency_key?: string
+          joined_at?: string
+          prize_won?: number
+          refunded_at?: string | null
+          result_recorded?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
+      challenges: {
+        Row: {
+          cancel_idempotency_key: string | null
+          cancelled_at: string | null
+          cancelled_by: string | null
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          creator_id: string
+          entry_fee: number
+          format: string
+          headshot_only: boolean
+          id: string
+          idempotency_key: string
+          mode: string
+          prize: number
+          result_idempotency_key: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_idempotency_key?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          creator_id: string
+          entry_fee: number
+          format: string
+          headshot_only: boolean
+          id?: string
+          idempotency_key?: string
+          mode: string
+          prize: number
+          result_idempotency_key?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          cancel_idempotency_key?: string | null
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          creator_id?: string
+          entry_fee?: number
+          format?: string
+          headshot_only?: boolean
+          id?: string
+          idempotency_key?: string
+          mode?: string
+          prize?: number
+          result_idempotency_key?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       deposits: {
         Row: {
           amount: number
@@ -273,6 +399,34 @@ export type Database = {
           id?: string
           phone?: string
           sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      player_stats: {
+        Row: {
+          total_booyahs: number
+          total_kills: number
+          total_points: number
+          total_wins: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          total_booyahs?: number
+          total_kills?: number
+          total_points?: number
+          total_wins?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          total_booyahs?: number
+          total_kills?: number
+          total_points?: number
+          total_wins?: number
+          updated_at?: string
           user_id?: string
         }
         Relationships: []
@@ -615,6 +769,7 @@ export type Database = {
       }
       tournament_entries: {
         Row: {
+          booyah: boolean
           coins_won: number
           game_uid: string | null
           id: string
@@ -622,12 +777,18 @@ export type Database = {
           joined_at: string
           kills: number
           placement: number | null
+          points: number
+          prize_paid_at: string | null
           result_recorded: boolean
+          result_saved_at: string | null
+          result_saved_by: string | null
+          result_version: number
           tournament_id: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          booyah?: boolean
           coins_won?: number
           game_uid?: string | null
           id?: string
@@ -635,11 +796,17 @@ export type Database = {
           joined_at?: string
           kills?: number
           placement?: number | null
+          points?: number
+          prize_paid_at?: string | null
           result_recorded?: boolean
+          result_saved_at?: string | null
+          result_saved_by?: string | null
+          result_version?: number
           tournament_id: string
           user_id: string
         }
         Update: {
+          booyah?: boolean
           coins_won?: number
           game_uid?: string | null
           id?: string
@@ -647,7 +814,12 @@ export type Database = {
           joined_at?: string
           kills?: number
           placement?: number | null
+          points?: number
+          prize_paid_at?: string | null
           result_recorded?: boolean
+          result_saved_at?: string | null
+          result_saved_by?: string | null
+          result_version?: number
           tournament_id?: string
           user_id?: string
         }
@@ -661,6 +833,65 @@ export type Database = {
           },
         ]
       }
+      tournament_prize_payouts: {
+        Row: {
+          admin_id: string
+          amount: number
+          entry_id: string
+          paid_at: string
+          tournament_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_id: string
+          amount: number
+          entry_id: string
+          paid_at?: string
+          tournament_id: string
+          user_id: string
+        }
+        Update: {
+          admin_id?: string
+          amount?: number
+          entry_id?: string
+          paid_at?: string
+          tournament_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      tournament_result_saves: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string
+          id: string
+          idempotency_key: string
+          response: Json
+          tournament_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string
+          id?: string
+          idempotency_key: string
+          response?: Json
+          tournament_id: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string
+          id?: string
+          idempotency_key?: string
+          response?: Json
+          tournament_id?: string
+        }
+        Relationships: []
+      }
       tournaments: {
         Row: {
           banner_url: string | null
@@ -668,8 +899,12 @@ export type Database = {
           entry_fee: number
           game: string
           id: string
+          custom_description: string | null
           map: string | null
+          match_type: string
           mode: string | null
+          survival_payouts: Json
+          team_mode: string
           per_kill: number
           prize_pool: number
           prizes_paid_at: string | null
@@ -689,8 +924,12 @@ export type Database = {
           entry_fee?: number
           game: string
           id?: string
+          custom_description?: string | null
           map?: string | null
+          match_type?: string
           mode?: string | null
+          survival_payouts?: Json
+          team_mode?: string
           per_kill?: number
           prize_pool?: number
           prizes_paid_at?: string | null
@@ -709,8 +948,12 @@ export type Database = {
           entry_fee?: number
           game?: string
           id?: string
+          custom_description?: string | null
           map?: string | null
+          match_type?: string
           mode?: string | null
+          survival_payouts?: Json
+          team_mode?: string
           per_kill?: number
           prize_pool?: number
           prizes_paid_at?: string | null
@@ -817,6 +1060,43 @@ export type Database = {
         }
         Returns: number
       }
+      create_challenge_atomic: {
+        Args: {
+          _entry_fee: number
+          _format: string
+          _headshot_only: boolean
+          _idempotency_key: string
+          _mode: string
+          _user_id: string
+        }
+        Returns: Json
+      }
+      join_challenge_atomic: {
+        Args: {
+          _challenge_id: string
+          _idempotency_key: string
+          _user_id: string
+        }
+        Returns: Json
+      }
+      complete_challenge_atomic: {
+        Args: {
+          _admin_id: string
+          _challenge_id: string
+          _idempotency_key: string
+          _winner_ids: string[]
+        }
+        Returns: Json
+      }
+      cancel_challenge_atomic: {
+        Args: {
+          _actor_id: string
+          _challenge_id: string
+          _idempotency_key: string
+          _reason: string | null
+        }
+        Returns: Json
+      }
       finish_registration: {
         Args: {
           _email: string
@@ -890,6 +1170,35 @@ export type Database = {
       pay_referral: { Args: { _referral_id: string }; Returns: Json }
       pay_tournament_prizes: {
         Args: { _admin_id: string; _tournament_id: string }
+        Returns: Json
+      }
+      publish_tournament_prizes_atomic: {
+        Args: { _admin_id: string; _idempotency_key: string; _tournament_id: string }
+        Returns: Json
+      }
+      recompute_player_stats: {
+        Args: { _user_id: string }
+        Returns: undefined
+      }
+      review_deposit_atomic: {
+        Args: { _admin_id: string; _approve: boolean; _deposit_id: string }
+        Returns: Json
+      }
+      review_task_submission_atomic: {
+        Args: { _admin_id: string; _approve: boolean; _submission_id: string }
+        Returns: Json
+      }
+      review_withdrawal_atomic: {
+        Args: { _admin_id: string; _approve: boolean; _withdrawal_id: string }
+        Returns: Json
+      }
+      save_tournament_results_atomic: {
+        Args: {
+          _admin_id: string
+          _idempotency_key: string
+          _results: Json
+          _tournament_id: string
+        }
         Returns: Json
       }
       process_referral_on_deposit: {

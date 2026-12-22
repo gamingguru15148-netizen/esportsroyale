@@ -8,9 +8,7 @@ import {
   reviewDeposit,
   reviewWithdrawal,
   reviewTaskSubmission,
-  saveTournament,
   deleteTournament,
-  awardEntryCoins,
   saveTask,
   deleteTask,
   adjustUserCoins,
@@ -23,6 +21,7 @@ import {
 
 } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
+import { TournamentForm } from "@/components/admin/TournamentForm";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +33,8 @@ import { useAssetUrl, useTaskProofUrl } from "@/hooks/useAuth";
 import { formatDateTime } from "@/lib/format";
 import { LogOut } from "lucide-react";
 import { BannerManager } from "@/components/admin/BannerManager";
+import { ChallengesModeration } from "@/components/admin/ChallengesModeration";
+import { TournamentResultsManager } from "@/components/admin/TournamentResultsManager";
 import type { Banner } from "@/lib/banners";
 
 export const Route = createFileRoute("/admin/dashboard")({
@@ -62,8 +63,12 @@ function AdminDashboard() {
   });
 
   useEffect(() => {
-    if (overview.isError) navigate({ to: "/admin/login", replace: true });
-  }, [overview.isError, navigate]);
+    if (!overview.isError) return;
+    const message = overview.error instanceof Error ? overview.error.message : "";
+    if (/unauthorized|forbidden|session expired/i.test(message)) {
+      navigate({ to: "/admin/login", replace: true });
+    }
+  }, [overview.isError, overview.error, navigate]);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["admin_overview"] });
 
@@ -80,6 +85,30 @@ function AdminDashboard() {
 
   if (overview.isLoading) {
     return <p className="p-8 text-sm text-muted-foreground">Loading admin panel…</p>;
+  }
+  if (overview.isError) {
+    const message = overview.error instanceof Error ? overview.error.message : "";
+    const authError = /unauthorized|forbidden|session expired/i.test(message);
+    return (
+      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6">
+        <div className="glass-panel space-y-3 rounded-xl p-5" role="alert">
+          <h1 className="font-display text-lg font-bold">Admin panel could not load</h1>
+          <p className="text-sm text-muted-foreground">
+            {authError
+              ? "Your admin session has ended. Sign in again to continue."
+              : "The admin data could not be loaded. Check your connection, then try again."}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {!authError && (
+              <Button onClick={() => void overview.refetch()}>Try again</Button>
+            )}
+            <Button variant="secondary" asChild>
+              <Link to="/admin/login">Admin login</Link>
+            </Button>
+          </div>
+        </div>
+      </main>
+    );
   }
   if (!overview.data) return null;
 
@@ -126,6 +155,7 @@ function AdminDashboard() {
             <TabsTrigger value="deposits">Deposits</TabsTrigger>
             <TabsTrigger value="withdrawals">Withdrawals</TabsTrigger>
             <TabsTrigger value="tournaments">Tournaments</TabsTrigger>
+            <TabsTrigger value="challenges">Challenges</TabsTrigger>
             <TabsTrigger value="banners">Banners</TabsTrigger>
             <TabsTrigger value="results">Results</TabsTrigger>
             <TabsTrigger value="tasks">Tasks</TabsTrigger>
@@ -193,17 +223,16 @@ function AdminDashboard() {
             <TournamentManager tournaments={d.tournaments} onDone={refresh} />
           </TabsContent>
 
+          <TabsContent value="challenges" className="mt-4">
+            <ChallengesModeration onChanged={() => void queryClient.invalidateQueries()} />
+          </TabsContent>
+
           <TabsContent value="banners" className="mt-4">
             <BannerManager banners={(d.banners ?? []) as Banner[]} onDone={refresh} />
           </TabsContent>
 
-          <TabsContent value="results" className="mt-4 space-y-2">
-            <SlotsManager
-              entries={d.entries}
-              tournaments={d.tournaments}
-              usernameOf={usernameOf}
-              onDone={refresh}
-            />
+          <TabsContent value="results" className="mt-4">
+            <TournamentResultsManager tournaments={d.tournaments} onDone={refresh} />
           </TabsContent>
 
 
@@ -322,6 +351,10 @@ type Tournament = {
   game: string;
   map: string | null;
   mode: string | null;
+  team_mode: string;
+  match_type: string;
+  survival_payouts: unknown;
+  custom_description: string | null;
   entry_fee: number;
   prize_pool: number;
   per_kill: number;
@@ -331,22 +364,8 @@ type Tournament = {
   room_password: string | null;
   release_at: string | null;
   status: string;
-};
-
-const emptyTournament = {
-  title: "",
-  game: "Free Fire",
-  map: "",
-  mode: "BR" as "BR" | "CS" | "LW",
-  entry_fee: 10,
-  prize_pool: 100,
-  per_kill: 2,
-  total_slots: 100,
-  start_time: "",
-  room_id: "",
-  room_password: "",
-  release_at: "",
-  status: "upcoming" as const,
+  registration_closes_at?: string | null;
+  rules?: string | null;
 };
 
 function TournamentManager({
@@ -356,133 +375,19 @@ function TournamentManager({
   tournaments: Tournament[];
   onDone: () => void;
 }) {
-  const [form, setForm] = useState<typeof emptyTournament & { id?: string }>(emptyTournament);
-  const [busy, setBusy] = useState(false);
-
-  async function save() {
-    if (!form.title || !form.start_time) {
-      toast.error("Title and start time are required.");
-      return;
-    }
-    setBusy(true);
-    try {
-      const res = await saveTournament({
-        data: {
-          id: form.id ?? null,
-          title: form.title,
-          game: form.game,
-          map: form.map || null,
-          mode: form.mode || null,
-          entry_fee: Number(form.entry_fee),
-          prize_pool: Number(form.prize_pool),
-          per_kill: Number(form.per_kill),
-          total_slots: Number(form.total_slots),
-          start_time: new Date(form.start_time).toISOString(),
-          room_id: form.room_id || null,
-          room_password: form.room_password || null,
-          release_at: form.release_at ? new Date(form.release_at).toISOString() : null,
-          status: form.status,
-        },
-      });
-      if (!res.ok) {
-        toast.error(res.error);
-        return;
-      }
-      toast.success("Tournament saved");
-      setForm(emptyTournament);
-      onDone();
-    } finally {
-      setBusy(false);
-    }
-  }
+  const [editing, setEditing] = useState<Tournament | null>(null);
 
   return (
     <div className="space-y-4">
-      <div className="glass-panel space-y-3 rounded-xl p-4">
-        <h3 className="font-display text-sm font-bold">
-          {form.id ? "Edit tournament" : "New tournament"}
-        </h3>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Title" value={form.title} onChange={(v) => setForm({ ...form, title: v })} />
-          <Field label="Map" value={form.map} onChange={(v) => setForm({ ...form, map: v })} />
-          <div className="space-y-2">
-            <Label>Mode</Label>
-            <select
-              value={form.mode}
-              onChange={(e) => setForm({ ...form, mode: e.target.value as typeof form.mode })}
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="BR">BR — Battle Royale</option>
-              <option value="CS">CS — Clash Squad</option>
-              <option value="LW">LW — Lone Wolf</option>
-            </select>
-          </div>
-
-          <Field
-            label="Entry fee (Royal Coins)"
-            value={String(form.entry_fee)}
-            onChange={(v) => setForm({ ...form, entry_fee: Number(v || 0) })}
-          />
-          <Field
-            label="Prize pool (Royal Coins)"
-            value={String(form.prize_pool)}
-            onChange={(v) => setForm({ ...form, prize_pool: Number(v || 0) })}
-          />
-          <Field
-            label="Per kill (Royal Coins)"
-            value={String(form.per_kill)}
-            onChange={(v) => setForm({ ...form, per_kill: Number(v || 0) })}
-          />
-          <Field
-            label="Total slots"
-            value={String(form.total_slots)}
-            onChange={(v) => setForm({ ...form, total_slots: Number(v || 0) })}
-          />
-          <div className="space-y-2">
-            <Label>Start time</Label>
-            <Input
-              type="datetime-local"
-              value={form.start_time}
-              onChange={(e) => setForm({ ...form, start_time: e.target.value })}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>Status</Label>
-            <select
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value as typeof form.status })}
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="upcoming">upcoming</option>
-              <option value="live">live</option>
-              <option value="completed">completed</option>
-              <option value="cancelled">cancelled</option>
-            </select>
-          </div>
-          <Field label="Room ID" value={form.room_id} onChange={(v) => setForm({ ...form, room_id: v })} />
-          <Field
-            label="Room password"
-            value={form.room_password}
-            onChange={(v) => setForm({ ...form, room_password: v })}
-          />
-          <div className="space-y-2">
-            <Label htmlFor="room-release">Room release time</Label>
-            <Input id="room-release" type="datetime-local" value={form.release_at}
-              onChange={(e) => setForm({ ...form, release_at: e.target.value })} />
-            <p className="text-xs text-muted-foreground">Defaults to 15 minutes before the match starts.</p>
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="glow" disabled={busy} onClick={save}>
-            {form.id ? "Update" : "Create"}
-          </Button>
-          {form.id && (
-            <Button variant="outline" onClick={() => setForm(emptyTournament)}>
-              Cancel
-            </Button>
-          )}
-        </div>
-      </div>
+      <TournamentForm
+        key={editing?.id ?? "new"}
+        initial={editing}
+        onSaved={() => {
+          setEditing(null);
+          onDone();
+        }}
+        onCancel={editing ? () => setEditing(null) : undefined}
+      />
 
       {tournaments.map((t) => (
         <div key={t.id} className="glass-panel flex items-center justify-between gap-3 rounded-xl p-3">
@@ -498,24 +403,7 @@ function TournamentManager({
             <Button
               size="sm"
               variant="secondary"
-              onClick={() =>
-                setForm({
-                  id: t.id,
-                  title: t.title,
-                  game: t.game,
-                  map: t.map ?? "",
-                  mode: (t.mode === "CS" || t.mode === "LW" ? t.mode : "BR") as "BR" | "CS" | "LW",
-                  entry_fee: t.entry_fee,
-                  prize_pool: t.prize_pool,
-                  per_kill: t.per_kill,
-                  total_slots: t.total_slots,
-                  start_time: localDateTime(t.start_time),
-                  room_id: t.room_id ?? "",
-                  room_password: t.room_password ?? "",
-                  release_at: t.release_at ? localDateTime(t.release_at) : "",
-                  status: t.status as typeof emptyTournament.status,
-                })
-              }
+              onClick={() => setEditing(t)}
             >
               Edit
             </Button>
@@ -523,7 +411,11 @@ function TournamentManager({
               size="sm"
               variant="outline"
               onClick={async () => {
-                await deleteTournament({ data: { id: t.id } });
+                const res = await deleteTournament({ data: { id: t.id } });
+                if (!res.ok) {
+                  toast.error(res.error);
+                  return;
+                }
                 toast.success("Deleted");
                 onDone();
               }}
@@ -536,128 +428,6 @@ function TournamentManager({
     </div>
   );
 }
-
-function SlotsManager({
-  entries,
-  tournaments,
-  usernameOf,
-  onDone,
-}: {
-  entries: Array<{
-    id: string;
-    user_id: string;
-    tournament_id: string;
-    ingame_name: string;
-    game_uid?: string | null;
-    placement: number | null;
-    kills: number;
-    coins_won: number;
-    result_recorded: boolean;
-    joined_at: string;
-  }>;
-  tournaments: Tournament[];
-  usernameOf: Map<string, string>;
-  onDone: () => void;
-}) {
-  const [selected, setSelected] = useState(tournaments[0]?.id ?? "");
-  const [draft, setDraft] = useState<Record<string, string>>({});
-  const [busy, setBusy] = useState<string | null>(null);
-
-  const list = entries
-    .filter((e) => e.tournament_id === selected)
-    .sort((a, b) => a.joined_at.localeCompare(b.joined_at));
-  const tournament = tournaments.find((t) => t.id === selected);
-
-  return (
-    <div className="space-y-3">
-      <div className="glass-panel rounded-xl p-4">
-        <Label>Tournament</Label>
-        <select
-          value={selected}
-          onChange={(e) => setSelected(e.target.value)}
-          className="mt-2 h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
-        >
-          {tournaments.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.title} — {formatDateTime(t.start_time)}
-            </option>
-          ))}
-        </select>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Slots filled: {list.length}
-          {tournament ? ` / ${tournament.total_slots}` : ""}
-        </p>
-      </div>
-
-      {list.length === 0 && <Empty text="No players joined this tournament yet." />}
-      {list.map((e, i) => {
-        const dr = draft[e.id] ?? "";
-        return (
-          <div key={e.id} className="glass-panel space-y-3 rounded-xl p-3">
-            <div className="flex items-start gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary text-xs font-bold">
-                {i + 1}
-              </span>
-              <div className="min-w-0">
-                <p className="truncate font-display text-sm font-bold">
-                  {e.ingame_name}{" "}
-                  <span className="text-xs text-muted-foreground">
-                    UID {e.game_uid ?? "—"}
-                  </span>
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {usernameOf.get(e.user_id) ?? "User"} · joined {formatDateTime(e.joined_at)}
-                </p>
-                {e.coins_won > 0 && (
-                  <p className="inline-flex items-center gap-1 text-xs text-primary">
-                    Rewarded <CoinAmount value={e.coins_won} iconClassName="h-3.5 w-3.5" /> Royal Coins
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-end gap-2">
-              <Input
-                className="w-32"
-                placeholder="Reward Royal Coins"
-                inputMode="numeric"
-                value={dr}
-                onChange={(ev) =>
-                  setDraft({ ...draft, [e.id]: ev.target.value.replace(/[^0-9]/g, "") })
-                }
-              />
-              <Button
-                size="sm"
-                variant="glow"
-                disabled={busy === e.id || !dr}
-                onClick={async () => {
-                  setBusy(e.id);
-                  try {
-                    const res = await awardEntryCoins({
-                      data: { entryId: e.id, coins: Number(dr) },
-                    });
-                    if (!res.ok) {
-                      toast.error(res.error);
-                      return;
-                    }
-                    toast.success("Reward added");
-                    setDraft({ ...draft, [e.id]: "" });
-                    onDone();
-                  } finally {
-                    setBusy(null);
-                  }
-                }}
-              >
-                {busy === e.id ? "Saving…" : "Add reward"}
-              </Button>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 
 function ProofPreview({ path }: { path: string }) {
   const { data: url } = useTaskProofUrl(path);
@@ -1075,11 +845,6 @@ function Field({
       <Input value={value} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
-}
-
-function localDateTime(value: string) {
-  const date = new Date(value);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
 
 function CodeManager({

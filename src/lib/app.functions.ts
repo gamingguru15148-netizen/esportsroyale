@@ -64,6 +64,180 @@ export const joinTournament = createServerFn({ method: "POST" })
     return r.ok ? { ok: true as const } : { ok: false as const, error: r.error ?? "Could not join." };
   });
 
+const createChallengeSchema = z
+  .object({
+    mode: z.enum(["cs", "lw"]),
+    format: z.enum(["1v1", "2v2"]),
+    headshotOnly: z.boolean(),
+    entryFee: z.number().int().min(5, "Minimum entry fee is 5 Royal Coins.").max(100000),
+    idempotencyKey: z.string().uuid("Missing challenge request id."),
+  })
+  .strict();
+
+const createdChallengeSchema = z.object({
+  id: z.string().uuid(),
+  creator_id: z.string().uuid(),
+  mode: z.enum(["cs", "lw"]),
+  format: z.enum(["1v1", "2v2"]),
+  headshot_only: z.boolean(),
+  entry_fee: z.number().int(),
+  prize: z.number().int(),
+  status: z.enum(["open", "accepted", "completed", "cancelled"]),
+  created_at: z.string(),
+});
+
+export const createChallenge = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => createChallengeSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    if (!(await allow(supabaseAdmin, context.userId, "challenge_create", 30, 60)))
+      return { ok: false as const, error: "Too many challenge requests. Please try again in an hour." };
+
+    const { data: res, error } = await supabaseAdmin.rpc("create_challenge_atomic", {
+      _user_id: context.userId,
+      _mode: data.mode,
+      _format: data.format,
+      _headshot_only: data.headshotOnly,
+      _entry_fee: data.entryFee,
+      _idempotency_key: data.idempotencyKey,
+    });
+    if (error) {
+      console.error("create_challenge_atomic failed:", error.message);
+      return { ok: false as const, error: "Could not create your challenge. Please try again." };
+    }
+
+    const r = (res ?? {}) as {
+      ok?: boolean;
+      error?: string;
+      duplicate?: boolean;
+      coin_balance?: number;
+      total_entry_fees?: number;
+      commission?: number;
+      challenge?: unknown;
+    };
+    if (!r.ok) {
+      return {
+        ok: false as const,
+        error: r.error || "Could not create your challenge. Please try again.",
+      };
+    }
+    const parsed = createdChallengeSchema.safeParse(r.challenge);
+    if (!parsed.success) {
+      console.error("create_challenge_atomic returned an invalid challenge");
+      return { ok: false as const, error: "Could not create your challenge. Please try again." };
+    }
+    return {
+      ok: true as const,
+      duplicate: r.duplicate === true,
+      coinBalance: typeof r.coin_balance === "number" ? r.coin_balance : null,
+      totalEntryFees: typeof r.total_entry_fees === "number" ? r.total_entry_fees : null,
+      commission: typeof r.commission === "number" ? r.commission : null,
+      challenge: parsed.data,
+    };
+  });
+
+const joinChallengeSchema = z
+  .object({
+    challengeId: z.string().uuid(),
+    idempotencyKey: z.string().uuid("Missing join request id."),
+  })
+  .strict();
+
+export const joinChallenge = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => joinChallengeSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    if (!(await allow(supabaseAdmin, context.userId, "challenge_join", 60, 60)))
+      return { ok: false as const, error: "Too many join requests. Please try again in an hour." };
+
+    const { data: res, error } = await supabaseAdmin.rpc("join_challenge_atomic", {
+      _user_id: context.userId,
+      _challenge_id: data.challengeId,
+      _idempotency_key: data.idempotencyKey,
+    });
+    if (error) {
+      console.error("join_challenge_atomic failed:", error.message);
+      return { ok: false as const, error: "Could not join this challenge. Please try again." };
+    }
+
+    const r = (res ?? {}) as {
+      ok?: boolean;
+      error?: string;
+      duplicate?: boolean;
+      coin_balance?: number;
+      participant_count?: number;
+      prize?: number;
+      status?: string;
+    };
+    if (!r.ok) {
+      return {
+        ok: false as const,
+        error: r.error || "Could not join this challenge. Please try again.",
+      };
+    }
+    return {
+      ok: true as const,
+      duplicate: r.duplicate === true,
+      coinBalance: typeof r.coin_balance === "number" ? r.coin_balance : null,
+      participantCount: typeof r.participant_count === "number" ? r.participant_count : null,
+      prize: typeof r.prize === "number" ? r.prize : null,
+      status: typeof r.status === "string" ? r.status : null,
+    };
+  });
+
+const cancelChallengeSchema = z
+  .object({
+    challengeId: z.string().uuid(),
+    idempotencyKey: z.string().uuid("Missing cancel request id."),
+    reason: z.string().trim().max(200).optional().nullable(),
+  })
+  .strict();
+
+export const cancelChallenge = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => cancelChallengeSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    if (!(await allow(supabaseAdmin, context.userId, "challenge_cancel", 20, 60)))
+      return { ok: false as const, error: "Too many cancel requests. Please try again in an hour." };
+
+    const { data: res, error } = await supabaseAdmin.rpc("cancel_challenge_atomic", {
+      _challenge_id: data.challengeId,
+      _actor_id: context.userId,
+      _idempotency_key: data.idempotencyKey,
+      _reason: data.reason ?? null,
+    });
+    if (error) {
+      console.error("cancel_challenge_atomic failed:", error.message);
+      return { ok: false as const, error: "Could not cancel this challenge. Please try again." };
+    }
+
+    const r = (res ?? {}) as {
+      ok?: boolean;
+      error?: string;
+      duplicate?: boolean;
+      refunded_count?: number;
+      refunded_total?: number;
+    };
+    if (!r.ok) {
+      return {
+        ok: false as const,
+        error: r.error || "Could not cancel this challenge. Please try again.",
+      };
+    }
+    return {
+      ok: true as const,
+      duplicate: r.duplicate === true,
+      refundedCount: typeof r.refunded_count === "number" ? r.refunded_count : 0,
+      refundedTotal: typeof r.refunded_total === "number" ? r.refunded_total : 0,
+    };
+  });
+
 export const submitDeposit = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>

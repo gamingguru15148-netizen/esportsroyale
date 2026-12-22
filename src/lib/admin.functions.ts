@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireAppSession as requireSupabaseAuth } from "./session.functions";
 import { z } from "zod";
 import { tournamentInputSchema, tournamentValues } from "@/lib/tournament-input";
+import { tournamentResultsSchema } from "@/lib/tournament-results";
 import { assertAdmin, auditAdmin as audit } from "@/lib/admin-guard";
 
 export const checkIsAdmin = createServerFn({ method: "GET" })
@@ -22,49 +23,13 @@ export const reviewDeposit = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: deposit } = await supabaseAdmin
-      .from("deposits")
-      .select("id, user_id, amount, status")
-      .eq("id", data.id)
-      .maybeSingle();
-    if (!deposit || deposit.status !== "pending")
-      return { ok: false as const, error: "Already reviewed." };
-
-    await supabaseAdmin
-      .from("deposits")
-      .update({ status: data.approve ? "approved" : "rejected", reviewed_at: new Date().toISOString() })
-      .eq("id", data.id);
-
-    if (!data.approve) {
-      await audit(context.userId, "deposit_rejected", "deposit", deposit.id, {
-        user_id: deposit.user_id, amount: deposit.amount,
-      });
-      return { ok: true as const };
-    }
-
-    const { data: settings } = await supabaseAdmin
-      .from("app_settings")
-      .select("rupees_per_coin")
-      .eq("id", 1)
-      .maybeSingle();
-    const rate = Number(settings?.rupees_per_coin ?? 1) || 1;
-    const coins = Math.floor(deposit.amount / rate);
-    await supabaseAdmin.rpc("add_coins", {
-      _user_id: deposit.user_id,
-      _amount: coins,
-      _type: "deposit",
-      _description: `Added money approved (${coins} Royal Coins)`,
+    const { data: res, error } = await supabaseAdmin.rpc("review_deposit_atomic", {
+      _deposit_id: data.id,
+      _admin_id: context.userId,
+      _approve: data.approve,
     });
-    await supabaseAdmin.from("profiles").update({ has_deposited: true }).eq("id", deposit.user_id);
-    const { data: referral } = await supabaseAdmin.rpc("process_referral_on_deposit", {
-      _user_id: deposit.user_id,
-      _amount: coins,
-    });
-    await audit(context.userId, "deposit_approved", "deposit", deposit.id, {
-      user_id: deposit.user_id, amount: deposit.amount, referral,
-    });
-    return { ok: true as const };
+    if (error) return { ok: false as const, error: "Could not update this deposit. Please try again." };
+    return res as unknown as { ok: boolean; error?: string; coins?: number; referral?: string };
   });
 
 export const reviewWithdrawal = createServerFn({ method: "POST" })
@@ -75,38 +40,13 @@ export const reviewWithdrawal = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: w } = await supabaseAdmin
-      .from("withdrawals")
-      .select("id, user_id, amount, status, upi_id")
-      .eq("id", data.id)
-      .maybeSingle();
-    if (!w || w.status !== "pending") return { ok: false as const, error: "Already reviewed." };
-
-    await supabaseAdmin
-      .from("withdrawals")
-      .update({ status: data.approve ? "approved" : "rejected", reviewed_at: new Date().toISOString() })
-      .eq("id", data.id);
-
-    if (data.approve) {
-      await supabaseAdmin.from("wallet_transactions").insert({
-        user_id: w.user_id,
-        type: "withdraw",
-        amount: 0,
-        description: `Withdrawal of ${w.amount} Royal Coins paid to ${w.upi_id}`,
-      });
-    } else {
-      await supabaseAdmin.rpc("add_coins", {
-        _user_id: w.user_id,
-        _amount: w.amount,
-        _type: "withdraw_refund",
-        _description: "Withdrawal rejected — Royal Coins refunded",
-      });
-    }
-    await audit(context.userId, data.approve ? "withdrawal_approved" : "withdrawal_rejected", "withdrawal", w.id, {
-      user_id: w.user_id, amount: w.amount, upi_id: w.upi_id,
+    const { data: res, error } = await supabaseAdmin.rpc("review_withdrawal_atomic", {
+      _withdrawal_id: data.id,
+      _admin_id: context.userId,
+      _approve: data.approve,
     });
-    return { ok: true as const };
+    if (error) return { ok: false as const, error: "Could not update this withdrawal. Please try again." };
+    return res as unknown as { ok: boolean; error?: string };
   });
 
 export const reviewTaskSubmission = createServerFn({ method: "POST" })
@@ -117,32 +57,13 @@ export const reviewTaskSubmission = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: sub } = await supabaseAdmin
-      .from("task_submissions")
-      .select("id, user_id, status, task_id, tasks(title, reward_coins)")
-      .eq("id", data.id)
-      .maybeSingle();
-    if (!sub || sub.status !== "pending") return { ok: false as const, error: "Already reviewed." };
-
-    await supabaseAdmin
-      .from("task_submissions")
-      .update({ status: data.approve ? "approved" : "rejected", reviewed_at: new Date().toISOString() })
-      .eq("id", data.id);
-
-    if (data.approve) {
-      const task = sub.tasks as unknown as { title: string; reward_coins: number } | null;
-      await supabaseAdmin.rpc("add_coins", {
-        _user_id: sub.user_id,
-        _amount: task?.reward_coins ?? 0,
-        _type: "task_reward",
-        _description: `Task reward — ${task?.title ?? "task"}`,
-      });
-    }
-    await audit(context.userId, data.approve ? "task_approved" : "task_rejected", "task_submission", sub.id, {
-      user_id: sub.user_id, task_id: sub.task_id,
+    const { data: res, error } = await supabaseAdmin.rpc("review_task_submission_atomic", {
+      _submission_id: data.id,
+      _admin_id: context.userId,
+      _approve: data.approve,
     });
-    return { ok: true as const };
+    if (error) return { ok: false as const, error: "Could not update this submission. Please try again." };
+    return res as unknown as { ok: boolean; error?: string; reward?: number };
   });
 
 export const saveTournament = createServerFn({ method: "POST" })
@@ -168,50 +89,373 @@ export const deleteTournament = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("tournaments").delete().eq("id", data.id);
+    const { error } = await supabaseAdmin.from("tournaments").delete().eq("id", data.id);
+    if (error) return { ok: false as const, error: "Could not delete this tournament. Try again." };
     await audit(context.userId, "tournament_deleted", "tournament", data.id);
     return { ok: true as const };
   });
 
-export const awardEntryCoins = createServerFn({ method: "POST" })
+export const getTournamentResults = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
-    z
-      .object({
-        entryId: z.string().uuid(),
-        coins: z.number().int().min(1).max(1000000),
-        note: z.string().trim().max(120).optional().nullable(),
-      })
-      .parse(d),
-  )
+  .inputValidator((d: unknown) => z.object({ tournamentId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: entry } = await supabaseAdmin
-      .from("tournament_entries")
-      .select("id, user_id, coins_won, tournaments(title)")
-      .eq("id", data.entryId)
+    const { data: tournament, error: tournamentError } = await supabaseAdmin
+      .from("tournaments")
+      .select(
+        "id, title, team_mode, match_type, per_kill, survival_payouts, custom_description, status, start_time, prizes_paid_at, total_slots",
+      )
+      .eq("id", data.tournamentId)
       .maybeSingle();
-    if (!entry) return { ok: false as const, error: "Slot not found." };
+    if (tournamentError) return { ok: false as const, error: "Could not load this tournament." };
+    if (!tournament) return { ok: false as const, error: "Tournament not found." };
 
-    const t = entry.tournaments as unknown as { title: string } | null;
-    const { error } = await supabaseAdmin.rpc("add_coins", {
-      _user_id: entry.user_id,
-      _amount: data.coins,
-      _type: "prize",
-      _description: data.note || `Reward — ${t?.title ?? "tournament"}`,
-    });
-    if (error) return { ok: false as const, error: "Could not credit Royal Coins." };
-
-    await supabaseAdmin
+    const { data: entries, error: entriesError } = await supabaseAdmin
       .from("tournament_entries")
-      .update({ coins_won: (entry.coins_won ?? 0) + data.coins, result_recorded: true })
-      .eq("id", data.entryId);
+      .select(
+        "id, user_id, ingame_name, game_uid, kills, booyah, points, coins_won, placement, result_recorded, result_saved_at, result_saved_by, result_version, prize_paid_at, joined_at",
+      )
+      .eq("tournament_id", data.tournamentId)
+      .order("joined_at", { ascending: true });
+    if (entriesError) return { ok: false as const, error: "Could not load registered players." };
 
-    return { ok: true as const };
+    const userIds = [...new Set((entries ?? []).map((entry) => entry.user_id))];
+    const { data: profiles } = userIds.length
+      ? await supabaseAdmin.from("profiles").select("id, username").in("id", userIds)
+      : { data: [] };
+    const usernameOf = new Map((profiles ?? []).map((profile) => [profile.id, profile.username]));
+
+    return {
+      ok: true as const,
+      tournament,
+      entries: (entries ?? []).map((entry) => ({
+        ...entry,
+        username: usernameOf.get(entry.user_id) ?? "Player",
+      })),
+    };
   });
 
+export const saveTournamentResults = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => tournamentResultsSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: res, error } = await supabaseAdmin.rpc("save_tournament_results_atomic", {
+      _tournament_id: data.tournamentId,
+      _admin_id: context.userId,
+      _results: data.results.map((result) => ({
+        entryId: result.entryId,
+        kills: result.kills,
+        booyah: result.booyah,
+      })),
+      _idempotency_key: data.idempotencyKey,
+    });
+    if (error) return { ok: false as const, error: "Could not save results. Please try again." };
+    return res as unknown as {
+      ok: boolean;
+      error?: string;
+      saved?: number;
+      changed?: number;
+      corrected?: boolean;
+      prizes_locked?: boolean;
+      duplicate?: boolean;
+    };
+  });
+
+const publishPrizesSchema = z.object({
+  tournamentId: z.string().uuid(),
+  idempotencyKey: z.string().uuid(),
+});
+
+export const publishTournamentPrizes = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => publishPrizesSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: res, error } = await supabaseAdmin.rpc("publish_tournament_prizes_atomic", {
+      _tournament_id: data.tournamentId,
+      _admin_id: context.userId,
+      _idempotency_key: data.idempotencyKey,
+    });
+    if (error) return { ok: false as const, error: "Could not pay prizes. Please try again." };
+    return res as unknown as {
+      ok: boolean;
+      error?: string;
+      total?: number;
+      winners?: number;
+      duplicate?: boolean;
+      already_paid?: boolean;
+    };
+  });
+
+
+const completeChallengeSchema = z
+  .object({
+    challengeId: z.string().uuid(),
+    winnerIds: z.array(z.string().uuid()).min(1).max(4),
+    idempotencyKey: z.string().uuid("Missing result request id."),
+  })
+  .strict();
+
+export const completeChallenge = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => completeChallengeSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: res, error } = await supabaseAdmin.rpc("complete_challenge_atomic", {
+      _challenge_id: data.challengeId,
+      _admin_id: context.userId,
+      _winner_ids: data.winnerIds,
+      _idempotency_key: data.idempotencyKey,
+    });
+    if (error) {
+      console.error("complete_challenge_atomic failed:", error.message);
+      return { ok: false as const, error: "Could not complete this challenge. Please try again." };
+    }
+
+    const r = (res ?? {}) as {
+      ok?: boolean;
+      error?: string;
+      duplicate?: boolean;
+      total_paid?: number;
+      payouts?: Array<{ user_id: string; amount: number }>;
+    };
+    if (!r.ok) {
+      return {
+        ok: false as const,
+        error: r.error || "Could not complete this challenge. Please try again.",
+      };
+    }
+    await audit(context.userId, "challenge_result_published", "challenge", data.challengeId, {
+      winner_ids: data.winnerIds,
+      total_paid: r.total_paid ?? 0,
+      duplicate: r.duplicate === true,
+    });
+    return {
+      ok: true as const,
+      duplicate: r.duplicate === true,
+      totalPaid: typeof r.total_paid === "number" ? r.total_paid : 0,
+      payouts: Array.isArray(r.payouts) ? r.payouts : [],
+    };
+  });
+
+export type ModerationParticipant = {
+  userId: string;
+  username: string;
+  entryFeePaid: number;
+  joinedAt: string;
+  refundedAt: string | null;
+  prizeWon: number;
+};
+
+export type ModerationChallenge = {
+  id: string;
+  creatorId: string;
+  creatorUsername: string;
+  mode: "cs" | "lw";
+  format: "1v1" | "2v2";
+  headshotOnly: boolean;
+  entryFee: number;
+  prize: number;
+  status: "open" | "accepted" | "completed" | "cancelled";
+  createdAt: string;
+  completedAt: string | null;
+  cancelledAt: string | null;
+  cancellationReason: string | null;
+  participants: ModerationParticipant[];
+  winnerIds: string[];
+};
+
+export const listChallengesForModeration = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: challengeRows, error } = await supabaseAdmin
+      .from("challenges")
+      .select(
+        "id, creator_id, mode, format, headshot_only, entry_fee, prize, status, created_at, completed_at, cancelled_at",
+      )
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) {
+      console.error("listChallengesForModeration failed:", error.message);
+      return { ok: false as const, error: "Could not load challenges. Please try again." };
+    }
+
+    const challenges = (challengeRows ?? []) as Array<{
+      id: string;
+      creator_id: string;
+      mode: string;
+      format: string;
+      headshot_only: boolean;
+      entry_fee: number;
+      prize: number;
+      status: string;
+      created_at: string;
+      completed_at: string | null;
+      cancelled_at: string | null;
+    }>;
+    const challengeIds = challenges.map((c) => c.id);
+    if (challengeIds.length === 0) {
+      return { ok: true as const, challenges: [] as ModerationChallenge[] };
+    }
+
+    const [{ data: participantRows }, { data: cancelAuditRows }] = await Promise.all([
+      supabaseAdmin
+        .from("challenge_participants")
+        .select("challenge_id, user_id, entry_fee_paid, joined_at, refunded_at, prize_won")
+        .in("challenge_id", challengeIds)
+        .order("joined_at", { ascending: true }),
+      supabaseAdmin
+        .from("challenge_audit_log")
+        .select("challenge_id, details")
+        .in("challenge_id", challengeIds)
+        .eq("action", "challenge_cancelled"),
+    ]);
+
+    const participants = (participantRows ?? []) as Array<{
+      challenge_id: string;
+      user_id: string;
+      entry_fee_paid: number;
+      joined_at: string;
+      refunded_at: string | null;
+      prize_won: number;
+    }>;
+
+    const userIds = new Set<string>(challenges.map((c) => c.creator_id));
+    for (const p of participants) userIds.add(p.user_id);
+
+    const { data: profileRows } = await supabaseAdmin
+      .from("profiles")
+      .select("id, username")
+      .in("id", [...userIds]);
+    const usernames = new Map<string, string>();
+    for (const profile of (profileRows ?? []) as Array<{ id: string; username: string }>) {
+      usernames.set(profile.id, profile.username);
+    }
+
+    const cancelReasons = new Map<string, string>();
+    for (const row of (cancelAuditRows ?? []) as Array<{
+      challenge_id: string | null;
+      details: { reason?: string } | null;
+    }>) {
+      if (row.challenge_id && typeof row.details?.reason === "string") {
+        cancelReasons.set(row.challenge_id, row.details.reason);
+      }
+    }
+
+    const normalized: ModerationChallenge[] = challenges.map((c) => {
+      const people = participants
+        .filter((p) => p.challenge_id === c.id)
+        .map((p) => ({
+          userId: p.user_id,
+          username: usernames.get(p.user_id) ?? "Unknown player",
+          entryFeePaid: p.entry_fee_paid,
+          joinedAt: p.joined_at,
+          refundedAt: p.refunded_at,
+          prizeWon: p.prize_won,
+        }));
+      return {
+        id: c.id,
+        creatorId: c.creator_id,
+        creatorUsername: usernames.get(c.creator_id) ?? "Unknown player",
+        mode: c.mode as ModerationChallenge["mode"],
+        format: c.format as ModerationChallenge["format"],
+        headshotOnly: Boolean(c.headshot_only),
+        entryFee: c.entry_fee,
+        prize: c.prize,
+        status:
+          c.status === "completed" || c.status === "cancelled" || c.status === "accepted"
+            ? c.status
+            : "open",
+        createdAt: c.created_at,
+        completedAt: c.completed_at,
+        cancelledAt: c.cancelled_at,
+        cancellationReason: cancelReasons.get(c.id) ?? null,
+        participants: people,
+        winnerIds: people.filter((p) => p.prizeWon > 0).map((p) => p.userId),
+      };
+    });
+
+    return { ok: true as const, challenges: normalized };
+  });
+
+const adminCancelChallengeSchema = z
+  .object({
+    challengeId: z.string().uuid(),
+    reason: z
+      .string()
+      .trim()
+      .min(3, "Enter a cancellation reason (at least 3 characters).")
+      .max(300, "Keep the reason under 300 characters."),
+    idempotencyKey: z.string().uuid("Missing cancel request id."),
+  })
+  .strict();
+
+export const adminCancelChallenge = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => adminCancelChallengeSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: existing } = await supabaseAdmin
+      .from("challenges")
+      .select("status")
+      .eq("id", data.challengeId)
+      .maybeSingle();
+    if (!existing) return { ok: false as const, error: "Challenge not found." };
+    if (existing.status === "completed") {
+      return { ok: false as const, error: "Completed challenges cannot be cancelled." };
+    }
+
+    const { data: res, error } = await supabaseAdmin.rpc("cancel_challenge_atomic", {
+      _challenge_id: data.challengeId,
+      _actor_id: context.userId,
+      _idempotency_key: data.idempotencyKey,
+      _reason: data.reason,
+    });
+    if (error) {
+      console.error("cancel_challenge_atomic failed:", error.message);
+      return { ok: false as const, error: "Could not cancel this challenge. Please try again." };
+    }
+
+    const r = (res ?? {}) as {
+      ok?: boolean;
+      error?: string;
+      duplicate?: boolean;
+      refunded_count?: number;
+      refunded_total?: number;
+    };
+    if (!r.ok) {
+      return {
+        ok: false as const,
+        error: r.error || "Could not cancel this challenge. Please try again.",
+      };
+    }
+
+    await audit(context.userId, "challenge_cancelled_by_admin", "challenge", data.challengeId, {
+      reason: data.reason,
+      refunded_count: r.refunded_count ?? 0,
+      refunded_total: r.refunded_total ?? 0,
+      duplicate: r.duplicate === true,
+    });
+
+    return {
+      ok: true as const,
+      duplicate: r.duplicate === true,
+      refundedCount: typeof r.refunded_count === "number" ? r.refunded_count : 0,
+      refundedTotal: typeof r.refunded_total === "number" ? r.refunded_total : 0,
+    };
+  });
 
 export const saveTask = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -477,10 +721,19 @@ export const reviewFlaggedReferral = createServerFn({ method: "POST" })
     const { data: r } = await supabaseAdmin.from("referrals").select("id, status").eq("id", data.id).maybeSingle();
     if (!r || r.status !== "flagged") return { ok: false as const, error: "Already reviewed." };
     if (data.approve) {
-      const { error } = await supabaseAdmin.rpc("pay_referral", { _referral_id: data.id });
-      if (error) return { ok: false as const, error: "Could not pay bonus." };
+      const { data: res, error } = await supabaseAdmin.rpc("pay_referral", { _referral_id: data.id });
+      if (error || !(res as { ok?: boolean } | null)?.ok) {
+        return { ok: false as const, error: "Could not pay bonus." };
+      }
     } else {
-      await supabaseAdmin.from("referrals").update({ status: "blocked" }).eq("id", data.id);
+      const { data: updated, error } = await supabaseAdmin
+        .from("referrals")
+        .update({ status: "blocked" })
+        .eq("id", data.id)
+        .eq("status", "flagged")
+        .select("id")
+        .maybeSingle();
+      if (error || !updated) return { ok: false as const, error: "Already reviewed." };
     }
     await audit(context.userId, data.approve ? "referral_approved" : "referral_rejected", "referral", data.id);
     return { ok: true as const };
