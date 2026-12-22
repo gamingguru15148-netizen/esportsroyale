@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getLeaderboard, type LeaderRow } from "@/lib/leaderboard.functions";
 import { Crown } from "lucide-react";
 import { CoinAmount } from "@/components/CoinIcon";
+import { PlayerAvatar } from "@/components/PlayerAvatar";
 
 export const Route = createFileRoute("/_authenticated/leaderboard")({
   head: () => ({
@@ -101,6 +102,13 @@ function Board({
           >
             {i < 3 ? <Crown className="h-4 w-4" /> : i + 1}
           </span>
+
+          <PlayerAvatar
+            avatarUrl={row.avatarUrl}
+            name={row.username}
+            className="h-9 w-9"
+            fallbackClassName="text-xs"
+          />
 
           <div className="min-w-0 flex-1">
             <p className="truncate font-display font-bold">{row.username}</p>
