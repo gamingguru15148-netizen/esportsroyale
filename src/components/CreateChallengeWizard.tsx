@@ -44,7 +44,7 @@ const STEP_COPY = [
   },
   {
     title: "Only Headshot?",
-    hint: "Decide whether only headshot eliminations count.",
+    hint: "",
   },
   {
     title: "Entry fee?",
@@ -242,7 +242,7 @@ export function CreateChallengeWizard({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         ref={contentRef}
-        className="midnight-lobby max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-lg gap-0 overflow-y-auto rounded-[var(--radius)] border border-border bg-card p-0 text-foreground shadow-[var(--shadow-card)] ring-0 sm:w-full"
+        className="challenge-wizard max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-lg gap-0 overflow-y-auto rounded-[var(--radius)] border border-border bg-card p-0 text-foreground shadow-[var(--shadow-card)] ring-0 sm:w-full"
       >
         <div className="flex items-start justify-between gap-4 border-b border-border py-5 pl-5 pr-12 sm:pl-6">
           <div className="flex items-center gap-3">
@@ -250,10 +250,7 @@ export function CreateChallengeWizard({
               <Swords className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
-                Royal Coins League
-              </p>
-              <DialogTitle className="font-display text-base font-bold text-foreground">
+              <DialogTitle className="font-display text-lg font-bold text-foreground">
                 New Challenge
               </DialogTitle>
             </div>
@@ -298,7 +295,7 @@ export function CreateChallengeWizard({
                   <div className="flex items-center justify-between gap-4 px-4 py-3">
                     <dt className="text-sm text-muted-foreground">Headshot setting</dt>
                     <dd className="font-display text-sm font-bold text-foreground">
-                      {draft.headshotOnly !== null ? headshotName(draft.headshotOnly) : "—"}
+                      {draft.headshotOnly === null ? "—" : draft.headshotOnly ? "Yes" : "No"}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-4 px-4 py-3">
@@ -404,9 +401,11 @@ export function CreateChallengeWizard({
                   >
                     {currentCopy?.title}
                   </h2>
-                  <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
-                    {currentCopy?.hint}
-                  </DialogDescription>
+                  {currentCopy?.hint ? (
+                    <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
+                      {currentCopy.hint}
+                    </DialogDescription>
+                  ) : null}
                 </div>
 
                 {step === 0 ? (
@@ -498,6 +497,7 @@ export function CreateChallengeWizard({
                           data-step-focus={index === 0 ? "" : undefined}
                           className={cn(
                             OPTION_BUTTON,
+                            "items-center justify-center",
                             selected
                               ? "border-primary bg-primary/15 shadow-[0_0_0_1px_var(--primary)]"
                               : "border-border bg-secondary/40",
@@ -512,9 +512,6 @@ export function CreateChallengeWizard({
                           ) : null}
                           <span className="font-display text-3xl font-extrabold tracking-tight text-foreground">
                             {option.label}
-                          </span>
-                          <span className="text-sm font-semibold text-foreground">
-                            {option.hint}
                           </span>
                         </button>
                       );

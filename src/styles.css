@@ -160,7 +160,7 @@
   color-scheme: dark;
 }
 
-/* Midnight Lobby: scoped stage palette for the Challenges arena and its wizard. */
+/* Midnight Lobby: scoped stage palette for the admin tournament creation form. */
 .midnight-lobby {
   --radius: 14px;
 
@@ -226,15 +226,19 @@
   }
 }
 
+.challenge-wizard .step-enter,
 .midnight-lobby .step-enter {
   animation: challenge-step-in 220ms ease-out both;
 }
 
+.challenge-wizard .step-exit,
 .midnight-lobby .step-exit {
   animation: challenge-step-out 140ms ease-in both;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .challenge-wizard .step-enter,
+  .challenge-wizard .step-exit,
   .midnight-lobby .step-enter,
   .midnight-lobby .step-exit {
     animation: none;

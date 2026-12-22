@@ -1,14 +1,14 @@
 import { useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Crosshair, Loader2, Plus, RefreshCw, Swords } from "lucide-react";
+import { Crosshair, Loader2, Plus, RefreshCw, Swords } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CoinAmount } from "@/components/CoinIcon";
 import { CreateChallengeWizard } from "@/components/CreateChallengeWizard";
-import { useSession } from "@/hooks/useAuth";
+import { useProfile, useSession } from "@/hooks/useAuth";
 import { cancelChallenge, joinChallenge } from "@/lib/app.functions";
 import { challengePlayerCount, formatCoins, newIdempotencyKey, type ChallengeRow } from "@/lib/challenge";
 import {
@@ -34,8 +34,6 @@ export const Route = createFileRoute("/_authenticated/play_/challenges")({
   }),
   component: ChallengesPage,
 });
-
-const EYEBROW = "text-[11px] font-semibold uppercase tracking-[0.2em] text-primary";
 
 function ChallengeLobbyCard({
   challenge,
@@ -153,6 +151,7 @@ function ChallengesPage() {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [filters, setFilters] = useState<Set<ChallengeFilterKey>>(new Set());
   const { userId } = useSession();
+  const { data: profile } = useProfile();
   const queryClient = useQueryClient();
   const joinKeys = useRef<Record<string, string>>({});
   const cancelKeys = useRef<Record<string, string>>({});
@@ -257,26 +256,24 @@ function ChallengesPage() {
   };
 
   return (
-    <div className="midnight-lobby relative -mx-4 -mt-6 min-h-[calc(100vh-4.5rem)] bg-background px-4 pb-14 pt-4 text-foreground sm:px-6">
-      <div className="mx-auto w-full max-w-3xl space-y-7">
-        <div className="flex items-center justify-between gap-3">
-          <Link
-            to="/play"
-            className="-ml-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Play
+    <div>
+      <div className="space-y-5">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+              <Link to="/play" className="inline-flex min-h-11 items-center hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Play</Link>
+              <span className="text-muted-foreground"> / Challenges</span>
+            </p>
+            <h1 className="font-display text-2xl font-black tracking-wide sm:text-3xl">Challenges</h1>
+          </div>
+          <Link to="/wallet" aria-label="Open Wallet" className="flex min-h-11 shrink-0 items-center rounded-full border border-black bg-muted px-3.5 shadow-[var(--shadow-button)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <CoinAmount value={profile?.coins} className="text-sm text-accent" />
           </Link>
-          <Button
-            type="button"
-            size="lg"
-            className="h-12 border-primary ring-primary/40"
-            onClick={() => setWizardOpen(true)}
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Create Challenge
-          </Button>
         </div>
+        <Button type="button" size="lg" className="h-12 w-full" onClick={() => setWizardOpen(true)}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Create Challenge
+        </Button>
 
         <div
           role="group"
@@ -291,11 +288,11 @@ function ChallengesPage() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilters((current) => toggleChallengeFilter(current, filter.key))}
-                className={
+                className={`inline-flex min-h-11 items-center justify-center rounded-full border border-black px-4 font-display text-xs font-bold uppercase tracking-widest shadow-[var(--shadow-button)] ring-1 ring-inset transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px motion-reduce:transition-none ${
                   active
-                    ? "inline-flex min-h-11 items-center rounded-full border border-primary bg-primary px-4 text-sm font-bold text-primary-foreground shadow-[var(--shadow-button)] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] motion-reduce:transition-none"
-                    : "inline-flex min-h-11 items-center rounded-full border border-border bg-secondary px-4 text-sm font-semibold text-foreground transition-colors duration-150 hover:border-primary/50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.97] motion-reduce:transition-none"
-                }
+                    ? "bg-primary text-primary-foreground ring-black"
+                    : "bg-muted text-muted-foreground ring-[#65AFFF]/25 hover:bg-surface hover:text-foreground"
+                }`}
               >
                 {filter.label}
               </button>
@@ -303,45 +300,14 @@ function ChallengesPage() {
           })}
         </div>
 
-        <section className="relative overflow-hidden rounded-[var(--radius)] border border-border bg-[var(--gradient-surface)] p-5 shadow-[var(--shadow-card)] sm:p-7">
-          <div
-            className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-primary/20 blur-3xl"
-            aria-hidden="true"
-          />
-          <div className="relative space-y-3">
-            <p className={EYEBROW}>Royal Coins League</p>
-            <h1 className="max-w-md font-display text-3xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl">
-              Prize up. Clock&apos;s running.
-            </h1>
-            <p className="max-w-[52ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Post a Clash Squad or Lone Wolf duel, set your entry fee in Royal Coins,
-              and let the lobby send you a rival. Winner takes 90% of the pot.
-            </p>
-            <ul className="flex flex-wrap gap-2 pt-1 text-xs font-semibold text-foreground">
-              <li className="rounded-full border border-border bg-secondary/60 px-3 py-1.5">
-                4 quick steps
-              </li>
-              <li className="rounded-full border border-border bg-secondary/60 px-3 py-1.5">
-                From 5 Royal Coins
-              </li>
-              <li className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-primary">
-                90% prize pool
-              </li>
-            </ul>
-          </div>
-        </section>
-
         <section aria-labelledby="open-challenges-heading" className="space-y-4">
           <div className="flex items-end justify-between gap-3">
-            <div>
-              <p className={EYEBROW}>Live lobby</p>
-              <h2
-                id="open-challenges-heading"
-                className="mt-1 font-display text-xl font-black tracking-tight text-white sm:text-2xl"
-              >
-                Open challenges
-              </h2>
-            </div>
+            <h2
+              id="open-challenges-heading"
+              className="font-display text-xl font-black tracking-tight sm:text-2xl"
+            >
+              Open challenges
+            </h2>
             {challenges.isSuccess ? (
               <span className="pb-1 text-xs font-medium tabular-nums text-muted-foreground">
                 {filteredList.length === 0
@@ -401,14 +367,9 @@ function ChallengesPage() {
               <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary">
                 <Swords className="h-6 w-6" aria-hidden="true" />
               </span>
-              <div className="space-y-1">
-                <p className="font-display text-lg font-extrabold text-white">
-                  No open challenges yet
-                </p>
-                <p className="mx-auto max-w-[40ch] text-sm text-muted-foreground">
-                  Be the first in the lobby. Post a duel and set the prize you want to play for.
-                </p>
-              </div>
+              <p className="font-display text-lg font-extrabold text-white">
+                No challenges/tournaments are Live.
+              </p>
               <Button
                 type="button"
                 variant="outline"

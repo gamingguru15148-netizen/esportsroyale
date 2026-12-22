@@ -67,8 +67,24 @@ function PlayPage() {
         )
         .in("status", ["upcoming", "live", "completed", "cancelled"])
         .order("start_time", { ascending: true });
-      if (error) throw error;
-      return data;
+      if (!error) return data;
+      const missingColumn = error.code === "42703" || /does not exist/i.test(error.message);
+      if (!missingColumn) throw error;
+      const legacy = await supabase
+        .from("tournaments")
+        .select(
+          "id, title, game, map, mode, entry_fee, prize_pool, per_kill, total_slots, start_time, status, registration_closes_at",
+        )
+        .in("status", ["upcoming", "live", "completed", "cancelled"])
+        .order("start_time", { ascending: true });
+      if (legacy.error) throw legacy.error;
+      return (legacy.data ?? []).map((row) => ({
+        ...row,
+        team_mode: "solo",
+        match_type: "survival",
+        survival_payouts: [],
+        custom_description: null,
+      }));
     },
   });
 
@@ -212,8 +228,8 @@ function PlayPage() {
           </div>
         )}
         {!tournaments.isLoading && !tournaments.isError && list.length === 0 && (
-          <p className="glass-panel rounded-xl p-6 text-center text-sm text-muted-foreground">
-            No matches for these filters. Try another filter or check back shortly.
+          <p className="glass-panel rounded-xl p-6 text-center text-sm font-semibold text-foreground">
+            No challenges/tournaments are Live.
           </p>
         )}
         {list.map(({ tournament: t, taken, state }) => (

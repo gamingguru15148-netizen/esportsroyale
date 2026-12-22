@@ -631,7 +631,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       supabaseAdmin.from("banners").select("*").order("display_order", { ascending: true }).order("created_at", { ascending: true }),
     ]);
 
-    const failed = [profiles, deposits, withdrawals, tournaments, entries, tasks, submissions, settings, rewards, codes, claims, flagged, rooms, banners].some((result) => result.error);
+    const failed = [profiles, deposits, withdrawals, tournaments, entries, tasks, submissions, settings, rewards, codes, claims, flagged, rooms].some((result) => result.error);
     if (failed) throw new Error("The admin panel could not load its data. Please try again.");
     const roomsById = new Map((rooms.data ?? []).map((room) => [room.tournament_id, room]));
 
@@ -653,7 +653,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       codes: codes.data ?? [],
       claims: claims.data ?? [],
       flagged: flagged.data ?? [],
-      banners: banners.data ?? [],
+      banners: banners.error ? [] : (banners.data ?? []),
     };
 
   });
