@@ -28,8 +28,8 @@ export function GameIdentityForm({ uid = "", name = "", onSaved, label = "Save d
     finally { setBusy(false); }
   }
   return <form onSubmit={save} noValidate className="space-y-4">
-    <div className="space-y-2"><Label htmlFor="game-uid">Game UID</Label><Input id="game-uid" inputMode="numeric" maxLength={15} value={gameUid} onChange={e => setUid(e.target.value.replace(/[^0-9]/g,''))} aria-invalid={Boolean(errors['gameUid'])} aria-describedby="game-uid-error" /><p id="game-uid-error" className="text-sm text-destructive" role="alert">{errors['gameUid']}</p></div>
-    <div className="space-y-2"><Label htmlFor="game-name">In-game name</Label><Input id="game-name" maxLength={20} value={gameName} onChange={e => setName(e.target.value)} aria-invalid={Boolean(errors['gameName'])} aria-describedby="game-name-error" /><p id="game-name-error" className="text-sm text-destructive" role="alert">{errors['gameName']}</p></div>
+    <div className="space-y-2"><Label htmlFor="game-uid">Game UID</Label><Input id="game-uid" inputMode="numeric" maxLength={15} value={gameUid} onChange={e => setUid(e.target.value.replace(/[^0-9]/g,''))} aria-invalid={Boolean(errors['gameUid'])} aria-describedby={errors['gameUid'] ? "game-uid-error" : undefined} />{errors['gameUid'] && <p id="game-uid-error" className="text-sm text-destructive" role="alert">{errors['gameUid']}</p>}</div>
+    <div className="space-y-2"><Label htmlFor="game-name">In-game name</Label><Input id="game-name" maxLength={20} value={gameName} onChange={e => setName(e.target.value)} aria-invalid={Boolean(errors['gameName'])} aria-describedby={errors['gameName'] ? "game-name-error" : undefined} />{errors['gameName'] && <p id="game-name-error" className="text-sm text-destructive" role="alert">{errors['gameName']}</p>}</div>
     {errors['form'] && <p role="alert" className="text-sm text-destructive">{errors['form']}</p>}
     <Button type="submit" className="w-full" disabled={busy}>{busy ? 'Saving…' : label}</Button>
   </form>;

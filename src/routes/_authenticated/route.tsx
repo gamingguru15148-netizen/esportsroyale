@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect, Link, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Gamepad2, Trophy, Users, ListChecks, Wallet, User } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -28,12 +29,25 @@ function AppLayout() {
     <div className="relative min-h-screen bg-background">
       <div className="pointer-events-none fixed inset-0 bg-royale" />
 
-      <main className="relative mx-auto w-full max-w-3xl px-4 pb-28 pt-6">
+      <header className="relative border-b border-black bg-muted/80 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3">
+          <Link to="/play" className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+            <BrandLogo className="h-8 w-8" />
+            <span className="font-display text-sm font-black uppercase tracking-[0.16em] text-foreground">
+              Esports Royale
+            </span>
+          </Link>
+          <span className="ml-auto rounded-full border border-black bg-card px-3 py-1 font-display text-[10px] font-bold uppercase tracking-[0.2em] text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25">
+            Live Lobby
+          </span>
+        </div>
+      </header>
+
+      <main className="relative mx-auto w-full max-w-3xl px-4 pb-52 pt-6">
         <Outlet />
       </main>
 
-
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 backdrop-blur">
+      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-black bg-muted/95 shadow-[0_-6px_18px_rgba(0,0,0,0.4)] backdrop-blur">
         <div className="mx-auto grid max-w-3xl grid-cols-6">
           {navItems.map((item) => {
             const active = pathname.startsWith(item.to);
@@ -41,10 +55,14 @@ function AppLayout() {
               <Link
                 key={item.to}
                 to={item.to}
-                className={`flex flex-col items-center gap-1 py-2.5 text-[11px] transition-colors ${
+                aria-current={active ? "page" : undefined}
+                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 py-2 font-display text-[10px] font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
                   active ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
+                {active && (
+                  <span className="absolute inset-x-4 top-0 h-0.5 rounded-b bg-primary" aria-hidden="true" />
+                )}
                 <item.icon className="h-5 w-5" />
                 {item.label}
               </Link>

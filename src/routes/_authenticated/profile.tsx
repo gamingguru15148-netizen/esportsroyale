@@ -48,26 +48,42 @@ function ProfilePage() {
     if (busy) return; setBusy(true);
     await queryClient.cancelQueries(); queryClient.clear(); await supabase.auth.signOut(); navigate({ to: '/auth', replace: true });
   }
-  return <div className="space-y-6">
-    <h1 className="text-2xl font-bold">Profile</h1>
-    {isLoading ? <Skeleton className="h-36 w-full" /> : <section className="border-b border-border pb-5">
-      <h2 className="break-all text-xl font-bold">{profile?.username ?? 'Player'}</h2>
-      <p className="break-all text-sm text-muted-foreground">{profile?.email}</p><p className="text-sm text-muted-foreground">{profile?.phone}</p>
-      <p className="mt-1 text-xs text-muted-foreground">Member since {formatDateOnly(profile?.created_at)}</p><CoinAmount value={profile?.coins} className="mt-3 text-accent" />
+  return <div className="space-y-5">
+    <div>
+      <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">Player Profile</p>
+      <h1 className="mt-1 text-2xl font-black tracking-wide">Profile</h1>
+    </div>
+    {isLoading ? <Skeleton className="h-36 w-full" /> : <section className="glass-panel rounded-xl p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="break-all font-display text-xl font-black">{profile?.username ?? 'Player'}</h2>
+          <p className="break-all text-sm text-muted-foreground">{profile?.email}</p>
+          {profile?.phone && <p className="text-sm text-muted-foreground tabular-nums">{profile.phone}</p>}
+          <p className="mt-1 font-display text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            Member since {formatDateOnly(profile?.created_at)}
+          </p>
+        </div>
+        <div className="shrink-0 rounded-lg border border-black bg-muted px-3 py-2 text-right ring-1 ring-inset ring-[#65AFFF]/25">
+          <p className="font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Balance</p>
+          <CoinAmount value={profile?.coins} className="text-accent" />
+        </div>
+      </div>
     </section>}
-    <section className="border-b border-border pb-5">
-      <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">Free Fire details</h2><Button variant="outline" onClick={() => setEditOpen(true)} disabled={isLoading}><Pencil /> Edit</Button></div>
-      <dl className="grid grid-cols-2 gap-4"><div><dt className="text-xs text-muted-foreground">Game UID</dt><dd className="break-all font-semibold">{profile?.game_uid ?? 'Not added'}</dd></div><div><dt className="text-xs text-muted-foreground">In-game name</dt><dd className="break-all font-semibold">{profile?.game_name ?? 'Not added'}</dd></div></dl>
-      <p className="mt-3 text-xs text-muted-foreground">Used for new tournament entries. Existing entries keep the details you joined with. Minimum game account level: 40.</p>
+    <section className="glass-panel rounded-xl p-4">
+      <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display text-base font-bold uppercase tracking-wider">Free Fire Details</h2><Button size="sm" variant="outline" onClick={() => setEditOpen(true)} disabled={isLoading}><Pencil /> Edit</Button></div>
+      <dl className="grid grid-cols-2 gap-3"><div><dt className="font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Game UID</dt><dd className="break-all font-display font-bold tabular-nums">{profile?.game_uid ?? 'Not added'}</dd></div><div><dt className="font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">In-game name</dt><dd className="break-all font-display font-bold">{profile?.game_name ?? 'Not added'}</dd></div></dl>
+      <p className="mt-3 text-xs text-muted-foreground">Used for new match entries. Existing entries keep the details you registered with. Minimum game account level: 40.</p>
     </section>
-    <Dialog open={editOpen} onOpenChange={setEditOpen}><DialogContent><DialogHeader><DialogTitle>Edit Free Fire details</DialogTitle><DialogDescription>Your UID must belong to your own game account.</DialogDescription></DialogHeader><GameIdentityForm uid={profile?.game_uid ?? ''} name={profile?.game_name ?? ''} onSaved={() => setEditOpen(false)} /></DialogContent></Dialog>
-    <Dialog open={passwordOpen} onOpenChange={setPasswordOpen}><DialogTrigger asChild><Button variant="outline" className="w-full justify-start"><KeyRound /> Change password</Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Change password</DialogTitle><DialogDescription>Keep your account secure with a unique password.</DialogDescription></DialogHeader>
-      <form noValidate onSubmit={onChangePassword} className="space-y-4"><div className="space-y-2"><Label htmlFor="current-password">Current password</Label><PasswordInput id="current-password" autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} aria-invalid={Boolean(currentError)} />{currentError && <p role="alert" className="text-sm text-destructive">{currentError}</p>}</div><div className="space-y-2"><Label htmlFor="new-password">New password</Label><PasswordInput id="new-password" autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} aria-invalid={Boolean(error)} /><p className="text-xs text-muted-foreground">At least 8 characters and at least one number.</p>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}</div><Button type="submit" className="w-full" disabled={busy}>{busy ? 'Updating…' : 'Update password'}</Button></form>
+    <Dialog open={editOpen} onOpenChange={setEditOpen}><DialogContent><DialogHeader><DialogTitle>Edit Free Fire Details</DialogTitle><DialogDescription>Your UID must belong to your own game account.</DialogDescription></DialogHeader><GameIdentityForm uid={profile?.game_uid ?? ''} name={profile?.game_name ?? ''} onSaved={() => setEditOpen(false)} /></DialogContent></Dialog>
+    <Dialog open={passwordOpen} onOpenChange={setPasswordOpen}><DialogTrigger asChild><Button variant="outline" className="w-full justify-start"><KeyRound /> Change Password</Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Change Password</DialogTitle><DialogDescription>Keep your account secure with a unique password.</DialogDescription></DialogHeader>
+      <form noValidate onSubmit={onChangePassword} className="space-y-4"><div className="space-y-2"><Label htmlFor="current-password">Current password</Label><PasswordInput id="current-password" autoComplete="current-password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} aria-invalid={Boolean(currentError)} />{currentError && <p role="alert" className="text-sm text-destructive">{currentError}</p>}</div><div className="space-y-2"><Label htmlFor="new-password">New password</Label><PasswordInput id="new-password" autoComplete="new-password" value={newPassword} onChange={e => setNewPassword(e.target.value)} aria-invalid={Boolean(error)} /><p className="text-xs text-muted-foreground">At least 8 characters and at least one number.</p>{error && <p role="alert" className="text-sm text-destructive">{error}</p>}</div><Button type="submit" className="w-full" disabled={busy}>{busy ? 'Updating…' : 'Update Password'}</Button></form>
     </DialogContent></Dialog>
-    <Button asChild variant="outline" className="w-full justify-start"><Link to="/support"><LifeBuoy /> Customer support</Link></Button>
-    <Button asChild variant="outline" className="w-full justify-start"><Link to="/terms"><FileText /> Terms &amp; Conditions</Link></Button>
-    <Button asChild variant="outline" className="w-full justify-start"><Link to="/privacy-policy"><FileText /> Privacy Policy</Link></Button>
-    <Button variant="outline" className="w-full justify-start" onClick={() => { clearCookieConsent(); toast.success('Choose your cookie preferences below.'); }}><Cookie /> Cookie preferences</Button>
-    <Dialog><DialogTrigger asChild><Button variant="outline" className="w-full justify-start text-destructive"><LogOut /> Log out</Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Log out?</DialogTitle><DialogDescription>You can log in again with your phone, email or username.</DialogDescription></DialogHeader><Button variant="destructive" disabled={busy} onClick={onSignOut}>{busy ? 'Signing out…' : 'Log out'}</Button></DialogContent></Dialog>
+    <div className="glass-panel space-y-1.5 rounded-xl p-2">
+      <Button asChild variant="ghost" className="min-h-12 w-full justify-start text-foreground"><Link to="/support"><LifeBuoy /> Support</Link></Button>
+      <Button asChild variant="ghost" className="min-h-12 w-full justify-start text-foreground"><Link to="/terms"><FileText /> Terms &amp; Conditions</Link></Button>
+      <Button asChild variant="ghost" className="min-h-12 w-full justify-start text-foreground"><Link to="/privacy-policy"><FileText /> Privacy Policy</Link></Button>
+      <Button variant="ghost" className="min-h-12 w-full justify-start text-foreground" onClick={() => { clearCookieConsent(); toast.success('Choose your cookie preferences below.'); }}><Cookie /> Cookie Preferences</Button>
+    </div>
+    <Dialog><DialogTrigger asChild><Button variant="outline" className="w-full justify-start text-destructive"><LogOut /> Sign Out</Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>Sign Out?</DialogTitle><DialogDescription>You can log in again with your phone, email or username.</DialogDescription></DialogHeader><Button variant="destructive" disabled={busy} onClick={onSignOut}>{busy ? 'Signing out…' : 'Sign Out'}</Button></DialogContent></Dialog>
   </div>;
 }

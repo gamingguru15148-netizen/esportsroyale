@@ -61,7 +61,7 @@ function Consent() {
   return (
     <main className="relative flex min-h-screen items-center justify-center px-5">
       <div className="pointer-events-none absolute inset-0 bg-royale" />
-      <div className="glass-panel relative w-full max-w-md space-y-4 rounded-2xl p-6 text-center">
+      <div className="glass-panel relative w-full max-w-md space-y-4 rounded-xl p-6 text-center">
         <BrandLogo className="mx-auto h-14 w-14" />
         <h1 className="font-display text-lg font-black">Connect {name} to your account</h1>
         <p className="text-sm text-muted-foreground">

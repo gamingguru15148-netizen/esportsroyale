@@ -86,7 +86,7 @@ function AdminDashboard() {
   return (
     <div className="relative min-h-screen">
       <div className="pointer-events-none fixed inset-0 bg-royale" />
-      <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-black bg-muted/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <div className="flex items-center gap-2">
             <CoinIcon className="h-7 w-7" />
@@ -97,7 +97,7 @@ function AdminDashboard() {
               <Link to="/play">App</Link>
             </Button>
             <Button variant="secondary" size="sm" onClick={signOut}>
-              <LogOut className="h-4 w-4" /> Logout
+              <LogOut className="h-4 w-4" /> Sign Out
             </Button>
           </div>
         </div>
@@ -254,8 +254,8 @@ function AdminDashboard() {
 function KPI({ label, value }: { label: string; value: number }) {
   return (
     <div className="glass-panel rounded-xl p-4">
-      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>
-      <p className="font-display text-2xl font-black text-accent">{value}</p>
+      <p className="font-display text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="font-display text-2xl font-black text-accent tabular-nums">{value.toLocaleString("en-IN")}</p>
     </div>
   );
 }
@@ -282,7 +282,7 @@ function Row({
   return (
     <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-xl p-3">
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold">{title}</p>
+        <p className="truncate font-display text-sm font-bold">{title}</p>
         <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
       </div>
       {status === "pending" ? (
@@ -296,8 +296,10 @@ function Row({
         </div>
       ) : (
         <span
-          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${
-            status === "approved" ? "bg-primary/15 text-primary" : "bg-destructive/15 text-destructive"
+          className={`rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 ${
+            status === "approved"
+              ? "bg-success text-success-foreground"
+              : "bg-destructive text-destructive-foreground"
           }`}
         >
           {status}
@@ -478,7 +480,7 @@ function TournamentManager({
       {tournaments.map((t) => (
         <div key={t.id} className="glass-panel flex items-center justify-between gap-3 rounded-xl p-3">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">
+            <p className="truncate font-display text-sm font-bold">
               {t.title} <span className="text-xs text-muted-foreground">({t.status})</span>
             </p>
             <p className="text-xs text-muted-foreground">
@@ -590,7 +592,7 @@ function SlotsManager({
                 {i + 1}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">
+                <p className="truncate font-display text-sm font-bold">
                   {e.ingame_name}{" "}
                   <span className="text-xs text-muted-foreground">
                     UID {e.game_uid ?? "—"}
@@ -786,7 +788,7 @@ function TaskManager({
       {tasks.map((t) => (
         <div key={t.id} className="glass-panel flex items-center justify-between gap-3 rounded-xl p-3">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">{t.title}</p>
+            <p className="truncate font-display text-sm font-bold">{t.title}</p>
             <p className="flex items-center gap-1 text-xs text-muted-foreground">
               <CoinAmount value={t.reward_coins} iconClassName="h-3.5 w-3.5" /> Royal Coins ·{" "}
               {t.active ? "active" : "inactive"}
@@ -847,7 +849,7 @@ function UserRow({
   return (
     <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-xl p-3">
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold">
+        <p className="truncate font-display text-sm font-bold">
           {profile.username} {profile.banned && <span className="text-destructive">(banned)</span>}
         </p>
         <p className="flex items-center gap-1 truncate text-xs text-muted-foreground">

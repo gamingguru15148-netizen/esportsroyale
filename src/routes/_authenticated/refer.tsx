@@ -53,7 +53,7 @@ function ReferPage() {
   }
 
   async function share() {
-    const text = `Join me on Esports Royale! Use my referral code: ${code}`;
+    const text = `Squad up on Esports Royale! Use my referral code: ${code}`;
     if (navigator.share) {
       await navigator.share({ title: "Esports Royale", text });
     } else {
@@ -66,8 +66,11 @@ function ReferPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-display text-2xl font-black tracking-wide">Refer &amp; Earn</h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+          Recruit Squadmates
+        </p>
+        <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Refer &amp; Earn</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
           You get <CoinAmount value={bonus} className="text-accent" /> and your friend gets{" "}
           <CoinAmount value={bonus} className="text-accent" /> when they deposit{" "}
           {royalCoinsLabel(10)} or more.
@@ -78,17 +81,19 @@ function ReferPage() {
       </div>
 
       <div className="glass-panel rounded-xl p-4">
-        <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Your referral code</p>
-        <p className="font-display text-3xl font-black tracking-[0.2em] text-accent">
+        <p className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+          Your referral code
+        </p>
+        <p className="mt-1 font-display text-3xl font-black tracking-[0.2em] text-accent tabular-nums">
           {code || "—"}
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
-          Your friend enters this code while registering.
+          Your friend enters this code when registering.
         </p>
 
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button variant="secondary" onClick={() => copy(code)} disabled={!code}>
-            <Copy className="h-4 w-4" /> Copy code
+            <Copy className="h-4 w-4" /> Copy Code
           </Button>
           <Button variant="glow" onClick={share} disabled={!code}>
             <Share2 className="h-4 w-4" /> Share
@@ -96,12 +101,11 @@ function ReferPage() {
         </div>
       </div>
 
-
       <div className="grid grid-cols-2 gap-3">
         <div className="glass-panel rounded-xl p-4 text-center">
           <UserPlus className="mx-auto h-5 w-5 text-primary" />
-          <p className="mt-2 font-display text-xl font-bold">{referrals.data?.length ?? 0}</p>
-          <p className="text-xs text-muted-foreground">Friends joined</p>
+          <p className="mt-2 font-display text-xl font-bold tabular-nums">{referrals.data?.length ?? 0}</p>
+          <p className="text-xs text-muted-foreground">Friends registered</p>
         </div>
         <div className="glass-panel rounded-xl p-4 text-center">
           <CoinAmount value={rewarded * bonus} className="justify-center text-accent" />
@@ -110,24 +114,26 @@ function ReferPage() {
       </div>
 
       <section className="space-y-2">
-        <h2 className="font-display text-sm font-bold tracking-wide">Your referrals</h2>
+        <h2 className="font-display text-sm font-bold uppercase tracking-wider">Your referrals</h2>
         {referrals.data?.length === 0 && (
           <p className="glass-panel rounded-xl p-6 text-center text-sm text-muted-foreground">
-            No referrals yet. Share your link to get started.
+            No referrals yet. Share your code to start earning.
           </p>
         )}
         {referrals.data?.map((r) => {
           const friend = r.profiles as unknown as { username: string } | null;
           return (
-            <div key={r.id} className="glass-panel flex items-center justify-between rounded-xl p-3">
-              <div>
-                <p className="font-semibold">{friend?.username ?? "Player"}</p>
-                <p className="text-xs text-muted-foreground">Joined {formatDateTime(r.created_at)}</p>
+            <div key={r.id} className="glass-panel flex items-center justify-between gap-3 rounded-xl p-3">
+              <div className="min-w-0">
+                <p className="truncate font-display font-bold">{friend?.username ?? "Player"}</p>
+                <p className="text-xs text-muted-foreground tabular-nums">
+                  Registered {formatDateTime(r.created_at)}
+                </p>
               </div>
               <span
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                className={`shrink-0 rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 ${
                   r.status === "rewarded"
-                    ? "bg-primary/15 text-primary"
+                    ? "bg-primary text-primary-foreground"
                     : "bg-secondary text-muted-foreground"
                 }`}
               >

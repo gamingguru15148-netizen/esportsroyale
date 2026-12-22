@@ -18,9 +18,9 @@ const searchSchema = z.object({ mode: z.enum(["login", "register"]).optional(), 
 export const Route = createFileRoute("/auth")({
   validateSearch: searchSchema,
   head: () => ({ meta: [
-    { title: "Sign in — Esports Royale" },
-    { name: "description", content: "Sign in by phone, email or username, or create your Free Fire tournament account." },
-    { property: "og:title", content: "Sign in — Esports Royale" },
+    { title: "Login — Esports Royale" },
+    { name: "description", content: "Login by phone, email or username, or create your Free Fire tournament account." },
+    { property: "og:title", content: "Login — Esports Royale" },
     { property: "og:description", content: "Your next Free Fire match starts here." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }), component: AuthPage,
@@ -58,7 +58,7 @@ function AuthPage() {
       if (!res.ok) { setErrors({ form: res.error }); setCaptcha(newCaptcha()); return; }
       const { error } = await supabase.auth.setSession({ access_token: res.access_token, refresh_token: res.refresh_token });
       if (error) { setErrors({ form: "Could not start your session. Please try again." }); return; }
-      toast.success(mode === "register" ? "Account created!" : "Welcome back!");
+      toast.success(mode === "register" ? "Account created." : "Signed in.");
       const next = oauthReturnPath(search.next);
       if (next !== "/") window.location.assign(next); else navigate({ to: "/profile" });
     } catch (error) { setErrors({ form: friendlyError(error) }); }
@@ -66,15 +66,15 @@ function AuthPage() {
   }
   return <div className="relative min-h-screen">
     <div className="pointer-events-none absolute inset-0 bg-royale" />
-    <div className="relative flex min-h-screen items-center justify-center px-4 py-8">
+    <div className="relative flex min-h-screen items-center justify-center px-4 pb-44 pt-8">
       <div className="w-full max-w-md">
-      <Link to="/" className="mb-7 flex flex-col items-center gap-2"><BrandLogo className="h-16 w-16" /><span className="font-display text-lg font-bold">ESPORTS ROYALE</span><span className="text-sm text-muted-foreground">Experience the Royal</span></Link>
-      <div className="rounded-lg border border-border bg-card p-6 shadow-[var(--shadow-card)]">
-        <div className="mb-6 grid grid-cols-2 gap-1 rounded-md bg-secondary p-1">
-          {(['login','register'] as const).map(m => <Button key={m} type="button" variant={mode === m ? "default" : "ghost"} aria-pressed={mode === m} onClick={() => { setMode(m); setErrors({}); }}>{m === 'login' ? 'Log in' : 'Register'}</Button>)}
+      <Link to="/" className="mb-7 flex flex-col items-center gap-2"><BrandLogo className="h-16 w-16" /><span className="font-display text-xl font-black uppercase tracking-[0.18em] text-foreground">Esports Royale</span><span className="font-display text-[11px] font-bold uppercase tracking-[0.28em] text-accent">Freefire. Competition. Earn</span></Link>
+      <div className="panel rounded-xl p-6 ring-1 ring-inset ring-[#65AFFF]/25">
+        <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-[#65AFFF]/25">
+          {(['login','register'] as const).map(m => <Button key={m} type="button" variant={mode === m ? "default" : "ghost"} aria-pressed={mode === m} className={mode === m ? undefined : "min-h-9 shadow-none"} onClick={() => { setMode(m); setErrors({}); }}>{m === 'login' ? 'Login' : 'Register'}</Button>)}
         </div>
-        <h1 className="mb-1 text-2xl font-bold">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h1>
-        <p className="mb-6 text-sm text-muted-foreground">{mode === 'login' ? 'Your next match is waiting.' : 'Join the Free Fire competition.'}</p>
+        <h1 className="mb-1 text-2xl font-black tracking-wide">{mode === 'login' ? 'Login' : 'Create Account'}</h1>
+        <p className="mb-6 text-sm text-muted-foreground">{mode === 'login' ? 'Lock in and take your next match.' : 'Register your squad for Free Fire tournaments.'}</p>
         <form noValidate onSubmit={onSubmit} className="space-y-4">
           {mode === 'login' ? <div className="space-y-2"><Label htmlFor="identifier">Phone, email or username</Label><Input id="identifier" autoComplete="username" value={identifier} onChange={e => setIdentifier(e.target.value)} placeholder="Phone, email or username" aria-invalid={Boolean(errors['identifier'])} aria-describedby="identifier-error" />{errorFor('identifier')}</div> : <>
             <div className="space-y-2"><Label htmlFor="username">Username</Label><Input id="username" maxLength={20} autoComplete="username" value={username} onChange={e => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9]/g,''))} placeholder="royaleplayer" aria-invalid={Boolean(errors['username'])} aria-describedby="username-error" />{errorFor('username')}<p className="text-xs text-muted-foreground">Lowercase letters and numbers only.</p></div>
@@ -87,7 +87,7 @@ function AuthPage() {
             <div className="flex min-h-11 items-center gap-3"><Checkbox id="terms" checked={accepted} onCheckedChange={v => setAccepted(v === true)} aria-invalid={Boolean(errors['termsAccepted'])} /><Label htmlFor="terms" className="leading-relaxed">I accept the <Link to="/terms" className="text-primary underline" target="_blank">Terms &amp; Conditions</Link></Label></div>{errorFor('termsAccepted')}
           </>}
           <MathCaptcha value={captcha} onChange={setCaptcha} />{errorFor('captcha')}{errorFor('form')}
-          <Button type="submit" className="w-full" disabled={busy}>{busy ? "Please wait…" : mode === 'login' ? 'Log in' : 'Create account'}</Button>
+          <Button type="submit" className="w-full" disabled={busy}>{busy ? "Please wait…" : mode === 'login' ? 'Login' : 'Create Account'}</Button>
         </form>
       </div>
       <p className="mt-5 text-center text-xs text-muted-foreground"><Link to="/terms" className="underline">Terms &amp; Conditions</Link> · <Link to="/privacy-policy" className="underline">Privacy Policy</Link></p>

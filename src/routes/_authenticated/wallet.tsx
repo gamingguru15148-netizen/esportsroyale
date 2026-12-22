@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -25,7 +26,7 @@ import {
   useRupeesPerCoin,
   withRoyalCoinsWording,
 } from "@/lib/royal-coins";
-import { ArrowDownToLine, ArrowUpFromLine, Copy, Gift, Timer } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, Copy, Gift, RefreshCw, Timer } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/wallet")({
   head: () => ({
@@ -179,25 +180,25 @@ function WalletPage() {
 
   return (
     <div className="space-y-5">
-      <div className="glass-panel rounded-2xl p-5 text-center">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-muted-foreground">Balance</p>
+      <div className="glass-panel rounded-xl p-5 text-center">
+        <p className="font-display text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">Wallet Balance</p>
         <div className="mt-2 flex items-center justify-center gap-2">
           <CoinIcon className="h-9 w-9" />
-          <span className="font-display text-4xl font-black text-accent">
+          <span className="font-display text-4xl font-black text-accent tabular-nums text-glow">
             {(profile?.coins ?? 0).toLocaleString("en-IN")}
           </span>
         </div>
-        <p className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-accent">Royal Coins</p>
+        <p className="mt-1 font-display text-xs font-bold uppercase tracking-[0.22em] text-accent">Royal Coins</p>
         <div className="mt-3 flex justify-center">
           <RoyalCoinsRate />
         </div>
-        <p className="mt-2 text-[11px] text-muted-foreground">
+        <p className="mt-2 text-[11px] text-muted-foreground tabular-nums">
           Minimum deposit {royalCoinsLabel(minDeposit)} · Minimum withdrawal {royalCoinsLabel(minWithdraw)}
         </p>
-        <div className="mt-5 grid grid-cols-3 gap-2 rounded-xl border border-border bg-secondary/60 p-1">
+        <div className="mt-5 grid grid-cols-3 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-[#65AFFF]/25">
           <Button
             variant={panel === "add" ? "glow" : "ghost"}
-            className="text-xs"
+            className="min-h-11 px-2 text-xs"
             onClick={() => {
               setPanel("add");
               setDepositOpen(true);
@@ -207,14 +208,14 @@ function WalletPage() {
           </Button>
           <Button
             variant={panel === "withdraw" ? "glow" : "ghost"}
-            className="text-xs"
+            className="min-h-11 px-2 text-xs"
             onClick={() => setPanel("withdraw")}
           >
             <ArrowUpFromLine className="h-4 w-4" /> Withdraw
           </Button>
           <Button
             variant={panel === "code" ? "glow" : "ghost"}
-            className="text-xs"
+            className="min-h-11 px-2 text-xs"
             onClick={() => setPanel("code")}
           >
             <Gift className="h-4 w-4" /> Code
@@ -224,7 +225,7 @@ function WalletPage() {
 
       {panel === "code" && (
       <section id="code" className="glass-panel space-y-3 rounded-xl p-4">
-        <h2 className="font-display text-sm font-bold tracking-wide">Redeem a code</h2>
+        <h2 className="font-display text-sm font-bold uppercase tracking-wider">Redeem Code</h2>
         <RoyalCoinsRate />
         <p className="text-xs text-muted-foreground">
           Enter a code shared by the admins to get free Royal Coins. Some codes unlock only after you have
@@ -241,7 +242,7 @@ function WalletPage() {
           />
         </div>
         <Button className="w-full" variant="glow" disabled={busy} onClick={onRedeem}>
-          Redeem code
+          Redeem Code
         </Button>
       </section>
       )}
@@ -250,7 +251,7 @@ function WalletPage() {
 
       {panel === "withdraw" && (
       <section id="withdraw" className="glass-panel space-y-3 rounded-xl p-4">
-        <h2 className="font-display text-sm font-bold tracking-wide">Withdraw</h2>
+        <h2 className="font-display text-sm font-bold uppercase tracking-wider">Withdraw</h2>
         <p className="text-xs text-muted-foreground">Minimum {royalCoinsLabel(minWithdraw)}. Paid to your UPI ID after review.</p>
         <div className="space-y-2">
           <Label htmlFor="wamount">Amount</Label>
@@ -272,27 +273,36 @@ function WalletPage() {
           />
         </div>
         <Button className="w-full" variant="glow" disabled={busy} onClick={onWithdraw}>
-          Request withdrawal
+          Request Withdrawal
         </Button>
       </section>
       )}
 
       <Tabs defaultValue="history">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="history">Royal Coins history</TabsTrigger>
+          <TabsTrigger value="history">Coin History</TabsTrigger>
           <TabsTrigger value="requests">Requests</TabsTrigger>
         </TabsList>
 
         <TabsContent value="history" className="mt-4 space-y-2">
-          {transactions.data?.length === 0 && (
+          {transactions.isLoading && <Skeleton className="h-16 w-full" />}
+          {transactions.isError && (
+            <div className="glass-panel flex items-center justify-between gap-3 rounded-xl p-4">
+              <p className="text-sm text-muted-foreground">Couldn't load history.</p>
+              <Button variant="outline" size="sm" onClick={() => transactions.refetch()}>
+                <RefreshCw className="h-4 w-4" /> Retry
+              </Button>
+            </div>
+          )}
+          {!transactions.isLoading && transactions.data?.length === 0 && (
             <p className="glass-panel rounded-xl p-6 text-center text-sm text-muted-foreground">
-              No transactions yet.
+              No transactions yet. Add Royal Coins to get started.
             </p>
           )}
           {transactions.data?.map((t) => (
             <div key={t.id} className="glass-panel flex items-center justify-between rounded-xl p-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">
+                <p className="truncate font-display text-sm font-bold">
                   {withRoyalCoinsWording(t.description ?? t.type)}
                 </p>
                 <p className="text-xs text-muted-foreground">{formatDateTime(t.created_at)}</p>
@@ -309,6 +319,15 @@ function WalletPage() {
         </TabsContent>
 
         <TabsContent value="requests" className="mt-4 space-y-2">
+          {requests.isLoading && <Skeleton className="h-16 w-full" />}
+          {requests.isError && (
+            <div className="glass-panel flex items-center justify-between gap-3 rounded-xl p-4">
+              <p className="text-sm text-muted-foreground">Couldn't load requests.</p>
+              <Button variant="outline" size="sm" onClick={() => requests.refetch()}>
+                <RefreshCw className="h-4 w-4" /> Retry
+              </Button>
+            </div>
+          )}
           {requests.data?.deposits.map((d) => (
             <RequestRow
               key={d.id}
@@ -348,7 +367,7 @@ function WalletPage() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex items-center justify-center gap-2 rounded-md bg-secondary py-2 font-display text-lg tracking-widest text-accent">
+          <div className="flex items-center justify-center gap-2 rounded-lg border border-black bg-muted py-2 font-display text-lg font-bold tracking-widest text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 tabular-nums">
             <Timer className="h-4 w-4" />
             {mm}:{ss}
           </div>
@@ -357,10 +376,10 @@ function WalletPage() {
             <img
               src={qrUrl}
               alt="Admin UPI QR code for deposits"
-              className="mx-auto h-56 w-56 rounded-lg border border-border bg-card object-contain p-2"
+              className="mx-auto h-56 w-56 rounded-lg border border-black bg-card object-contain p-2 shadow-[var(--shadow-card)] ring-1 ring-inset ring-[#65AFFF]/25"
             />
           ) : (
-            <p className="rounded-md bg-secondary p-4 text-center text-xs text-muted-foreground">
+            <p className="rounded-lg border border-black bg-muted p-4 text-center text-xs text-muted-foreground ring-1 ring-inset ring-[#65AFFF]/25">
               QR code not set up yet — use the UPI ID below.
             </p>
           )}
@@ -372,7 +391,7 @@ function WalletPage() {
                 navigator.clipboard.writeText(settings.upi_id!);
                 toast.success("UPI ID copied");
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-secondary px-3 py-2 text-sm"
+              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-black bg-muted px-3 py-2 font-display text-sm font-bold shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {settings.upi_id} <Copy className="h-3.5 w-3.5" />
             </button>
@@ -426,15 +445,15 @@ function RequestRow({
   return (
     <div className="glass-panel flex items-center justify-between rounded-xl p-3">
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold">{title}</p>
+        <p className="truncate font-display text-sm font-bold">{title}</p>
         <p className="text-xs text-muted-foreground">{formatDateTime(date)}</p>
       </div>
       <div className="shrink-0 text-right">
         <CoinAmount value={Math.abs(amount)} className="text-sm" />
         <p
-          className={`text-[11px] capitalize ${
+          className={`font-display text-[11px] font-bold uppercase tracking-wider ${
             status === "approved"
-              ? "text-primary"
+              ? "text-success"
               : status === "rejected"
                 ? "text-destructive"
                 : "text-muted-foreground"

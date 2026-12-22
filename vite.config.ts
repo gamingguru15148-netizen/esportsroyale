@@ -4,7 +4,7 @@
 //     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
@@ -27,6 +27,7 @@ function previewServerShim(): Plugin {
         vars = JSON.parse(readFileSync(join(dirname(entry), "wrangler.json"), "utf8")).vars ?? {};
       } catch {}
       const specifier = relative(serverDir, entry).split(sep).join("/");
+      mkdirSync(serverDir, { recursive: true });
       writeFileSync(
         join(serverDir, "server.js"),
         `import server from "${specifier.startsWith(".") ? specifier : `./${specifier}`}";

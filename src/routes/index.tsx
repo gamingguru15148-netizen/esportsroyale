@@ -12,13 +12,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Sign in or create your Esports Royale account to join daily Free Fire tournaments and withdraw winnings via UPI.",
+          "Login or create your Esports Royale account to join daily Free Fire tournaments and withdraw winnings via UPI.",
       },
       { property: "og:title", content: "Esports Royale — Account Access" },
       {
         property: "og:description",
         content:
-          "Sign in or create your Esports Royale account to join daily Free Fire tournaments and withdraw winnings via UPI.",
+          "Login or create your Esports Royale account to join daily Free Fire tournaments and withdraw winnings via UPI.",
       },
     ],
   }),

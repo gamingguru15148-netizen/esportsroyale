@@ -110,13 +110,14 @@ function TermsPage() {
 
   return (
     <div className="relative min-h-screen">
-      <div className="pointer-events-none absolute inset-0 bg-royale" />
+      <div className="pointer-events-none fixed inset-0 bg-royale" />
       <div className="relative mx-auto max-w-2xl px-5 py-10">
-        <Link to="/" className="flex items-center gap-2">
+        <Link to="/" className="inline-flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <CoinIcon className="h-7 w-7" />
-          <span className="font-display text-sm font-bold tracking-widest">ESPORTS ROYALE</span>
+          <span className="font-display text-sm font-black uppercase tracking-[0.16em]">Esports Royale</span>
         </Link>
-        <h1 className="mt-8 font-display text-3xl font-black">Terms &amp; Conditions</h1>
+        <p className="mt-8 font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">Rulebook</p>
+        <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Terms &amp; Conditions</h1>
         <div className="mt-4">
           <RoyalCoinsRate />
         </div>

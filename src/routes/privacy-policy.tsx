@@ -81,14 +81,17 @@ function PrivacyPage() {
     <div className="relative min-h-screen">
       <div className="pointer-events-none fixed inset-0 bg-royale" />
       <div className="relative mx-auto max-w-3xl px-5 py-10">
-        <Link to="/" className="mb-6 flex items-center gap-2">
+        <Link to="/" className="mb-6 inline-flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <CoinIcon className="h-8 w-8" />
-          <span className="font-display text-lg font-black tracking-wide">ESPORTS ROYALE</span>
+          <span className="font-display text-base font-black uppercase tracking-[0.16em]">Esports Royale</span>
         </Link>
 
-        <h1 className="font-display text-2xl font-black tracking-wide">Privacy Policy</h1>
+        <div>
+          <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">Player Agreement</p>
+          <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Privacy Policy</h1>
+        </div>
 
-        <div className="glass-panel mt-5 whitespace-pre-wrap rounded-2xl p-5 text-sm leading-relaxed text-muted-foreground">
+        <div className="glass-panel mt-5 whitespace-pre-wrap rounded-xl p-5 text-sm leading-relaxed text-muted-foreground">
           {policy}
         </div>
 

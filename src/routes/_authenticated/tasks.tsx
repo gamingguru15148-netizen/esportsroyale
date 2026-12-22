@@ -8,8 +8,9 @@ import { submitTask } from "@/lib/app.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CoinAmount } from "@/components/CoinIcon";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/format";
-import { ExternalLink, ImagePlus, X } from "lucide-react";
+import { ExternalLink, ImagePlus, RefreshCw, X } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/tasks")({
   head: () => ({
@@ -31,13 +32,13 @@ function ExampleSubmission({ path }: { path: string }) {
   if (!url) return null;
   return (
     <div className="mt-3">
-      <p className="text-xs font-semibold text-muted-foreground">Example submission</p>
-      <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1 block">
+      <p className="font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Example submission</p>
+      <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1 block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <img
           src={url}
           alt="Example of an accepted task submission"
           loading="lazy"
-          className={`rounded-lg border border-primary/30 object-cover ${open ? "max-h-[70vh] w-full object-contain" : "h-24 w-24"}`}
+          className={`rounded-lg border border-black object-cover shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 ${open ? "max-h-[70vh] w-full object-contain" : "h-24 w-24"}`}
         />
       </button>
       <p className="mt-1 text-[11px] text-muted-foreground">Tap the image to {open ? "shrink" : "enlarge"}.</p>
@@ -137,13 +138,23 @@ function TasksPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-display text-2xl font-black tracking-wide">Tasks</h1>
-        <p className="text-sm text-muted-foreground">Finish a task, submit proof, get Royal Coins on approval.</p>
+        <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">Bounty Board</p>
+        <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Tasks</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Finish a task, submit proof, earn Royal Coins on approval.</p>
       </div>
 
-      {tasks.data?.length === 0 && (
+      {tasks.isLoading && <><Skeleton className="h-44 w-full" /><Skeleton className="h-44 w-full" /></>}
+      {tasks.isError && (
+        <div className="glass-panel space-y-3 rounded-xl p-6 text-center">
+          <p className="text-sm text-muted-foreground">Couldn't load tasks. Check your connection.</p>
+          <Button variant="outline" size="sm" onClick={() => tasks.refetch()}>
+            <RefreshCw className="h-4 w-4" /> Retry
+          </Button>
+        </div>
+      )}
+      {!tasks.isLoading && !tasks.isError && tasks.data?.length === 0 && (
         <p className="glass-panel rounded-xl p-6 text-center text-sm text-muted-foreground">
-          No active tasks right now.
+          No active tasks right now. Check back shortly.
         </p>
       )}
 
@@ -156,20 +167,18 @@ function TasksPage() {
         const file = files[task.id];
         return (
           <article key={task.id} className="glass-panel rounded-xl p-4">
-            <div>
+            <div className="flex items-start justify-between gap-3">
               <h2 className="font-display text-base font-bold">{task.title}</h2>
-              <div className="mt-1 flex items-center gap-1.5 text-sm">
-                <span className="text-muted-foreground">Reward:</span>
+              <div className="flex shrink-0 items-center gap-1.5">
                 <CoinAmount value={task.reward_coins} className="text-accent" />
               </div>
             </div>
 
-
             {steps.length > 0 ? (
-              <ol className="mt-2 space-y-1.5">
+              <ol className="mt-3 space-y-2">
                 {steps.map((step, i) => (
-                  <li key={i} className="flex gap-2 text-sm text-muted-foreground">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[11px] font-bold text-primary">
+                  <li key={i} className="flex gap-2.5 text-sm text-muted-foreground">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-black bg-primary font-display text-[11px] font-bold text-primary-foreground tabular-nums">
                       {i + 1}
                     </span>
                     <span>{step}</span>
@@ -185,7 +194,7 @@ function TasksPage() {
             {task.link && (
               <Button variant="glow" className="mt-3 w-full" asChild>
                 <a href={task.link} target="_blank" rel="noopener noreferrer">
-                  Start Task <ExternalLink className="ml-1 h-4 w-4" />
+                  Open Task <ExternalLink className="ml-1 h-4 w-4" />
                 </a>
               </Button>
             )}
@@ -193,7 +202,7 @@ function TasksPage() {
             {task.example_image_path && <ExampleSubmission path={task.example_image_path} />}
 
             {status ? (
-              <p className="mt-3 rounded-md bg-secondary px-3 py-2 text-xs capitalize text-muted-foreground">
+              <p className="mt-3 flex min-h-11 items-center justify-center rounded-lg border border-black bg-muted px-3 font-display text-xs font-bold uppercase tracking-wider text-muted-foreground ring-1 ring-inset ring-[#65AFFF]/25">
                 Submission {status}
               </p>
             ) : (
@@ -211,7 +220,7 @@ function TasksPage() {
                   }}
                 />
                 {file ? (
-                  <div className="flex items-center gap-2 rounded-lg border border-primary/30 bg-secondary/40 p-2">
+                  <div className="flex items-center gap-2 rounded-lg border border-black bg-muted p-2 ring-1 ring-inset ring-[#65AFFF]/25">
                     <img
                       src={URL.createObjectURL(file)}
                       alt="Selected screenshot preview"
@@ -236,10 +245,10 @@ function TasksPage() {
                 ) : (
                   <Button
                     variant="outline"
-                    className="w-full border-primary/40 text-primary"
+                    className="w-full"
                     onClick={() => inputs.current[task.id]?.click()}
                   >
-                    <ImagePlus className="mr-1 h-4 w-4" /> Upload screenshot
+                    <ImagePlus className="mr-1 h-4 w-4" /> Upload Screenshot
                   </Button>
                 )}
                 <div className="flex gap-2">
@@ -248,8 +257,8 @@ function TasksPage() {
                     value={proofs[task.id] ?? ""}
                     onChange={(e) => setProofs((p) => ({ ...p, [task.id]: e.target.value }))}
                   />
-                  <Button variant="glow" disabled={busy === task.id} onClick={() => onSubmit(task.id)}>
-                    {busy === task.id ? "…" : "Submit"}
+                  <Button variant="glow" className="shrink-0" disabled={busy === task.id} onClick={() => onSubmit(task.id)}>
+                    {busy === task.id ? "…" : "Submit Proof"}
                   </Button>
                 </div>
               </div>
@@ -259,9 +268,20 @@ function TasksPage() {
       })}
 
       <section className="space-y-2 pt-2">
-        <h2 className="font-display text-sm font-bold tracking-wide">Your submissions</h2>
+        <h2 className="font-display text-sm font-bold uppercase tracking-wider">Your Submissions</h2>
+        {submissions.isLoading && <Skeleton className="h-16 w-full" />}
+        {submissions.isError && (
+          <div className="glass-panel flex items-center justify-between gap-3 rounded-xl p-4">
+            <p className="text-sm text-muted-foreground">Couldn't load submissions.</p>
+            <Button variant="outline" size="sm" onClick={() => submissions.refetch()}>
+              <RefreshCw className="h-4 w-4" /> Retry
+            </Button>
+          </div>
+        )}
         {submissions.data?.length === 0 && (
-          <p className="text-sm text-muted-foreground">Nothing submitted yet.</p>
+          <p className="glass-panel rounded-xl p-5 text-center text-sm text-muted-foreground">
+            No submissions yet. Complete a task above to get started.
+          </p>
         )}
         {submissions.data?.map((s) => {
           const t = s.tasks as unknown as { title: string; reward_coins: number } | null;
@@ -270,16 +290,16 @@ function TasksPage() {
               <div className="flex min-w-0 items-center gap-2">
                 {s.proof_image_path && <ProofThumb path={s.proof_image_path} />}
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{t?.title ?? "Task"}</p>
+                  <p className="truncate font-display text-sm font-bold">{t?.title ?? "Task"}</p>
                   <p className="text-xs text-muted-foreground">{formatDateTime(s.created_at)}</p>
                 </div>
               </div>
               <span
-                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${
+                className={`shrink-0 rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 ${
                   s.status === "approved"
-                    ? "bg-primary/15 text-primary"
+                    ? "bg-primary text-primary-foreground"
                     : s.status === "rejected"
-                      ? "bg-destructive/15 text-destructive"
+                      ? "bg-destructive text-destructive-foreground"
                       : "bg-secondary text-muted-foreground"
                 }`}
               >

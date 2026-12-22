@@ -69,7 +69,7 @@ function AdminLogin() {
           <BrandLogo className="h-9 w-9" />
           <span className="font-display text-xl font-black tracking-wide">ESPORTS ROYALE</span>
         </Link>
-        <div className="glass-panel rounded-2xl p-6">
+        <div className="glass-panel rounded-xl p-6">
           <div className="mb-5 flex items-center gap-2 text-primary">
             <ShieldCheck className="h-5 w-5" />
             <h1 className="font-display text-sm font-bold tracking-[0.25em]">ADMIN CONTROL</h1>
@@ -98,7 +98,7 @@ function AdminLogin() {
             </div>
             <MathCaptcha value={captcha} onChange={setCaptcha} />
             <Button type="submit" variant="glow" className="w-full" disabled={busy}>
-              {busy ? "Verifying…" : "Enter admin panel"}
+              {busy ? "Verifying…" : "Enter Admin Panel"}
             </Button>
           </form>
         </div>

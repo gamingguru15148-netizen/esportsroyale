@@ -4,10 +4,36 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Self-hosted webfonts (latin) — no external font CDN required at runtime. */
+@font-face {
+  font-family: "Commissioner";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/commissioner-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Hubot Sans";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/hubot-sans-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Hubot Sans";
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("/fonts/hubot-sans-italic-latin.woff2") format("woff2");
+}
+
 /*
  * Esports Royale design system.
- * Navy background, electric cyan primary, icy blue accents.
- * All colors are oklch tokens. Never hardcode colors in components.
+ * Broadcast-grade tournament look: icy cyan → electric blue gradient,
+ * deep navy surfaces, royal gold highlights, crisp black outlines.
+ * All colors live here as tokens. Never hardcode colors in components.
  */
 
 @theme inline {
@@ -17,8 +43,8 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
-  --font-display: "Orbitron", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Rajdhani", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Hubot Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Commissioner", ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -61,68 +87,69 @@
 }
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.5rem;
 
-  --background: rgb(3, 14, 39);
-  --foreground: rgb(225, 242, 248);
+  --background: #0088ff;
+  --foreground: #ffffff;
 
-  --surface: rgb(10, 23, 49);
-  --card: rgb(12, 26, 52);
-  --card-foreground: rgb(225, 242, 248);
-  --popover: rgb(8, 21, 47);
-  --popover-foreground: rgb(225, 242, 248);
+  --surface: #005596;
+  --card: #00497e;
+  --card-foreground: #ffffff;
+  --popover: #003259;
+  --popover-foreground: #ffffff;
 
-  /* Royal blue */
-  --primary: rgb(0, 111, 209);
-  --primary-foreground: rgb(239, 250, 255);
+  /* Royal Gold */
+  --primary: #ffd000;
+  --primary-foreground: #000000;
 
-  --secondary: rgb(23, 40, 70);
-  --secondary-foreground: rgb(225, 242, 248);
+  --secondary: #003259;
+  --secondary-foreground: #ffffff;
 
-  --muted: rgb(21, 36, 60);
-  --muted-foreground: rgb(140, 170, 185);
+  --muted: #003259;
+  --muted-foreground: #d2e4ff;
 
-  /* Royal gold */
-  --accent: rgb(247, 194, 67);
-  --accent-foreground: rgb(3, 16, 44);
+  --accent: #ffd000;
+  --accent-foreground: #000000;
+  --gold: #ffd000;
 
-  --destructive: rgb(204, 37, 56);
-  --destructive-foreground: rgb(250, 245, 246);
-  --success: oklch(0.75 0.16 155);
-  --success-foreground: oklch(0.16 0.06 262);
-  --warning: oklch(0.82 0.15 80);
-  --warning-foreground: oklch(0.16 0.06 262);
-  --gold: oklch(0.84 0.15 85);
+  --destructive: #ff5449;
+  --destructive-foreground: #000000;
+  --success: #22c55e;
+  --success-foreground: #000000;
+  --warning: #ffb020;
+  --warning-foreground: #000000;
 
-  --border: rgb(29, 69, 107 / 60%);
-  --input: rgb(26, 47, 73);
-  --ring: rgb(57, 163, 255);
+  --border: #000000;
+  --input: #003259;
+  --ring: #65afff;
 
-  --chart-1: oklch(0.66 0.18 250);
-  --chart-2: oklch(0.84 0.15 85);
-  --chart-3: oklch(0.75 0.16 155);
-  --chart-4: oklch(0.84 0.15 85);
-  --chart-5: oklch(0.63 0.22 22);
+  --chart-1: #00d4ff;
+  --chart-2: #ffd000;
+  --chart-3: #22c55e;
+  --chart-4: #ffb020;
+  --chart-5: #ff5449;
 
-  --sidebar: oklch(0.2 0.055 262);
-  --sidebar-foreground: oklch(0.95 0.02 220);
-  --sidebar-primary: oklch(0.66 0.18 250);
-  --sidebar-primary-foreground: oklch(0.98 0.02 250);
-  --sidebar-accent: oklch(0.26 0.05 260);
-  --sidebar-accent-foreground: oklch(0.95 0.02 220);
-  --sidebar-border: oklch(0.38 0.08 250 / 60%);
-  --sidebar-ring: oklch(0.7 0.17 250);
+  --sidebar: #003259;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #ffd000;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #005596;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #000000;
+  --sidebar-ring: #65afff;
 
-  --gradient-primary: linear-gradient(135deg, oklch(0.72 0.17 245), oklch(0.55 0.19 265));
-  --gradient-surface: linear-gradient(160deg, oklch(0.24 0.06 262), oklch(0.19 0.055 262));
+  --gradient-primary: linear-gradient(180deg, #00d4ff 0%, #0088ff 45%, #0061a5 100%);
+  --gradient-surface: linear-gradient(160deg, #005596 0%, #00497e 100%);
   --gradient-glow: radial-gradient(
     120% 90% at 50% 0%,
-    oklch(0.66 0.18 250 / 26%),
+    rgba(101, 175, 255, 0.22),
     transparent 70%
   );
-  --shadow-glow: 0 0 0 1px oklch(0.84 0.15 85 / 30%), 0 12px 40px -16px oklch(0.66 0.18 250 / 70%);
-  --shadow-card: 0 18px 40px -28px oklch(0.05 0.05 262 / 90%);
-
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.4);
+  --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --rim-highlight: inset 0 0 0 1px rgba(101, 175, 255, 0.25);
+  --text-shadow-crisp: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 1px #000000;
 }
 
 .dark {
@@ -139,10 +166,12 @@
   }
 
   body {
-    background-color: var(--color-background);
-    background-image: var(--gradient-glow);
+    min-height: 100vh;
+    background-color: #0061a5;
+    background-image: linear-gradient(180deg, #00d4ff 0%, #0088ff 45%, #0061a5 100%);
     background-repeat: no-repeat;
     background-attachment: fixed;
+    background-size: cover;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -151,42 +180,98 @@
   h1,
   h2,
   h3,
-  .font-display {
+  h4,
+  .font-display,
+  button,
+  [role="button"],
+  label {
     font-family: var(--font-display);
-    letter-spacing: 0.02em;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    letter-spacing: 0.01em;
+    text-shadow: var(--text-shadow-crisp);
+  }
+
+  .text-primary,
+  .text-accent,
+  .text-gold {
+    text-shadow: var(--text-shadow-crisp);
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @utility panel {
+  background-color: var(--color-card);
   background-image: var(--gradient-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
-}
-
-@utility glow {
-  box-shadow: var(--shadow-glow);
-}
-
-@utility gradient-text {
-  background-image: var(--gradient-primary);
-  background-clip: text;
-  color: transparent;
+  box-shadow: var(--rim-highlight), var(--shadow-card);
 }
 
 @utility glass-panel {
+  background-color: var(--color-card);
   background-image: var(--gradient-surface);
   border: 1px solid var(--color-border);
-  backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--rim-highlight), var(--shadow-card);
+}
+
+@utility surface-card {
+  background-color: var(--color-card);
+  background-image: var(--gradient-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--rim-highlight), var(--shadow-card);
+}
+
+@utility glow {
+  box-shadow:
+    var(--rim-highlight),
+    var(--shadow-button),
+    0 0 18px rgba(255, 208, 0, 0.25);
+}
+
+@utility gradient-text {
+  background-image: linear-gradient(180deg, #ffe98a 0%, #ffd000 60%, #e0b400 100%);
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
 }
 
 @utility bg-royale {
-  background-image:
-    radial-gradient(60rem 40rem at 15% -10%, color-mix(in oklab, var(--color-primary) 22%, transparent), transparent 70%),
-    radial-gradient(50rem 35rem at 100% 10%, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent 70%);
+  background-image: linear-gradient(180deg, #00d4ff 0%, #0088ff 45%, #0061a5 100%);
+  background-attachment: fixed;
+  background-size: cover;
 }
 
 @utility text-glow {
-  text-shadow: 0 0 24px color-mix(in oklab, var(--color-primary) 55%, transparent);
+  text-shadow: 0 0 18px rgba(101, 175, 255, 0.55), var(--text-shadow-crisp);
+}
+
+@utility text-crisp {
+  text-shadow: var(--text-shadow-crisp);
 }

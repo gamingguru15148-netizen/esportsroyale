@@ -20,7 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatDateTime } from "@/lib/format";
-import { Swords, Users, Skull, MapPin } from "lucide-react";
+import { Swords, Users, Skull, MapPin, Check, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/play")({
   head: () => ({
@@ -91,7 +91,7 @@ function PlayPage() {
         toast.error(res.error);
         return;
       }
-      toast.success("You're in! Room details appear before the match.");
+      toast.success("Slot locked. Room details unlock before the match.");
       setJoinTarget(null);
       queryClient.invalidateQueries();
     } catch {
@@ -107,27 +107,32 @@ function PlayPage() {
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-black tracking-wide">Play</h1>
-          <p className="text-sm text-muted-foreground">Free Fire matches. Experience the Royal.</p>
+          <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+            Match Lobby
+          </p>
+          <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Play</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Free Fire tournaments · Real rewards.</p>
         </div>
         <Link
           to="/wallet"
-          className="flex shrink-0 items-center gap-2 rounded-full border border-border bg-secondary px-3 py-1.5"
+          aria-label="Open Wallet"
+          className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-black bg-muted px-3.5 py-1.5 shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <CoinAmount value={profile?.coins} className="text-sm text-accent" />
         </Link>
       </div>
 
-      <div className="grid grid-cols-4 gap-1 rounded-lg bg-secondary p-1">
+      <div className="grid grid-cols-4 gap-1 rounded-lg border border-black bg-muted p-1 shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25">
         {MODES.map((m) => (
           <button
             key={m.key}
             type="button"
+            aria-pressed={mode === m.key}
             onClick={() => setMode(m.key)}
-            className={`rounded-md py-2 font-display text-xs tracking-widest transition-colors ${
+            className={`min-h-11 rounded-md px-2 font-display text-xs font-bold uppercase tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               mode === m.key
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:text-foreground"
+                ? "bg-primary text-primary-foreground shadow-[var(--shadow-button)]"
+                : "text-muted-foreground hover:bg-white/10 hover:text-foreground"
             }`}
           >
             {m.label}
@@ -137,9 +142,17 @@ function PlayPage() {
 
       <div className="space-y-3">
         {tournaments.isLoading && <><Skeleton className="h-48 w-full" /><Skeleton className="h-48 w-full" /></>}
-        {!tournaments.isLoading && list.length === 0 && (
+        {tournaments.isError && (
+          <div className="glass-panel space-y-3 rounded-xl p-6 text-center">
+            <p className="text-sm text-muted-foreground">Couldn't load matches. Check your connection.</p>
+            <Button variant="outline" size="sm" onClick={() => tournaments.refetch()}>
+              <RefreshCw className="h-4 w-4" /> Retry
+            </Button>
+          </div>
+        )}
+        {!tournaments.isLoading && !tournaments.isError && list.length === 0 && (
           <p className="glass-panel rounded-xl p-6 text-center text-sm text-muted-foreground">
-            No matches here right now. Check back soon.
+            No open matches in this mode. Check back shortly.
           </p>
         )}
         {list.map((t) => {
@@ -148,38 +161,38 @@ function PlayPage() {
             <article key={t.id} className="glass-panel rounded-xl p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-base font-bold">{t.title}</h2>
-                    <Badge variant={t.status === "live" ? "default" : "secondary"}>
+                    <Badge variant={t.status === "live" ? "destructive" : "secondary"}>
                       {t.status === "live" ? "LIVE" : "UPCOMING"}
                     </Badge>
                   </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                     FREE FIRE{t.mode ? ` · ${t.mode}` : ""} · {formatDateTime(t.start_time)}
                   </p>
                 </div>
-                <div className="text-right">
-                  <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Prize</p>
+                <div className="shrink-0 text-right">
+                  <p className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Prize Pool</p>
                   <CoinAmount value={t.prize_pool} className="text-accent" />
                 </div>
               </div>
 
               <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
                 <Stat icon={Swords} label="Entry" value={<CoinAmount value={t.entry_fee} iconClassName="h-3.5 w-3.5" />} />
-                <Stat icon={Skull} label="Per kill" value={<CoinAmount value={t.per_kill} iconClassName="h-3.5 w-3.5" />} />
-                <Stat icon={Users} label="Slots" value={`${t.total_slots}`} />
+                <Stat icon={Skull} label="Per Kill" value={<CoinAmount value={t.per_kill} iconClassName="h-3.5 w-3.5" />} />
+                <Stat icon={Users} label="Slots" value={<span className="tabular-nums">{t.total_slots}</span>} />
               </div>
 
               {t.map && (
                 <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin className="h-3.5 w-3.5" /> {t.map}
+                  <MapPin className="h-3.5 w-3.5 text-primary" /> {t.map}
                 </p>
               )}
 
               <div className="mt-4">
                 {joined ? (
-                  <Button variant="secondary" className="w-full" disabled>
-                    Joined
+                  <Button variant="secondary" className="w-full text-success" disabled>
+                    <Check className="h-4 w-4" /> Registered
                   </Button>
                 ) : (
                   <Button
@@ -189,10 +202,10 @@ function PlayPage() {
                     onClick={() => { const target = { id: t.id, title: t.title, fee: t.entry_fee }; if (hasGameIdentity(profile)) setJoinTarget(target); else setSetupTarget(target); }}
                   >
                     {joining === t.id ? (
-                      "Joining…"
+                      "Entering…"
                     ) : (
                       <span className="inline-flex items-center gap-1.5">
-                        Join for <CoinAmount value={t.entry_fee} iconClassName="h-4 w-4" /> Royal Coins
+                        Enter Match · <CoinAmount value={t.entry_fee} iconClassName="h-4 w-4" /> Royal Coins
                       </span>
                     )}
                   </Button>
@@ -206,7 +219,7 @@ function PlayPage() {
       <Dialog open={Boolean(joinTarget)} onOpenChange={(open) => !open && setJoinTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Join {joinTarget?.title}</DialogTitle>
+            <DialogTitle>Enter Match · {joinTarget?.title}</DialogTitle>
             <DialogDescription>
               {joinTarget?.fee ? (
                 <span className="inline-flex flex-wrap items-center gap-1">
@@ -218,21 +231,21 @@ function PlayPage() {
               )}
             </DialogDescription>
           </DialogHeader>
-          <div className="rounded-lg border border-border bg-secondary/60 p-3 text-sm">
-            <p className="font-semibold">{profile?.game_name}</p>
-            <p className="text-xs text-muted-foreground">UID {profile?.game_uid}</p>
+          <div className="rounded-lg border border-black bg-muted p-3 text-sm ring-1 ring-inset ring-[#65AFFF]/25">
+            <p className="font-display font-bold">{profile?.game_name}</p>
+            <p className="text-xs text-muted-foreground tabular-nums">UID {profile?.game_uid}</p>
           </div>
           <DialogFooter>
             <Button variant="glow" onClick={() => confirmJoin()} disabled={Boolean(joining)}>
-              {joining ? "Joining…" : "Confirm & join"}
+              {joining ? "Entering…" : "Confirm Entry"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Dialog open={Boolean(setupTarget)} onOpenChange={(open) => !open && setSetupTarget(null)}>
-        <DialogContent><DialogHeader><DialogTitle>Add your Free Fire details</DialogTitle><DialogDescription>We need your Game UID and in-game name to reserve this slot. You can edit them later on Profile.</DialogDescription></DialogHeader>
-          <GameIdentityForm uid={profile?.game_uid ?? ""} name={profile?.game_name ?? ""} label={<>Save &amp; join for <CoinAmount value={setupTarget?.fee ?? 0} iconClassName="h-4 w-4" /> Royal Coins</>} onSaved={async () => { const target = setupTarget; setSetupTarget(null); await confirmJoin(target); }} />
+        <DialogContent><DialogHeader><DialogTitle>Add Free Fire Details</DialogTitle><DialogDescription>Enter your Game UID and in-game name to lock this slot. Edit anytime in Profile.</DialogDescription></DialogHeader>
+          <GameIdentityForm uid={profile?.game_uid ?? ""} name={profile?.game_name ?? ""} label={<>Save &amp; Enter · <CoinAmount value={setupTarget?.fee ?? 0} iconClassName="h-4 w-4" /> Royal Coins</>} onSaved={async () => { const target = setupTarget; setSetupTarget(null); await confirmJoin(target); }} />
         </DialogContent>
       </Dialog>
     </div>
@@ -249,10 +262,10 @@ function Stat({
   value: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-border bg-secondary/60 px-2 py-2 text-center">
+    <div className="rounded-lg border border-black bg-muted px-2 py-2 text-center ring-1 ring-inset ring-[#65AFFF]/25">
       <Icon className="mx-auto h-3.5 w-3.5 text-primary" />
-      <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">{label}</p>
-      <p className="font-semibold">{value}</p>
+      <p className="mt-1 font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="font-display font-bold tabular-nums">{value}</p>
     </div>
   );
 }

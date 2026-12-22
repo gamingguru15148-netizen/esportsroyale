@@ -25,20 +25,23 @@ function LeaderboardPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="font-display text-2xl font-black tracking-wide">Leaderboard</h1>
-        <p className="text-sm text-muted-foreground">
-          Ranked from every recorded match result and rewarded referral.
+        <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+          Season Standings
+        </p>
+        <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Leaderboard</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Ranked from every settled match result and rewarded referral.
         </p>
       </div>
 
-      <p className="glass-panel rounded-xl border border-primary/30 px-4 py-3 text-center text-sm font-semibold text-primary">
-        Leaderboard rewards are coming soon.
+      <p className="glass-panel rounded-xl px-4 py-3 text-center font-display text-sm font-bold tracking-wide text-primary">
+        Leaderboard rewards are incoming.
       </p>
 
       <Tabs defaultValue="players">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="players">Top players</TabsTrigger>
-          <TabsTrigger value="referrers">Top referrers</TabsTrigger>
+          <TabsTrigger value="players">Top Players</TabsTrigger>
+          <TabsTrigger value="referrers">Top Referrers</TabsTrigger>
         </TabsList>
         <TabsContent value="players" className="mt-4">
           <Board rows={board.data?.players ?? []} unit="Royal Coins won" coins loading={board.isLoading} />
@@ -62,11 +65,24 @@ function Board({
   coins?: boolean;
   loading: boolean;
 }) {
-  if (loading) return <p className="text-sm text-muted-foreground">Loading ranks…</p>;
+  if (loading)
+    return (
+      <div className="space-y-2" aria-busy="true" aria-label="Loading ranks">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="glass-panel flex animate-pulse items-center gap-3 rounded-xl p-3">
+            <div className="h-9 w-9 shrink-0 rounded-full bg-white/10" />
+            <div className="flex-1 space-y-2">
+              <div className="h-3 w-32 rounded bg-white/10" />
+              <div className="h-2.5 w-20 rounded bg-white/10" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
   if (rows.length === 0)
     return (
       <p className="glass-panel rounded-xl p-6 text-center text-sm text-muted-foreground">
-        No ranked players yet — results appear once matches are settled.
+        No ranked players yet — standings appear once matches are settled.
       </p>
     );
 
@@ -75,18 +91,20 @@ function Board({
       {rows.map((row, i) => (
         <li key={row.userId} className="glass-panel flex items-center gap-3 rounded-xl p-3">
           <span
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold ${
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black font-display text-sm font-bold tabular-nums shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 ${
               i === 0
-                ? "bg-gradient-to-br from-primary to-accent text-primary-foreground"
-                : "bg-secondary text-muted-foreground"
+                ? "bg-primary text-primary-foreground"
+                : i < 3
+                  ? "bg-surface text-primary"
+                  : "bg-secondary text-muted-foreground"
             }`}
           >
             {i < 3 ? <Crown className="h-4 w-4" /> : i + 1}
           </span>
-          
+
           <div className="min-w-0 flex-1">
-            <p className="truncate font-semibold">{row.username}</p>
-            <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <p className="truncate font-display font-bold">{row.username}</p>
+            <p className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
               {coins ? (
                 <CoinAmount value={row.value} iconClassName="h-3.5 w-3.5" />
               ) : (
