@@ -38,8 +38,8 @@ function PlayHub() {
       />
 
       <nav aria-label="Play modes" className="grid gap-3 sm:gap-4">
-        {PLAY_CATEGORIES.map((category, index) => (
-          <PlayCategoryCard key={category.to} category={category} index={index} />
+        {PLAY_CATEGORIES.map((category) => (
+          <PlayCategoryCard key={category.to} category={category} />
         ))}
       </nav>
     </div>

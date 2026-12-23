@@ -941,3 +941,112 @@ test(
     equal((await visibleTo(strangerId)).length, 0);
   },
 );
+
+test(
+  "SQL editor split parts each fit the paste limit and apply in order to a fresh database",
+  { skip },
+  async () => {
+    const partFiles = [1, 2, 3, 4].map((n) => `apply_challenges_part${n}.sql`);
+    const partSql = partFiles.map((file) => readFileSync(resolve("supabase", file), "utf8"));
+    for (let i = 0; i < partFiles.length; i++) {
+      ok(
+        partSql[i].length < 20000,
+        `${partFiles[i]} is ${partSql[i].length} chars, over the 20000 char paste limit`,
+      );
+      equal(
+        (partSql[i].match(/\$\$/g) ?? []).length % 2,
+        0,
+        `${partFiles[i]} has an unbalanced dollar quote`,
+      );
+    }
+
+    const scratchName = `challenge_parts_${process.pid}_${Date.now()}`;
+    const scratchAdmin = postgres(replaceDatabase(databaseUrl!, "postgres"), {
+      max: 1,
+      onnotice: () => {},
+    });
+    await scratchAdmin.unsafe(`create database ${scratchName}`);
+    const scratch = postgres(replaceDatabase(databaseUrl!, scratchName), {
+      max: 1,
+      onnotice: () => {},
+    });
+    try {
+      await scratch.unsafe(`
+        do $$ begin
+          if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated; end if;
+          if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon; end if;
+          if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role; end if;
+        end $$;
+        create schema auth;
+        create table auth.users (id uuid primary key default gen_random_uuid());
+        create or replace function auth.uid() returns uuid language sql stable as $$
+          select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+        $$;
+        create table public.profiles (
+          id uuid primary key references auth.users(id) on delete cascade,
+          username text not null unique,
+          email text not null,
+          coins integer not null default 0,
+          banned boolean not null default false,
+          created_at timestamptz not null default now()
+        );
+        create table public.wallet_transactions (
+          id uuid primary key default gen_random_uuid(),
+          user_id uuid not null references auth.users(id) on delete cascade,
+          type text not null,
+          amount integer not null,
+          description text,
+          created_at timestamptz not null default now()
+        );
+        create table public.user_roles (
+          user_id uuid not null references auth.users(id) on delete cascade,
+          role text not null,
+          primary key (user_id, role)
+        );
+        create or replace function public.add_coins(
+          _user_id uuid, _amount integer, _type text, _description text
+        ) returns integer language plpgsql security definer set search_path = public as $$
+        declare new_balance integer;
+        begin
+          update public.profiles set coins = coins + _amount where id = _user_id returning coins into new_balance;
+          if new_balance is null then raise exception 'Profile not found'; end if;
+          if new_balance < 0 then raise exception 'Insufficient balance'; end if;
+          insert into public.wallet_transactions (user_id, type, amount, description)
+            values (_user_id, _type, _amount, _description);
+          return new_balance;
+        end; $$;
+      `);
+
+      for (const sql of partSql) {
+        await scratch.unsafe(sql);
+      }
+
+      const tables = await scratch<{ table_name: string }[]>`
+        select table_name from information_schema.tables
+        where table_schema = 'public' and table_name in (
+          'challenges', 'challenge_participants', 'challenge_audit_log', 'challenge_room_details'
+        ) order by table_name
+      `;
+      equal(
+        tables.map((r) => r.table_name).join(","),
+        "challenge_audit_log,challenge_participants,challenge_room_details,challenges",
+      );
+
+      const functions = await scratch<{ proname: string }[]>`
+        select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'public' and proname in (
+          'create_challenge_atomic', 'join_challenge_atomic', 'complete_challenge_atomic',
+          'cancel_challenge_atomic', 'save_challenge_room'
+        ) order by proname
+      `;
+      equal(
+        functions.map((r) => r.proname).join(","),
+        "cancel_challenge_atomic,complete_challenge_atomic,create_challenge_atomic,join_challenge_atomic,save_challenge_room",
+      );
+    } finally {
+      await scratch.end();
+      await scratchAdmin.unsafe(`drop database if exists ${scratchName} with (force)`);
+      await scratchAdmin.end();
+    }
+  },
+);

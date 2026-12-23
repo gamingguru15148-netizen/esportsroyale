@@ -38,7 +38,7 @@ export const PLAY_CATEGORIES: PlayCategory[] = [
   },
 ];
 
-export function PlayCategoryCard({ category, index }: { category: PlayCategory; index: number }) {
+export function PlayCategoryCard({ category }: { category: PlayCategory }) {
   const Icon = category.icon;
   return (
     <Link
@@ -50,13 +50,6 @@ export function PlayCategoryCard({ category, index }: { category: PlayCategory; 
         className="absolute inset-y-0 left-0 w-1.5 bg-[var(--category-accent)]"
         aria-hidden="true"
       />
-      <span
-        className="pointer-events-none absolute -right-1 -top-5 select-none font-display text-7xl font-black tabular-nums text-white/[0.055] sm:text-8xl"
-        aria-hidden="true"
-      >
-        {String(index + 1).padStart(2, "0")}
-      </span>
-
       <span
         className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-black bg-[color-mix(in_oklab,var(--category-accent)_18%,var(--muted))] text-[var(--category-accent)] shadow-[var(--shadow-button)] ring-1 ring-inset ring-white/15 transition-transform duration-200 group-hover:scale-[1.04] motion-reduce:transition-none sm:h-16 sm:w-16"
         aria-hidden="true"

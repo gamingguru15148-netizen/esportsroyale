@@ -2,6 +2,8 @@
 -- Paste into Supabase Dashboard > SQL Editor > New query and press Run.
 -- Safe to run more than once; mirrors supabase/migrations in chronological order.
 -- Runs as one transaction: if any statement fails, nothing is left half-applied.
+-- If your SQL editor or paste box cuts the script off (about 20,000 characters),
+-- run apply_challenges_part1.sql through apply_challenges_part4.sql in order instead.
 
 begin;
 
