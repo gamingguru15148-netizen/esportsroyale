@@ -20,6 +20,7 @@ import {
   deleteRedeemCode,
 
 } from "@/lib/admin.functions";
+import { BackButton } from "@/components/BackButton";
 import { Button } from "@/components/ui/button";
 import { TournamentForm } from "@/components/admin/TournamentForm";
 import { Input } from "@/components/ui/input";
@@ -120,6 +121,7 @@ function AdminDashboard() {
       <header className="sticky top-0 z-20 border-b border-black bg-muted/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <div className="flex items-center gap-2">
+            <BackButton />
             <CoinIcon className="h-7 w-7" />
             <span className="font-display text-sm font-bold tracking-widest">ADMIN PANEL</span>
           </div>

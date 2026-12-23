@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect, Link, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Gamepad2, Trophy, Users, ListChecks, Wallet, User } from "lucide-react";
+import { BackButton } from "@/components/BackButton";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { useProfile } from "@/hooks/useAuth";
@@ -34,6 +35,7 @@ function AppLayout() {
 
       <header className="relative border-b border-black bg-muted/80 backdrop-blur">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3">
+          <BackButton />
           <Link to="/play" className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
             <BrandLogo className="h-8 w-8" />
             <span className="font-display text-sm font-black uppercase tracking-[0.16em] text-foreground">
