@@ -1,7 +1,7 @@
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 
-export function BackButton({ fallback = "/play" }: { fallback?: "/play" }) {
+export function BackButton({ fallback = "/play" }: { fallback?: "/play" | "/admin/dashboard" }) {
   const router = useRouter();
   const navigate = useNavigate();
 
