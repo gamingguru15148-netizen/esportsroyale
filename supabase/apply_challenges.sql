@@ -1,10 +1,12 @@
 -- One-paste script: applies the pending challenge migrations to the live Supabase project.
 -- Paste into Supabase Dashboard > SQL Editor > New query and press Run.
--- Safe to run once; mirrors supabase/migrations in chronological order.
+-- Safe to run more than once; mirrors supabase/migrations in chronological order.
+-- Runs as one transaction: if any statement fails, nothing is left half-applied.
 
+begin;
 
 -- ===== 20261222140000_challenges.sql =====
-create table public.challenges (
+create table if not exists public.challenges (
   id uuid primary key default gen_random_uuid(),
   creator_id uuid not null references auth.users(id) on delete cascade,
   mode text not null check (mode in ('cs', 'lw')),
@@ -16,10 +18,11 @@ create table public.challenges (
   created_at timestamptz not null default now()
 );
 
-create index challenges_status_created_idx on public.challenges (status, created_at desc);
+create index if not exists challenges_status_created_idx on public.challenges (status, created_at desc);
 
 alter table public.challenges enable row level security;
 
+drop policy if exists "Challenges are readable by signed-in players" on public.challenges;
 create policy "Challenges are readable by signed-in players"
   on public.challenges for select
   to authenticated
@@ -274,6 +277,7 @@ create index if not exists challenge_participants_user_idx
   on public.challenge_participants (user_id);
 
 alter table public.challenge_participants enable row level security;
+drop policy if exists "Challenge participants are readable by signed-in players" on public.challenge_participants;
 create policy "Challenge participants are readable by signed-in players"
   on public.challenge_participants for select
   to authenticated
@@ -931,6 +935,7 @@ create table if not exists public.challenge_room_details (
 
 alter table public.challenge_room_details enable row level security;
 
+drop policy if exists "Challenge room details are readable by joined players" on public.challenge_room_details;
 create policy "Challenge room details are readable by joined players"
   on public.challenge_room_details for select
   to authenticated
@@ -1028,4 +1033,6 @@ revoke execute on function public.save_challenge_room(uuid, uuid, text, text) fr
 revoke execute on function public.save_challenge_room(uuid, uuid, text, text) from anon;
 revoke execute on function public.save_challenge_room(uuid, uuid, text, text) from authenticated;
 grant execute on function public.save_challenge_room(uuid, uuid, text, text) to service_role;
+
+commit;
 
