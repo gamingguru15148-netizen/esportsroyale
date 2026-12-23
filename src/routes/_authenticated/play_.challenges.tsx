@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Crosshair, Loader2, Plus, RefreshCw, Swords } from "lucide-react";
+import { Crosshair, KeyRound, Loader2, Plus, RefreshCw, Swords } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,12 @@ import { CoinAmount } from "@/components/CoinIcon";
 import { CreateChallengeWizard } from "@/components/CreateChallengeWizard";
 import { useProfile, useSession } from "@/hooks/useAuth";
 import { cancelChallenge, joinChallenge } from "@/lib/app.functions";
-import { challengePlayerCount, formatCoins, newIdempotencyKey, type ChallengeRow } from "@/lib/challenge";
+import {
+  challengePlayerCount,
+  formatCoins,
+  newIdempotencyKey,
+  type ChallengeRow,
+} from "@/lib/challenge";
 import {
   CHALLENGE_FILTERS,
   challengeMatchesFilters,
@@ -29,7 +34,10 @@ export const Route = createFileRoute("/_authenticated/play_/challenges")({
         content: "Post a Clash Squad or Lone Wolf challenge in Royal Coins and name your prize.",
       },
       { property: "og:title", content: "Challenges — Esports Royale" },
-      { property: "og:description", content: "Create a duel in under a minute. Winner takes 90% of the entry-fee pot." },
+      {
+        property: "og:description",
+        content: "Create a duel in under a minute. Winner takes 90% of the entry-fee pot.",
+      },
     ],
   }),
   component: ChallengesPage,
@@ -147,6 +155,14 @@ function ChallengeLobbyCard({
   );
 }
 
+type MyChallengeRow = ChallengeRow & {
+  room: {
+    room_id: string;
+    room_password: string;
+    updated_at: string;
+  } | null;
+};
+
 function ChallengesPage() {
   const [wizardOpen, setWizardOpen] = useState(false);
   const [filters, setFilters] = useState<Set<ChallengeFilterKey>>(new Set());
@@ -193,6 +209,51 @@ function ChallengesPage() {
     },
   });
 
+  const myChallenges = useQuery({
+    queryKey: ["challenges", "mine", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data: participantData, error: participantError } = await supabase
+        .from("challenge_participants")
+        .select("challenge_id")
+        .eq("user_id", userId!)
+        .is("refunded_at", null);
+      if (participantError) throw participantError;
+      const joinedIds = [
+        ...new Set((participantData ?? []).map((row) => row.challenge_id as string)),
+      ];
+      if (joinedIds.length === 0) return [] as MyChallengeRow[];
+      const { data: challengeData, error: challengeError } = await supabase
+        .from("challenges")
+        .select("id, creator_id, mode, format, headshot_only, entry_fee, prize, status, created_at")
+        .in("id", joinedIds)
+        .eq("status", "accepted")
+        .order("created_at", { ascending: false });
+      if (challengeError) throw challengeError;
+      const rows = (challengeData ?? []) as ChallengeRow[];
+      if (rows.length === 0) return [] as MyChallengeRow[];
+      const { data: roomData, error: roomError } = await supabase
+        .from("challenge_room_details")
+        .select("challenge_id, room_id, room_password, updated_at")
+        .in(
+          "challenge_id",
+          rows.map((row) => row.id),
+        );
+      if (roomError) throw roomError;
+      const rooms = new Map(
+        (roomData ?? []).map((room) => [
+          room.challenge_id,
+          {
+            room_id: room.room_id,
+            room_password: room.room_password,
+            updated_at: room.updated_at,
+          },
+        ]),
+      );
+      return rows.map((row) => ({ ...row, room: rooms.get(row.id) ?? null }));
+    },
+  });
+
   const participantRows = participants.data ?? [];
 
   const handleJoin = async (challenge: ChallengeRow) => {
@@ -215,6 +276,7 @@ function ChallengesPage() {
       );
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["challenges", "open"] }),
+        queryClient.invalidateQueries({ queryKey: ["challenges", "mine"] }),
         queryClient.invalidateQueries({ queryKey: ["challenge-participants"] }),
         queryClient.invalidateQueries({ queryKey: ["profile"] }),
       ]);
@@ -245,6 +307,7 @@ function ChallengesPage() {
       );
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["challenges", "open"] }),
+        queryClient.invalidateQueries({ queryKey: ["challenges", "mine"] }),
         queryClient.invalidateQueries({ queryKey: ["challenge-participants"] }),
         queryClient.invalidateQueries({ queryKey: ["profile"] }),
       ]);
@@ -261,12 +324,23 @@ function ChallengesPage() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
-              <Link to="/play" className="inline-flex min-h-11 items-center hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Play</Link>
+              <Link
+                to="/play"
+                className="inline-flex min-h-11 items-center hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Play
+              </Link>
               <span className="text-muted-foreground"> / Challenges</span>
             </p>
-            <h1 className="font-display text-2xl font-black tracking-wide sm:text-3xl">Challenges</h1>
+            <h1 className="font-display text-2xl font-black tracking-wide sm:text-3xl">
+              Challenges
+            </h1>
           </div>
-          <Link to="/wallet" aria-label="Open Wallet" className="flex min-h-11 shrink-0 items-center rounded-full border border-black bg-muted px-3.5 shadow-[var(--shadow-button)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link
+            to="/wallet"
+            aria-label="Open Wallet"
+            className="flex min-h-11 shrink-0 items-center rounded-full border border-black bg-muted px-3.5 shadow-[var(--shadow-button)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             <CoinAmount value={profile?.coins} className="text-sm text-accent" />
           </Link>
         </div>
@@ -275,11 +349,7 @@ function ChallengesPage() {
           Create Challenge
         </Button>
 
-        <div
-          role="group"
-          aria-label="Filter challenges"
-          className="flex flex-wrap gap-2"
-        >
+        <div role="group" aria-label="Filter challenges" className="flex flex-wrap gap-2">
           {CHALLENGE_FILTERS.map((filter) => {
             const active = filter.key === "all" ? filters.size === 0 : filters.has(filter.key);
             return (
@@ -300,6 +370,106 @@ function ChallengesPage() {
           })}
         </div>
 
+        {myChallenges.isError ? (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-destructive/40 bg-destructive/10 p-4"
+          >
+            <p className="text-sm text-foreground">
+              Couldn&apos;t load your accepted challenge room details.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 border-border ring-border/60"
+              onClick={() => myChallenges.refetch()}
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              Retry
+            </Button>
+          </div>
+        ) : null}
+
+        {myChallenges.data && myChallenges.data.length > 0 ? (
+          <section aria-labelledby="my-challenges-heading" className="space-y-4">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <h2
+                  id="my-challenges-heading"
+                  className="font-display text-xl font-black tracking-tight sm:text-2xl"
+                >
+                  Accepted challenges
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Room ID and password are visible only to players who joined.
+                </p>
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {myChallenges.data.map((challenge) => (
+                <article
+                  key={challenge.id}
+                  className="space-y-4 rounded-[var(--radius)] border border-primary/35 bg-card p-4 shadow-[var(--shadow-card)] sm:p-5"
+                >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.14em] text-primary">
+                      Accepted
+                    </span>
+                    <span className="rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-bold text-foreground">
+                      {challenge.mode.toUpperCase()} · {challenge.format}
+                    </span>
+                    <span className="rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-semibold text-muted-foreground">
+                      {challenge.headshot_only ? "Headshot" : "No Headshot"}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                    <span className="inline-flex items-center gap-1.5">
+                      Prize <CoinAmount value={challenge.prize} className="text-accent" />
+                    </span>
+                    <span>
+                      Entry{" "}
+                      <span className="font-semibold tabular-nums text-foreground">
+                        {formatCoins(challenge.entry_fee)}
+                      </span>{" "}
+                      Royal Coins
+                    </span>
+                  </div>
+                  {challenge.room ? (
+                    <div className="rounded-xl border border-primary/30 bg-primary/5 p-3">
+                      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary">
+                        <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+                        Room details
+                      </p>
+                      <dl className="mt-3 grid grid-cols-2 gap-3">
+                        <div className="min-w-0">
+                          <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                            Room ID
+                          </dt>
+                          <dd className="mt-1 break-all font-mono text-sm font-bold text-foreground">
+                            {challenge.room.room_id}
+                          </dd>
+                        </div>
+                        <div className="min-w-0">
+                          <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                            Password
+                          </dt>
+                          <dd className="mt-1 break-all font-mono text-sm font-bold text-foreground">
+                            {challenge.room.room_password}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+                  ) : (
+                    <p className="rounded-xl border border-dashed border-border bg-secondary/40 px-3 py-3 text-sm text-muted-foreground">
+                      Room ID and password will appear here once the admin shares them.
+                    </p>
+                  )}
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         <section aria-labelledby="open-challenges-heading" className="space-y-4">
           <div className="flex items-end justify-between gap-3">
             <h2
@@ -310,9 +480,7 @@ function ChallengesPage() {
             </h2>
             {challenges.isSuccess ? (
               <span className="pb-1 text-xs font-medium tabular-nums text-muted-foreground">
-                {filteredList.length === 0
-                  ? "None waiting"
-                  : `${filteredList.length} waiting`}
+                {filteredList.length === 0 ? "None waiting" : `${filteredList.length} waiting`}
               </span>
             ) : null}
           </div>
@@ -347,9 +515,7 @@ function ChallengesPage() {
               <p className="font-display text-sm font-bold text-foreground">
                 Couldn&apos;t load open challenges.
               </p>
-              <p className="text-sm text-muted-foreground">
-                Check your connection and try again.
-              </p>
+              <p className="text-sm text-muted-foreground">Check your connection and try again.</p>
               <Button
                 type="button"
                 variant="outline"
@@ -435,6 +601,7 @@ function ChallengesPage() {
             ...(current ?? []).filter((item) => item.id !== challenge.id),
           ]);
           queryClient.invalidateQueries({ queryKey: ["challenges", "open"] });
+          queryClient.invalidateQueries({ queryKey: ["challenges", "mine"] });
         }}
       />
     </div>

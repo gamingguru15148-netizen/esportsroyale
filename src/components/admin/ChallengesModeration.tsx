@@ -6,6 +6,7 @@ import {
   adminCancelChallenge,
   completeChallenge,
   listChallengesForModeration,
+  saveChallengeRoom,
   type ModerationChallenge,
   type ModerationParticipant,
 } from "@/lib/admin.functions";
@@ -52,7 +53,11 @@ function ParticipantRow({ participant }: { participant: ModerationParticipant })
         {participant.username}
       </span>
       <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <CoinAmount value={participant.entryFeePaid} className="tabular-nums" iconClassName="h-3.5 w-3.5" />
+        <CoinAmount
+          value={participant.entryFeePaid}
+          className="tabular-nums"
+          iconClassName="h-3.5 w-3.5"
+        />
         <span>{formatDateTime(participant.joinedAt)}</span>
         {participant.refundedAt ? (
           <span className="rounded-full bg-warning/15 px-2 py-0.5 font-bold text-warning">
@@ -78,6 +83,9 @@ function OpenChallengeCard({
   const [panel, setPanel] = useState<"none" | "cancel" | "result">("none");
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
+  const [roomId, setRoomId] = useState(challenge.roomId ?? "");
+  const [roomPassword, setRoomPassword] = useState(challenge.roomPassword ?? "");
+  const [roomError, setRoomError] = useState<string | null>(null);
   const [winners, setWinners] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const cancelKeys = useRef<Record<string, string>>({});
@@ -89,6 +97,42 @@ function OpenChallengeCard({
 
   const trimmedReason = reason.trim();
   const reasonValid = trimmedReason.length >= 3 && trimmedReason.length <= 300;
+  const trimmedRoomId = roomId.trim();
+  const trimmedRoomPassword = roomPassword.trim();
+  const roomValid =
+    trimmedRoomId.length > 0 &&
+    trimmedRoomId.length <= 120 &&
+    trimmedRoomPassword.length > 0 &&
+    trimmedRoomPassword.length <= 120;
+
+  const handleSaveRoom = async () => {
+    if (!roomValid) {
+      setRoomError("Enter both the room ID and password (up to 120 characters each).");
+      return;
+    }
+    setRoomError(null);
+    setBusy(true);
+    try {
+      const res = await saveChallengeRoom({
+        data: {
+          challengeId: challenge.id,
+          roomId: trimmedRoomId,
+          roomPassword: trimmedRoomPassword,
+        },
+      });
+      if (!res.ok) {
+        setRoomError(res.error);
+        toast.error(res.error);
+        return;
+      }
+      toast.success("Room details shared with joined players.");
+      onChanged();
+    } catch {
+      setRoomError("Could not save room details. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleCancel = async () => {
     if (!reasonValid) {
@@ -156,7 +200,8 @@ function OpenChallengeCard({
         <div className="space-y-2">
           <ChallengeMeta challenge={challenge} />
           <p className="text-xs text-muted-foreground">
-            Created by <span className="font-semibold text-foreground">{challenge.creatorUsername}</span>
+            Created by{" "}
+            <span className="font-semibold text-foreground">{challenge.creatorUsername}</span>
             {" · "}
             {formatDateTime(challenge.createdAt)}
           </p>
@@ -169,15 +214,27 @@ function OpenChallengeCard({
 
       <dl className="grid grid-cols-2 gap-2 text-sm">
         <div className="rounded-lg border border-border/70 bg-background/40 px-3 py-2">
-          <dt className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Entry fee</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            Entry fee
+          </dt>
           <dd className="mt-0.5">
-            <CoinAmount value={challenge.entryFee} className="font-bold text-foreground" iconClassName="h-4 w-4" />
+            <CoinAmount
+              value={challenge.entryFee}
+              className="font-bold text-foreground"
+              iconClassName="h-4 w-4"
+            />
           </dd>
         </div>
         <div className="rounded-lg border border-border/70 bg-background/40 px-3 py-2">
-          <dt className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Prize</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            Prize
+          </dt>
           <dd className="mt-0.5">
-            <CoinAmount value={challenge.prize} className="font-bold text-accent" iconClassName="h-4 w-4" />
+            <CoinAmount
+              value={challenge.prize}
+              className="font-bold text-accent"
+              iconClassName="h-4 w-4"
+            />
           </dd>
         </div>
       </dl>
@@ -198,6 +255,79 @@ function OpenChallengeCard({
           </ul>
         )}
       </div>
+
+      {challenge.status === "accepted" ? (
+        <div className="space-y-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-foreground">Room details</p>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              {challenge.roomUpdatedAt
+                ? `Shared ${formatDateTime(challenge.roomUpdatedAt)}`
+                : "Not shared yet"}
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Only the players who joined this accepted challenge can see the room ID and password.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1">
+              <label
+                htmlFor={`room-id-${challenge.id}`}
+                className="text-xs font-semibold text-foreground"
+              >
+                Room ID
+              </label>
+              <input
+                id={`room-id-${challenge.id}`}
+                value={roomId}
+                onChange={(event) => {
+                  setRoomId(event.target.value);
+                  if (roomError) setRoomError(null);
+                }}
+                maxLength={120}
+                placeholder="Enter room ID"
+                className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30"
+              />
+            </div>
+            <div className="space-y-1">
+              <label
+                htmlFor={`room-password-${challenge.id}`}
+                className="text-xs font-semibold text-foreground"
+              >
+                Room password
+              </label>
+              <input
+                id={`room-password-${challenge.id}`}
+                value={roomPassword}
+                onChange={(event) => {
+                  setRoomPassword(event.target.value);
+                  if (roomError) setRoomError(null);
+                }}
+                maxLength={120}
+                placeholder="Enter room password"
+                className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none transition-colors focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30"
+              />
+            </div>
+          </div>
+          {roomError ? (
+            <p className="text-xs font-semibold text-destructive" role="alert">
+              {roomError}
+            </p>
+          ) : null}
+          <Button
+            type="button"
+            className="min-h-11"
+            disabled={busy || !roomValid}
+            onClick={handleSaveRoom}
+          >
+            {busy
+              ? "Saving…"
+              : challenge.roomUpdatedAt
+                ? "Update room details"
+                : "Share room details"}
+          </Button>
+        </div>
+      ) : null}
 
       <div className="flex flex-wrap gap-2">
         <Button
@@ -232,7 +362,8 @@ function OpenChallengeCard({
       {panel === "result" ? (
         <div className="space-y-3 rounded-lg border border-primary/30 bg-primary/5 p-3">
           <p className="text-sm font-semibold text-foreground">
-            Pick {requiredWinners} winner{requiredWinners === 1 ? "" : "s"} for this {challenge.format}
+            Pick {requiredWinners} winner{requiredWinners === 1 ? "" : "s"} for this{" "}
+            {challenge.format}
           </p>
           <fieldset className="space-y-2">
             <legend className="sr-only">Winners</legend>
@@ -284,7 +415,10 @@ function OpenChallengeCard({
 
       {panel === "cancel" ? (
         <div className="space-y-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3">
-          <label htmlFor={`cancel-reason-${challenge.id}`} className="block text-sm font-semibold text-foreground">
+          <label
+            htmlFor={`cancel-reason-${challenge.id}`}
+            className="block text-sm font-semibold text-foreground"
+          >
             Cancellation reason <span className="text-destructive">*</span>
           </label>
           <Textarea
@@ -301,7 +435,11 @@ function OpenChallengeCard({
             className="min-h-20"
           />
           {reasonError ? (
-            <p id={`cancel-reason-error-${challenge.id}`} className="text-xs font-semibold text-destructive" role="alert">
+            <p
+              id={`cancel-reason-error-${challenge.id}`}
+              className="text-xs font-semibold text-destructive"
+              role="alert"
+            >
               {reasonError}
             </p>
           ) : (
@@ -343,7 +481,8 @@ function HistoryChallengeCard({ challenge }: { challenge: ModerationChallenge })
         <div className="space-y-2">
           <ChallengeMeta challenge={challenge} />
           <p className="text-xs text-muted-foreground">
-            Created by <span className="font-semibold text-foreground">{challenge.creatorUsername}</span>
+            Created by{" "}
+            <span className="font-semibold text-foreground">{challenge.creatorUsername}</span>
             {" · "}
             {formatDateTime(challenge.createdAt)}
           </p>
@@ -360,22 +499,35 @@ function HistoryChallengeCard({ challenge }: { challenge: ModerationChallenge })
 
       <dl className="grid grid-cols-2 gap-2 text-sm">
         <div className="rounded-lg border border-border/70 bg-background/40 px-3 py-2">
-          <dt className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Entry fee</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            Entry fee
+          </dt>
           <dd className="mt-0.5">
-            <CoinAmount value={challenge.entryFee} className="font-bold text-foreground" iconClassName="h-4 w-4" />
+            <CoinAmount
+              value={challenge.entryFee}
+              className="font-bold text-foreground"
+              iconClassName="h-4 w-4"
+            />
           </dd>
         </div>
         <div className="rounded-lg border border-border/70 bg-background/40 px-3 py-2">
-          <dt className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Prize</dt>
+          <dt className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            Prize
+          </dt>
           <dd className="mt-0.5">
-            <CoinAmount value={challenge.prize} className="font-bold text-accent" iconClassName="h-4 w-4" />
+            <CoinAmount
+              value={challenge.prize}
+              className="font-bold text-accent"
+              iconClassName="h-4 w-4"
+            />
           </dd>
         </div>
       </dl>
 
       {challenge.cancellationReason ? (
         <p className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-foreground">
-          <span className="font-semibold text-destructive">Reason:</span> {challenge.cancellationReason}
+          <span className="font-semibold text-destructive">Reason:</span>{" "}
+          {challenge.cancellationReason}
         </p>
       ) : null}
 
@@ -411,14 +563,18 @@ export function ChallengesModeration({ onChanged }: { onChanged?: () => void }) 
   };
 
   const list = challenges.data ?? [];
-  const open = list.filter((c) => c.status === "open" || c.status === "accepted");
+  const open = list.filter((c) => c.status === "open");
+  const accepted = list.filter((c) => c.status === "accepted");
   const history = list.filter((c) => c.status === "completed" || c.status === "cancelled");
 
   if (challenges.isLoading) {
     return (
       <div className="space-y-2" aria-busy="true" aria-label="Loading challenges">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="glass-panel h-28 animate-pulse rounded-xl motion-reduce:animate-none" />
+          <div
+            key={i}
+            className="glass-panel h-28 animate-pulse rounded-xl motion-reduce:animate-none"
+          />
         ))}
       </div>
     );
@@ -427,8 +583,15 @@ export function ChallengesModeration({ onChanged }: { onChanged?: () => void }) 
   if (challenges.isError) {
     return (
       <div className="glass-panel flex flex-col items-center gap-3 rounded-xl p-6 text-center">
-        <p className="text-sm text-muted-foreground">Could not load challenges. Please try again.</p>
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => void challenges.refetch()}>
+        <p className="text-sm text-muted-foreground">
+          Could not load challenges. Please try again.
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11"
+          onClick={() => void challenges.refetch()}
+        >
           <RefreshCw className="mr-1.5 h-4 w-4" aria-hidden="true" />
           Retry
         </Button>
@@ -441,6 +604,9 @@ export function ChallengesModeration({ onChanged }: { onChanged?: () => void }) 
       <TabsList className="flex w-full flex-wrap">
         <TabsTrigger value="open" className="min-h-10">
           Open ({open.length})
+        </TabsTrigger>
+        <TabsTrigger value="accepted" className="min-h-10">
+          Accepted ({accepted.length})
         </TabsTrigger>
         <TabsTrigger value="history" className="min-h-10">
           Completed &amp; cancelled ({history.length})
@@ -459,13 +625,27 @@ export function ChallengesModeration({ onChanged }: { onChanged?: () => void }) 
         )}
       </TabsContent>
 
+      <TabsContent value="accepted" className="space-y-3">
+        {accepted.length === 0 ? (
+          <p className="glass-panel rounded-xl p-6 text-center text-sm text-muted-foreground">
+            No accepted challenges waiting for room details.
+          </p>
+        ) : (
+          accepted.map((challenge) => (
+            <OpenChallengeCard key={challenge.id} challenge={challenge} onChanged={refresh} />
+          ))
+        )}
+      </TabsContent>
+
       <TabsContent value="history" className="space-y-3">
         {history.length === 0 ? (
           <p className="glass-panel rounded-xl p-6 text-center text-sm text-muted-foreground">
             No completed or cancelled challenges yet.
           </p>
         ) : (
-          history.map((challenge) => <HistoryChallengeCard key={challenge.id} challenge={challenge} />)
+          history.map((challenge) => (
+            <HistoryChallengeCard key={challenge.id} challenge={challenge} />
+          ))
         )}
       </TabsContent>
     </Tabs>

@@ -28,7 +28,8 @@ export const reviewDeposit = createServerFn({ method: "POST" })
       _admin_id: context.userId,
       _approve: data.approve,
     });
-    if (error) return { ok: false as const, error: "Could not update this deposit. Please try again." };
+    if (error)
+      return { ok: false as const, error: "Could not update this deposit. Please try again." };
     return res as unknown as { ok: boolean; error?: string; coins?: number; referral?: string };
   });
 
@@ -45,7 +46,8 @@ export const reviewWithdrawal = createServerFn({ method: "POST" })
       _admin_id: context.userId,
       _approve: data.approve,
     });
-    if (error) return { ok: false as const, error: "Could not update this withdrawal. Please try again." };
+    if (error)
+      return { ok: false as const, error: "Could not update this withdrawal. Please try again." };
     return res as unknown as { ok: boolean; error?: string };
   });
 
@@ -62,7 +64,8 @@ export const reviewTaskSubmission = createServerFn({ method: "POST" })
       _admin_id: context.userId,
       _approve: data.approve,
     });
-    if (error) return { ok: false as const, error: "Could not update this submission. Please try again." };
+    if (error)
+      return { ok: false as const, error: "Could not update this submission. Please try again." };
     return res as unknown as { ok: boolean; error?: string; reward?: number };
   });
 
@@ -192,7 +195,6 @@ export const publishTournamentPrizes = createServerFn({ method: "POST" })
     };
   });
 
-
 const completeChallengeSchema = z
   .object({
     challengeId: z.string().uuid(),
@@ -268,6 +270,9 @@ export type ModerationChallenge = {
   completedAt: string | null;
   cancelledAt: string | null;
   cancellationReason: string | null;
+  roomId: string | null;
+  roomPassword: string | null;
+  roomUpdatedAt: string | null;
   participants: ModerationParticipant[];
   winnerIds: string[];
 };
@@ -308,18 +313,34 @@ export const listChallengesForModeration = createServerFn({ method: "GET" })
       return { ok: true as const, challenges: [] as ModerationChallenge[] };
     }
 
-    const [{ data: participantRows }, { data: cancelAuditRows }] = await Promise.all([
-      supabaseAdmin
-        .from("challenge_participants")
-        .select("challenge_id, user_id, entry_fee_paid, joined_at, refunded_at, prize_won")
-        .in("challenge_id", challengeIds)
-        .order("joined_at", { ascending: true }),
-      supabaseAdmin
-        .from("challenge_audit_log")
-        .select("challenge_id, details")
-        .in("challenge_id", challengeIds)
-        .eq("action", "challenge_cancelled"),
-    ]);
+    const [{ data: participantRows }, { data: cancelAuditRows }, { data: roomRows }] =
+      await Promise.all([
+        supabaseAdmin
+          .from("challenge_participants")
+          .select("challenge_id, user_id, entry_fee_paid, joined_at, refunded_at, prize_won")
+          .in("challenge_id", challengeIds)
+          .order("joined_at", { ascending: true }),
+        supabaseAdmin
+          .from("challenge_audit_log")
+          .select("challenge_id, details")
+          .in("challenge_id", challengeIds)
+          .eq("action", "challenge_cancelled"),
+        supabaseAdmin
+          .from("challenge_room_details")
+          .select("challenge_id, room_id, room_password, updated_at")
+          .in("challenge_id", challengeIds),
+      ]);
+
+    const roomsById = new Map(
+      (
+        (roomRows ?? []) as Array<{
+          challenge_id: string;
+          room_id: string;
+          room_password: string;
+          updated_at: string;
+        }>
+      ).map((room) => [room.challenge_id, room]),
+    );
 
     const participants = (participantRows ?? []) as Array<{
       challenge_id: string;
@@ -380,6 +401,9 @@ export const listChallengesForModeration = createServerFn({ method: "GET" })
         completedAt: c.completed_at,
         cancelledAt: c.cancelled_at,
         cancellationReason: cancelReasons.get(c.id) ?? null,
+        roomId: roomsById.get(c.id)?.room_id ?? null,
+        roomPassword: roomsById.get(c.id)?.room_password ?? null,
+        roomUpdatedAt: roomsById.get(c.id)?.updated_at ?? null,
         participants: people,
         winnerIds: people.filter((p) => p.prizeWon > 0).map((p) => p.userId),
       };
@@ -457,6 +481,49 @@ export const adminCancelChallenge = createServerFn({ method: "POST" })
     };
   });
 
+const saveChallengeRoomSchema = z
+  .object({
+    challengeId: z.string().uuid(),
+    roomId: z
+      .string()
+      .trim()
+      .min(1, "Enter the room ID.")
+      .max(120, "Keep the room ID under 120 characters."),
+    roomPassword: z
+      .string()
+      .trim()
+      .min(1, "Enter the room password.")
+      .max(120, "Keep the room password under 120 characters."),
+  })
+  .strict();
+
+export const saveChallengeRoom = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => saveChallengeRoomSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: res, error } = await supabaseAdmin.rpc("save_challenge_room", {
+      _challenge_id: data.challengeId,
+      _admin_id: context.userId,
+      _room_id: data.roomId,
+      _room_password: data.roomPassword,
+    });
+    if (error) {
+      console.error("save_challenge_room failed:", error.message);
+      return { ok: false as const, error: "Could not save room details. Please try again." };
+    }
+    const r = (res ?? {}) as { ok?: boolean; error?: string };
+    if (!r.ok) {
+      return {
+        ok: false as const,
+        error: r.error || "Could not save room details. Please try again.",
+      };
+    }
+    await audit(context.userId, "challenge_room_saved", "challenge", data.challengeId);
+    return { ok: true as const };
+  });
+
 export const saveTask = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
@@ -514,7 +581,8 @@ export const adjustUserCoins = createServerFn({ method: "POST" })
       _type: "admin_adjustment",
       _description: data.note || "Adjusted by admin",
     });
-    if (error) return { ok: false as const, error: "Adjustment failed (balance cannot go below 0)." };
+    if (error)
+      return { ok: false as const, error: "Adjustment failed (balance cannot go below 0)." };
     return { ok: true as const };
   });
 
@@ -544,7 +612,6 @@ export const saveSettings = createServerFn({ method: "POST" })
         min_deposit: z.number().int().min(1).max(100000),
         referral_bonus: z.number().int().min(0).max(10000),
         rupees_per_coin: z.number().positive().max(1000).optional(),
-
       })
       .parse(d),
   )
@@ -602,10 +669,26 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       rooms,
       banners,
     ] = await Promise.all([
-      supabaseAdmin.from("profiles").select("*").order("created_at", { ascending: false }).limit(200),
-      supabaseAdmin.from("deposits").select("*").order("created_at", { ascending: false }).limit(200),
-      supabaseAdmin.from("withdrawals").select("*").order("created_at", { ascending: false }).limit(200),
-      supabaseAdmin.from("tournaments").select("*").order("start_time", { ascending: false }).limit(100),
+      supabaseAdmin
+        .from("profiles")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200),
+      supabaseAdmin
+        .from("deposits")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200),
+      supabaseAdmin
+        .from("withdrawals")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200),
+      supabaseAdmin
+        .from("tournaments")
+        .select("*")
+        .order("start_time", { ascending: false })
+        .limit(100),
       supabaseAdmin
         .from("tournament_entries")
         .select("*")
@@ -619,7 +702,11 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         .limit(200),
       supabaseAdmin.from("app_settings").select("*").eq("id", 1).maybeSingle(),
       supabaseAdmin.from("leaderboard_rewards").select("*").order("rank", { ascending: true }),
-      supabaseAdmin.from("redeem_codes").select("*").order("created_at", { ascending: false }).limit(200),
+      supabaseAdmin
+        .from("redeem_codes")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200),
       supabaseAdmin.from("redeem_claims").select("code_id, user_id").limit(2000),
       supabaseAdmin
         .from("referrals")
@@ -627,11 +714,31 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         .eq("status", "flagged")
         .order("created_at", { ascending: false })
         .limit(200),
-      supabaseAdmin.from("room_details").select("tournament_id, room_id, room_password, release_at"),
-      supabaseAdmin.from("banners").select("*").order("display_order", { ascending: true }).order("created_at", { ascending: true }),
+      supabaseAdmin
+        .from("room_details")
+        .select("tournament_id, room_id, room_password, release_at"),
+      supabaseAdmin
+        .from("banners")
+        .select("*")
+        .order("display_order", { ascending: true })
+        .order("created_at", { ascending: true }),
     ]);
 
-    const failed = [profiles, deposits, withdrawals, tournaments, entries, tasks, submissions, settings, rewards, codes, claims, flagged, rooms].some((result) => result.error);
+    const failed = [
+      profiles,
+      deposits,
+      withdrawals,
+      tournaments,
+      entries,
+      tasks,
+      submissions,
+      settings,
+      rewards,
+      codes,
+      claims,
+      flagged,
+      rooms,
+    ].some((result) => result.error);
     if (failed) throw new Error("The admin panel could not load its data. Please try again.");
     const roomsById = new Map((rooms.data ?? []).map((room) => [room.tournament_id, room]));
 
@@ -655,7 +762,6 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       flagged: flagged.data ?? [],
       banners: banners.error ? [] : (banners.data ?? []),
     };
-
   });
 
 export const uploadQrPath = createServerFn({ method: "POST" })
@@ -693,7 +799,12 @@ export const saveRedeemCode = createServerFn({ method: "POST" })
       active: data.active,
     };
     const { data: saved, error } = data.id
-      ? await supabaseAdmin.from("redeem_codes").update(payload).eq("id", data.id).select("id").single()
+      ? await supabaseAdmin
+          .from("redeem_codes")
+          .update(payload)
+          .eq("id", data.id)
+          .select("id")
+          .single()
       : await supabaseAdmin.from("redeem_codes").insert(payload).select("id").single();
     if (error) return { ok: false as const, error: "That code already exists." };
     const action = !data.id ? "code_created" : data.active ? "code_edited" : "code_disabled";
@@ -714,14 +825,22 @@ export const deleteRedeemCode = createServerFn({ method: "POST" })
 
 export const reviewFlaggedReferral = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ id: z.string().uuid(), approve: z.boolean() }).parse(d))
+  .inputValidator((d: unknown) =>
+    z.object({ id: z.string().uuid(), approve: z.boolean() }).parse(d),
+  )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: r } = await supabaseAdmin.from("referrals").select("id, status").eq("id", data.id).maybeSingle();
+    const { data: r } = await supabaseAdmin
+      .from("referrals")
+      .select("id, status")
+      .eq("id", data.id)
+      .maybeSingle();
     if (!r || r.status !== "flagged") return { ok: false as const, error: "Already reviewed." };
     if (data.approve) {
-      const { data: res, error } = await supabaseAdmin.rpc("pay_referral", { _referral_id: data.id });
+      const { data: res, error } = await supabaseAdmin.rpc("pay_referral", {
+        _referral_id: data.id,
+      });
       if (error || !(res as { ok?: boolean } | null)?.ok) {
         return { ok: false as const, error: "Could not pay bonus." };
       }
@@ -735,13 +854,20 @@ export const reviewFlaggedReferral = createServerFn({ method: "POST" })
         .maybeSingle();
       if (error || !updated) return { ok: false as const, error: "Already reviewed." };
     }
-    await audit(context.userId, data.approve ? "referral_approved" : "referral_rejected", "referral", data.id);
+    await audit(
+      context.userId,
+      data.approve ? "referral_approved" : "referral_rejected",
+      "referral",
+      data.id,
+    );
     return { ok: true as const };
   });
 
 export const listAuditLog = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ action: z.string().max(60).optional().nullable() }).parse(d ?? {}))
+  .inputValidator((d: unknown) =>
+    z.object({ action: z.string().max(60).optional().nullable() }).parse(d ?? {}),
+  )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
