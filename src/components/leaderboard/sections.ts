@@ -21,7 +21,7 @@ export const LEADERBOARD_SECTIONS: LeaderboardSectionConfig[] = [
     unitSingular: "kill",
     rule: "Ranked by total kills from admin-entered match results.",
     emptyAllTime:
-      "No kills have been recorded yet. Standings appear once an admin settles a match.",
+      "No one has claimed the top spot yet. Be the first to go up — standings appear once an admin settles a match.",
     icon: Crosshair,
   },
   {
@@ -32,7 +32,7 @@ export const LEADERBOARD_SECTIONS: LeaderboardSectionConfig[] = [
     unitSingular: "booyah",
     rule: "Ranked by total Booyah wins from admin-entered match results.",
     emptyAllTime:
-      "No Booyah wins have been recorded yet. Standings appear once an admin settles a match.",
+      "No one has claimed the top spot yet. Be the first to go up — standings appear once an admin settles a match.",
     icon: Flame,
   },
   {
@@ -42,7 +42,8 @@ export const LEADERBOARD_SECTIONS: LeaderboardSectionConfig[] = [
     unit: "referrals",
     unitSingular: "referral",
     rule: "Ranked by approved referrals only. Pending and flagged referrals never count.",
-    emptyAllTime: "No approved referrals yet. They show up here once a referral is approved.",
+    emptyAllTime:
+      "No one has claimed the top spot yet. Be the first to go up — approved referrals appear here once an admin approves one.",
     icon: UserPlus,
   },
 ];

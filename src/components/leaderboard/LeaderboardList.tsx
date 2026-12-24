@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import type { LeaderboardPlayer } from "@/lib/leaderboard.functions";
@@ -19,13 +19,16 @@ function RevealRow({
   const ref = useRef<HTMLLIElement>(null);
   const [shown, setShown] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = ref.current;
     if (!node) return;
-    if (
-      typeof IntersectionObserver === "undefined" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || typeof IntersectionObserver === "undefined") {
+      setShown(true);
+      return;
+    }
+    const rect = node.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
       setShown(true);
       return;
     }
@@ -87,8 +90,8 @@ export function LeaderboardList({
       aria-label={`${sectionLabel} ranks ${startRank} to ${MAX_RANKED_PLAYERS}`}
       className="space-y-3"
     >
-      <div className="flex items-baseline justify-between gap-3 px-1">
-        <h2 className="font-display text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
+      <div className="glass-panel flex items-baseline justify-between gap-3 rounded-lg px-3 py-2">
+        <h2 className="font-display text-xs font-bold uppercase tracking-[0.2em] text-foreground">
           Ranks {startRank}–{MAX_RANKED_PLAYERS}
         </h2>
         <p className="text-xs font-semibold tabular-nums text-muted-foreground" aria-live="polite">

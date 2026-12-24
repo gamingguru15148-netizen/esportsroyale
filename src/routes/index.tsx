@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
   beforeLoad: () => {
-    throw redirect({ to: "/auth" });
+    throw redirect({ to: import.meta.env.DEV ? "/leaderboard-preview" : "/auth" });
   },
   head: () => ({
     meta: [

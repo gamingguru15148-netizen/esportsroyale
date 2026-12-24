@@ -26,7 +26,7 @@ export function LeaderboardBoard({
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-xs leading-relaxed text-muted-foreground sm:max-w-lg">
+        <p className="glass-panel rounded-lg px-3 py-2 text-xs leading-relaxed text-foreground sm:max-w-lg">
           {section.rule}
           {period === "weekly" ? " Week resets Monday 00:00 UTC." : ""}
         </p>
@@ -64,11 +64,11 @@ export function LeaderboardBoard({
         >
           <Icon className="h-8 w-8 text-primary" aria-hidden="true" />
           <p className="font-display text-base font-bold text-foreground">
-            No {section.noun} {period === "weekly" ? "this week" : "yet"}
+            No one is on top yet
           </p>
           <p className="max-w-sm text-sm text-muted-foreground">
             {period === "weekly"
-              ? `Nothing has settled since Monday. Switch to All-time to see the full standings for ${section.noun}.`
+              ? "Nothing has settled since Monday. Play your next match and be the first to go up — or check All-time for the full standings."
               : section.emptyAllTime}
           </p>
         </div>
@@ -140,10 +140,10 @@ export function LeaderboardErrorState({ onRetry }: { onRetry: () => void }) {
       role="alert"
     >
       <p className="font-display text-base font-bold text-foreground">
-        Couldn’t load the leaderboard
+        Couldn’t load the leaderboard right now
       </p>
       <p className="max-w-sm text-sm text-muted-foreground">
-        Check your connection and try again — your standings are safe.
+        Something went wrong on our end. Tap retry — your standings are safe.
       </p>
       <button
         type="button"

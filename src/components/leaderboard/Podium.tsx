@@ -69,24 +69,28 @@ export function Podium({
                   className={slot.avatarClass}
                   fallbackClassName="text-sm sm:text-lg"
                 />
-                <p
-                  aria-hidden="true"
-                  className="w-full truncate text-center font-display text-xs font-bold text-foreground sm:text-sm"
-                >
-                  {player.username}
-                </p>
-                <p
-                  aria-hidden="true"
-                  className={cn(
-                    "flex items-baseline justify-center gap-1 font-display font-black tabular-nums",
-                    slot.rank === 1 ? "text-base text-primary sm:text-xl" : "text-sm sm:text-base",
-                  )}
-                >
-                  {player.score.toLocaleString("en-IN")}
-                  <span className="text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">
-                    {player.score === 1 ? unitSingular : unit}
-                  </span>
-                </p>
+                <div className="glass-panel mt-1 flex w-full max-w-[150px] flex-col items-center rounded-lg px-2 py-1">
+                  <p
+                    aria-hidden="true"
+                    className="w-full truncate text-center font-display text-xs font-bold text-foreground sm:text-sm"
+                  >
+                    {player.username}
+                  </p>
+                  <p
+                    aria-hidden="true"
+                    className={cn(
+                      "flex items-baseline justify-center gap-1 font-display font-black tabular-nums",
+                      slot.rank === 1
+                        ? "text-base text-primary sm:text-xl"
+                        : "text-sm text-foreground sm:text-base",
+                    )}
+                  >
+                    {player.score.toLocaleString("en-IN")}
+                    <span className="text-xs font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                      {player.score === 1 ? unitSingular : unit}
+                    </span>
+                  </p>
+                </div>
               </div>
 
               <div
