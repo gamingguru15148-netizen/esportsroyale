@@ -5,6 +5,7 @@ import {
   Banknote,
   Image as ImageIcon,
   ListChecks,
+  ListOrdered,
   Medal,
   Settings,
   Swords,
@@ -58,6 +59,13 @@ const SECTIONS = [
     description: "Create, edit and delete tournaments.",
     icon: Trophy,
     accent: "#ffd000",
+  },
+  {
+    to: "/admin/leagues",
+    title: "Leagues",
+    description: "Create leagues and arrange their tournaments.",
+    icon: ListOrdered,
+    accent: "#4ade80",
   },
   {
     to: "/admin/challenges",

@@ -23,6 +23,7 @@ import { Route as AdminTasksRouteImport } from './routes/admin/tasks'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminResultsRouteImport } from './routes/admin/results'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminLeaguesRouteImport } from './routes/admin/leagues'
 import { Route as AdminDepositsRouteImport } from './routes/admin/deposits'
 import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
 import { Route as AdminCodesRouteImport } from './routes/admin/codes'
@@ -108,6 +109,11 @@ const AdminResultsRoute = AdminResultsRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin/login',
   path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLeaguesRoute = AdminLeaguesRouteImport.update({
+  id: '/admin/leagues',
+  path: '/admin/leagues',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminDepositsRoute = AdminDepositsRouteImport.update({
@@ -220,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/admin/codes': typeof AdminCodesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/deposits': typeof AdminDepositsRoute
+  '/admin/leagues': typeof AdminLeaguesRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/results': typeof AdminResultsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -252,6 +259,7 @@ export interface FileRoutesByTo {
   '/admin/codes': typeof AdminCodesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/deposits': typeof AdminDepositsRoute
+  '/admin/leagues': typeof AdminLeaguesRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/results': typeof AdminResultsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -286,6 +294,7 @@ export interface FileRoutesById {
   '/admin/codes': typeof AdminCodesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/deposits': typeof AdminDepositsRoute
+  '/admin/leagues': typeof AdminLeaguesRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/results': typeof AdminResultsRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -320,6 +329,7 @@ export interface FileRouteTypes {
     | '/admin/codes'
     | '/admin/dashboard'
     | '/admin/deposits'
+    | '/admin/leagues'
     | '/admin/login'
     | '/admin/results'
     | '/admin/settings'
@@ -352,6 +362,7 @@ export interface FileRouteTypes {
     | '/admin/codes'
     | '/admin/dashboard'
     | '/admin/deposits'
+    | '/admin/leagues'
     | '/admin/login'
     | '/admin/results'
     | '/admin/settings'
@@ -385,6 +396,7 @@ export interface FileRouteTypes {
     | '/admin/codes'
     | '/admin/dashboard'
     | '/admin/deposits'
+    | '/admin/leagues'
     | '/admin/login'
     | '/admin/results'
     | '/admin/settings'
@@ -412,6 +424,7 @@ export interface RootRouteChildren {
   AdminCodesRoute: typeof AdminCodesRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
   AdminDepositsRoute: typeof AdminDepositsRoute
+  AdminLeaguesRoute: typeof AdminLeaguesRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminResultsRoute: typeof AdminResultsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
@@ -520,6 +533,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/leagues': {
+      id: '/admin/leagues'
+      path: '/admin/leagues'
+      fullPath: '/admin/leagues'
+      preLoaderRoute: typeof AdminLeaguesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/deposits': {
@@ -688,6 +708,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminCodesRoute: AdminCodesRoute,
   AdminDashboardRoute: AdminDashboardRoute,
   AdminDepositsRoute: AdminDepositsRoute,
+  AdminLeaguesRoute: AdminLeaguesRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminResultsRoute: AdminResultsRoute,
   AdminSettingsRoute: AdminSettingsRoute,

@@ -353,6 +353,71 @@ export type Database = {
         };
         Relationships: [];
       };
+      league_tournaments: {
+        Row: {
+          created_at: string;
+          league_id: string;
+          position: number;
+          tournament_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          league_id: string;
+          position: number;
+          tournament_id: string;
+        };
+        Update: {
+          created_at?: string;
+          league_id?: string;
+          position?: number;
+          tournament_id?: string;
+        };
+        Relationships: [];
+      };
+      leagues: {
+        Row: {
+          banner_image_url: string | null;
+          created_at: string;
+          description: string | null;
+          end_date: string;
+          entry_rule: string;
+          id: string;
+          name: string;
+          prize_pool: number;
+          season: string;
+          start_date: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          banner_image_url?: string | null;
+          created_at?: string;
+          description?: string | null;
+          end_date: string;
+          entry_rule: string;
+          id?: string;
+          name: string;
+          prize_pool?: number;
+          season: string;
+          start_date: string;
+          updated_at?: string;
+        };
+        Update: {
+          banner_image_url?: string | null;
+          created_at?: string;
+          description?: string | null;
+          end_date?: string;
+          entry_rule?: string;
+          id?: string;
+          name?: string;
+          prize_pool?: number;
+          season?: string;
+          start_date?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       notifications: {
         Row: {
           body: string | null;
@@ -1095,6 +1160,30 @@ export type Database = {
           _idempotency_key: string;
           _user_id: string;
         };
+        Returns: Json;
+      };
+      delete_league_admin: {
+        Args: { _admin_id: string; _league_id: string };
+        Returns: Json;
+      };
+      save_league_admin: {
+        Args: {
+          _admin_id: string;
+          _banner_image_url: string | null;
+          _description: string | null;
+          _end_date: string;
+          _entry_rule: string;
+          _league_id: string | null;
+          _name: string;
+          _prize_pool: number;
+          _season: string;
+          _start_date: string;
+          _tournament_ids: string[];
+        };
+        Returns: Json;
+      };
+      set_league_tournaments_admin: {
+        Args: { _admin_id: string; _league_id: string; _tournament_ids: string[] };
         Returns: Json;
       };
       save_challenge_room: {

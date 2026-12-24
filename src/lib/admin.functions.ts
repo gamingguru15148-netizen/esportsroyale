@@ -668,6 +668,8 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       flagged,
       rooms,
       banners,
+      leagues,
+      leagueTournaments,
     ] = await Promise.all([
       supabaseAdmin
         .from("profiles")
@@ -722,6 +724,16 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         .select("*")
         .order("display_order", { ascending: true })
         .order("created_at", { ascending: true }),
+      supabaseAdmin
+        .from("leagues")
+        .select("*")
+        .order("start_date", { ascending: false })
+        .limit(100),
+      supabaseAdmin
+        .from("league_tournaments")
+        .select("league_id, tournament_id, position, created_at")
+        .order("position", { ascending: true })
+        .limit(2000),
     ]);
 
     const failed = [
@@ -761,6 +773,9 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       claims: claims.data ?? [],
       flagged: flagged.data ?? [],
       banners: banners.error ? [] : (banners.data ?? []),
+      leagues: leagues.error ? [] : (leagues.data ?? []),
+      league_tournaments: leagueTournaments.error ? [] : (leagueTournaments.data ?? []),
+      leaguesReady: !leagues.error && !leagueTournaments.error,
     };
   });
 
