@@ -7,7 +7,7 @@ import { useSession, useProfile, useAssetUrl, useTaskProofUrl } from "@/hooks/us
 import { submitTask } from "@/lib/app.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CoinAmount } from "@/components/CoinIcon";
+import { TaskCard } from "@/components/TaskCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/format";
 import { ExternalLink, ImagePlus, RefreshCw, X } from "lucide-react";
@@ -18,7 +18,10 @@ export const Route = createFileRoute("/_authenticated/tasks")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Tasks — Esports Royale" },
-      { name: "description", content: "Complete simple tasks and earn Royal Coins once an admin approves your proof." },
+      {
+        name: "description",
+        content: "Complete simple tasks and earn Royal Coins once an admin approves your proof.",
+      },
       { property: "og:title", content: "Tasks — Esports Royale" },
       { property: "og:description", content: "Complete tasks, earn Royal Coins." },
     ],
@@ -32,8 +35,14 @@ function ExampleSubmission({ path }: { path: string }) {
   if (!url) return null;
   return (
     <div className="mt-3">
-      <p className="font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Example submission</p>
-      <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1 block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <p className="font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+        Example submission
+      </p>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="mt-1 block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
         <img
           src={url}
           alt="Example of an accepted task submission"
@@ -41,7 +50,9 @@ function ExampleSubmission({ path }: { path: string }) {
           className={`rounded-lg border border-black object-cover shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 ${open ? "max-h-[70vh] w-full object-contain" : "h-24 w-24"}`}
         />
       </button>
-      <p className="mt-1 text-[11px] text-muted-foreground">Tap the image to {open ? "shrink" : "enlarge"}.</p>
+      <p className="mt-1 text-[11px] text-muted-foreground">
+        Tap the image to {open ? "shrink" : "enlarge"}.
+      </p>
     </div>
   );
 }
@@ -49,7 +60,9 @@ function ExampleSubmission({ path }: { path: string }) {
 function ProofThumb({ path }: { path: string }) {
   const { data: url } = useTaskProofUrl(path);
   if (!url) return null;
-  return <img src={url} alt="Your submitted screenshot" className="h-10 w-10 rounded-md object-cover" />;
+  return (
+    <img src={url} alt="Your submitted screenshot" className="h-10 w-10 rounded-md object-cover" />
+  );
 }
 
 function TasksPage() {
@@ -138,15 +151,26 @@ function TasksPage() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">Bounty Board</p>
+        <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+          Bounty Board
+        </p>
         <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Tasks</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Finish a task, submit proof, earn Royal Coins on approval.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Finish a task, submit proof, earn Royal Coins on approval.
+        </p>
       </div>
 
-      {tasks.isLoading && <><Skeleton className="h-44 w-full" /><Skeleton className="h-44 w-full" /></>}
+      {tasks.isLoading && (
+        <>
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-14 w-full" />
+        </>
+      )}
       {tasks.isError && (
         <div className="glass-panel space-y-3 rounded-xl p-6 text-center">
-          <p className="text-sm text-muted-foreground">Couldn't load tasks. Check your connection.</p>
+          <p className="text-sm text-muted-foreground">
+            Couldn't load tasks. Check your connection.
+          </p>
           <Button variant="outline" size="sm" onClick={() => tasks.refetch()}>
             <RefreshCw className="h-4 w-4" /> Retry
           </Button>
@@ -158,117 +182,121 @@ function TasksPage() {
         </p>
       )}
 
-      {tasks.data?.map((task) => {
-        const status = submittedIds.get(task.id);
-        const steps = (task.steps ?? "")
-          .split("\n")
-          .map((s) => s.replace(/^\s*\d+[.)]\s*/, "").trim())
-          .filter(Boolean);
-        const file = files[task.id];
-        return (
-          <article key={task.id} className="glass-panel rounded-xl p-4">
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="font-display text-base font-bold">{task.title}</h2>
-              <div className="flex shrink-0 items-center gap-1.5">
-                <CoinAmount value={task.reward_coins} className="text-accent" />
-              </div>
-            </div>
+      <div className="space-y-2">
+        {tasks.data?.map((task) => {
+          const status = submittedIds.get(task.id);
+          const steps = (task.steps ?? "")
+            .split("\n")
+            .map((s) => s.replace(/^\s*\d+[.)]\s*/, "").trim())
+            .filter(Boolean);
+          const file = files[task.id];
+          return (
+            <TaskCard key={task.id} title={task.title} reward={task.reward_coins}>
+              {steps.length > 0 ? (
+                <ol className="space-y-2">
+                  {steps.map((step, i) => (
+                    <li key={i} className="flex gap-2.5 text-sm text-muted-foreground">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-black bg-primary font-display text-[11px] font-bold text-primary-foreground tabular-nums">
+                        {i + 1}
+                      </span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                task.description && (
+                  <p className="text-sm text-muted-foreground">{task.description}</p>
+                )
+              )}
 
-            {steps.length > 0 ? (
-              <ol className="mt-3 space-y-2">
-                {steps.map((step, i) => (
-                  <li key={i} className="flex gap-2.5 text-sm text-muted-foreground">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-black bg-primary font-display text-[11px] font-bold text-primary-foreground tabular-nums">
-                      {i + 1}
-                    </span>
-                    <span>{step}</span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              task.description && (
-                <p className="mt-2 text-sm text-muted-foreground">{task.description}</p>
-              )
-            )}
+              {task.link && (
+                <Button variant="glow" className="mt-3 w-full" asChild>
+                  <a href={task.link} target="_blank" rel="noopener noreferrer">
+                    Open Task <ExternalLink className="ml-1 h-4 w-4" />
+                  </a>
+                </Button>
+              )}
 
-            {task.link && (
-              <Button variant="glow" className="mt-3 w-full" asChild>
-                <a href={task.link} target="_blank" rel="noopener noreferrer">
-                  Open Task <ExternalLink className="ml-1 h-4 w-4" />
-                </a>
-              </Button>
-            )}
+              {task.example_image_path && <ExampleSubmission path={task.example_image_path} />}
 
-            {task.example_image_path && <ExampleSubmission path={task.example_image_path} />}
-
-            {status ? (
-              <p className="mt-3 flex min-h-11 items-center justify-center rounded-lg border border-black bg-muted px-3 font-display text-xs font-bold uppercase tracking-wider text-muted-foreground ring-1 ring-inset ring-[#65AFFF]/25">
-                Submission {status}
-              </p>
-            ) : (
-              <div className="mt-3 space-y-2">
-                <input
-                  ref={(el) => {
-                    inputs.current[task.id] = el;
-                  }}
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) setFiles((prev) => ({ ...prev, [task.id]: f }));
-                  }}
-                />
-                {file ? (
-                  <div className="flex items-center gap-2 rounded-lg border border-black bg-muted p-2 ring-1 ring-inset ring-[#65AFFF]/25">
-                    <img
-                      src={URL.createObjectURL(file)}
-                      alt="Selected screenshot preview"
-                      className="h-12 w-12 rounded-md object-cover"
-                    />
-                    <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{file.name}</span>
+              {status ? (
+                <p className="mt-3 flex min-h-11 items-center justify-center rounded-lg border border-black bg-muted px-3 font-display text-xs font-bold uppercase tracking-wider text-muted-foreground ring-1 ring-inset ring-[#65AFFF]/25">
+                  Submission {status}
+                </p>
+              ) : (
+                <div className="mt-3 space-y-2">
+                  <input
+                    ref={(el) => {
+                      inputs.current[task.id] = el;
+                    }}
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) setFiles((prev) => ({ ...prev, [task.id]: f }));
+                    }}
+                  />
+                  {file ? (
+                    <div className="flex items-center gap-2 rounded-lg border border-black bg-muted p-2 ring-1 ring-inset ring-[#65AFFF]/25">
+                      <img
+                        src={URL.createObjectURL(file)}
+                        alt="Selected screenshot preview"
+                        className="h-12 w-12 rounded-md object-cover"
+                      />
+                      <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
+                        {file.name}
+                      </span>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label="Remove screenshot"
+                        onClick={() =>
+                          setFiles((prev) => {
+                            const next = { ...prev };
+                            delete next[task.id];
+                            return next;
+                          })
+                        }
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ) : (
                     <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label="Remove screenshot"
-                      onClick={() =>
-                        setFiles((prev) => {
-                          const next = { ...prev };
-                          delete next[task.id];
-                          return next;
-                        })
-                      }
+                      variant="outline"
+                      className="w-full"
+                      onClick={() => inputs.current[task.id]?.click()}
                     >
-                      <X className="h-4 w-4" />
+                      <ImagePlus className="mr-1 h-4 w-4" /> Upload Screenshot
+                    </Button>
+                  )}
+                  <div className="flex gap-2">
+                    <Input
+                      placeholder="Proof note (username, ID…) — optional with screenshot"
+                      value={proofs[task.id] ?? ""}
+                      onChange={(e) => setProofs((p) => ({ ...p, [task.id]: e.target.value }))}
+                    />
+                    <Button
+                      variant="glow"
+                      className="shrink-0"
+                      disabled={busy === task.id}
+                      onClick={() => onSubmit(task.id)}
+                    >
+                      {busy === task.id ? "…" : "Submit Proof"}
                     </Button>
                   </div>
-                ) : (
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => inputs.current[task.id]?.click()}
-                  >
-                    <ImagePlus className="mr-1 h-4 w-4" /> Upload Screenshot
-                  </Button>
-                )}
-                <div className="flex gap-2">
-                  <Input
-                    placeholder="Proof note (username, ID…) — optional with screenshot"
-                    value={proofs[task.id] ?? ""}
-                    onChange={(e) => setProofs((p) => ({ ...p, [task.id]: e.target.value }))}
-                  />
-                  <Button variant="glow" className="shrink-0" disabled={busy === task.id} onClick={() => onSubmit(task.id)}>
-                    {busy === task.id ? "…" : "Submit Proof"}
-                  </Button>
                 </div>
-              </div>
-            )}
-          </article>
-        );
-      })}
+              )}
+            </TaskCard>
+          );
+        })}
+      </div>
 
       <section className="space-y-2 pt-2">
-        <h2 className="font-display text-sm font-bold uppercase tracking-wider">Your Submissions</h2>
+        <h2 className="font-display text-sm font-bold uppercase tracking-wider">
+          Your Submissions
+        </h2>
         {submissions.isLoading && <Skeleton className="h-16 w-full" />}
         {submissions.isError && (
           <div className="glass-panel flex items-center justify-between gap-3 rounded-xl p-4">
@@ -286,7 +314,10 @@ function TasksPage() {
         {submissions.data?.map((s) => {
           const t = s.tasks as unknown as { title: string; reward_coins: number } | null;
           return (
-            <div key={s.id} className="glass-panel flex items-center justify-between gap-3 rounded-xl p-3">
+            <div
+              key={s.id}
+              className="glass-panel flex items-center justify-between gap-3 rounded-xl p-3"
+            >
               <div className="flex min-w-0 items-center gap-2">
                 {s.proof_image_path && <ProofThumb path={s.proof_image_path} />}
                 <div className="min-w-0">

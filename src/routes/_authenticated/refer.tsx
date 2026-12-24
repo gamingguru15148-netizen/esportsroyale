@@ -17,9 +17,16 @@ export const Route = createFileRoute("/_authenticated/refer")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Refer & Earn — Esports Royale" },
-      { name: "description", content: "Share your referral link — you and your friend both earn Royal Coins on their first deposit." },
+      {
+        name: "description",
+        content:
+          "Share your referral link — you and your friend both earn Royal Coins on their first deposit.",
+      },
       { property: "og:title", content: "Refer & Earn — Esports Royale" },
-      { property: "og:description", content: "Both of you earn Royal Coins on their first deposit." },
+      {
+        property: "og:description",
+        content: "Both of you earn Royal Coins on their first deposit.",
+      },
     ],
   }),
   component: ReferPage,
@@ -37,7 +44,9 @@ function ReferPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("referrals")
-        .select("id, status, created_at, rewarded_at, profiles!referrals_referred_id_fkey(username)")
+        .select(
+          "id, status, created_at, rewarded_at, profiles!referrals_referred_id_fkey(username)",
+        )
         .eq("referrer_id", userId!)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -104,7 +113,9 @@ function ReferPage() {
       <div className="grid grid-cols-2 gap-3">
         <div className="glass-panel rounded-xl p-4 text-center">
           <UserPlus className="mx-auto h-5 w-5 text-primary" />
-          <p className="mt-2 font-display text-xl font-bold tabular-nums">{referrals.data?.length ?? 0}</p>
+          <p className="mt-2 font-display text-xl font-bold tabular-nums">
+            {referrals.data?.length ?? 0}
+          </p>
           <p className="text-xs text-muted-foreground">Friends registered</p>
         </div>
         <div className="glass-panel rounded-xl p-4 text-center">
@@ -123,7 +134,10 @@ function ReferPage() {
         {referrals.data?.map((r) => {
           const friend = r.profiles as unknown as { username: string } | null;
           return (
-            <div key={r.id} className="glass-panel flex items-center justify-between gap-3 rounded-xl p-3">
+            <div
+              key={r.id}
+              className="glass-panel flex flex-col gap-2 rounded-xl p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+            >
               <div className="min-w-0">
                 <p className="truncate font-display font-bold">{friend?.username ?? "Player"}</p>
                 <p className="text-xs text-muted-foreground tabular-nums">
@@ -131,7 +145,7 @@ function ReferPage() {
                 </p>
               </div>
               <span
-                className={`shrink-0 rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 ${
+                className={`w-fit shrink-0 self-start rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 sm:self-auto ${
                   r.status === "rewarded"
                     ? "bg-primary text-primary-foreground"
                     : "bg-secondary text-muted-foreground"
@@ -140,7 +154,7 @@ function ReferPage() {
                 {r.status === "rewarded" ? (
                   <CoinAmount value={bonus} signed iconClassName="h-3 w-3" />
                 ) : (
-                  `Awaiting ${royalCoinsLabel(10)} deposit`
+                  "Awaiting deposit"
                 )}
               </span>
             </div>

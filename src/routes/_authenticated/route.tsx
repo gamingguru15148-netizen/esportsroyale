@@ -1,4 +1,5 @@
-import { createFileRoute, Outlet, redirect, Link, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Gamepad2, Trophy, Users, ListChecks, Wallet, User } from "lucide-react";
 import { BackButton } from "@/components/BackButton";
@@ -10,8 +11,7 @@ export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();
-    if (error || !data.user) throw redirect({ to: "/auth" });
-    return { user: data.user };
+    return { user: error ? null : data.user };
   },
   component: AppLayout,
 });
@@ -28,6 +28,14 @@ const navItems = [
 function AppLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { data: profile } = useProfile();
+  const { user } = Route.useRouteContext();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!user) navigate({ to: "/auth", replace: true });
+  }, [user, navigate]);
+
+  if (!user) return null;
 
   return (
     <div className="relative min-h-screen bg-background">
@@ -36,7 +44,10 @@ function AppLayout() {
       <header className="relative border-b border-black bg-muted/80 backdrop-blur">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3">
           <BackButton />
-          <Link to="/play" className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+          <Link
+            to="/play"
+            className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+          >
             <BrandLogo className="h-8 w-8" />
             <span className="font-display text-sm font-black uppercase tracking-[0.16em] text-foreground">
               Esports Royale
@@ -46,6 +57,13 @@ function AppLayout() {
             <span className="hidden rounded-full border border-black bg-card px-3 py-1 font-display text-[10px] font-bold uppercase tracking-[0.2em] text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 sm:inline-flex">
               Live Lobby
             </span>
+            <Link
+              to="/wallet"
+              aria-label="Open wallet"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-black bg-card text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
+            >
+              <Wallet className="h-5 w-5" />
+            </Link>
             <Link
               to="/profile"
               aria-label="Open profile"
@@ -79,7 +97,10 @@ function AppLayout() {
                 }`}
               >
                 {active && (
-                  <span className="absolute inset-x-4 top-0 h-0.5 rounded-b bg-primary" aria-hidden="true" />
+                  <span
+                    className="absolute inset-x-4 top-0 h-0.5 rounded-b bg-primary"
+                    aria-hidden="true"
+                  />
                 )}
                 <item.icon className="h-5 w-5" />
                 {item.label}
