@@ -1,85 +1,111 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireAppSession as requireSupabaseAuth } from "./session.functions";
+import {
+  APPROVED_REFERRAL_STATUSES,
+  buildLeaderboardRankings,
+  type LeaderboardPeriod,
+  type LeaderboardSection,
+  type ReferralRecord,
+  type ResultRecord,
+} from "./leaderboard-ranking";
 
-export type LeaderRow = {
+export type LeaderboardPlayer = {
   userId: string;
   username: string;
   avatarUrl: string | null;
-  value: number;
-  reward: number;
-  totalPoints: number;
-  totalWins: number;
-  totalKills: number;
-  totalBooyahs: number;
+  score: number;
 };
+
+export type LeaderboardData = Record<
+  LeaderboardSection,
+  Record<LeaderboardPeriod, LeaderboardPlayer[]>
+>;
+
+const FETCH_PAGE_SIZE = 1000;
+const PROFILE_CHUNK_SIZE = 200;
 
 export const getLeaderboard = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async () => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const [{ data: stats }, { data: referrals }, { data: profiles }, { data: rewards }] =
-      await Promise.all([
-        supabaseAdmin
-          .from("player_stats")
-          .select("user_id, total_points, total_wins, total_kills, total_booyahs")
-          .order("total_points", { ascending: false })
-          .order("total_wins", { ascending: false })
-          .order("total_kills", { ascending: false })
-          .limit(20),
-        supabaseAdmin.from("referrals").select("referrer_id, status"),
-        supabaseAdmin.from("profiles").select("id, username, avatar_url"),
-        supabaseAdmin.from("leaderboard_rewards").select("board, rank, reward_coins"),
-      ]);
-
-    const nameOf = new Map(
-      (profiles ?? []).map((p) => [
-        p.id,
-        { username: p.username, avatarUrl: p.avatar_url ?? null },
-      ]),
-    );
-    const rewardOf = (board: string, rank: number) =>
-      (rewards ?? []).find((r) => r.board === board && r.rank === rank)?.reward_coins ?? 0;
-
-    const players: LeaderRow[] = (stats ?? [])
-      .filter(
-        (row) =>
-          row.total_points > 0 || row.total_wins > 0 || row.total_kills > 0 || row.total_booyahs > 0,
-      )
-      .slice(0, 20)
-      .map((row, index) => ({
-        userId: row.user_id,
-        username: nameOf.get(row.user_id)?.username ?? "Player",
-        avatarUrl: nameOf.get(row.user_id)?.avatarUrl ?? null,
-        value: row.total_points,
-        reward: rewardOf("players", index + 1),
-        totalPoints: row.total_points,
-        totalWins: row.total_wins,
-        totalKills: row.total_kills,
-        totalBooyahs: row.total_booyahs,
-      }));
-
-    const referrerTotals = new Map<string, number>();
-    for (const r of referrals ?? []) {
-      if (r.status !== "rewarded") continue;
-      referrerTotals.set(r.referrer_id, (referrerTotals.get(r.referrer_id) ?? 0) + 1);
+    const results: ResultRecord[] = [];
+    for (let from = 0; ; from += FETCH_PAGE_SIZE) {
+      const { data, error } = await supabaseAdmin
+        .from("tournament_entries")
+        .select("user_id, kills, booyah, result_saved_at")
+        .eq("result_recorded", true)
+        .order("id", { ascending: true })
+        .range(from, from + FETCH_PAGE_SIZE - 1);
+      if (error) throw new Error(`Could not load match results: ${error.message}`);
+      for (const row of data ?? []) {
+        results.push({
+          userId: row.user_id,
+          kills: row.kills ?? 0,
+          booyah: Boolean(row.booyah),
+          savedAt: row.result_saved_at,
+        });
+      }
+      if (!data || data.length < FETCH_PAGE_SIZE) break;
     }
 
-    const referrers: LeaderRow[] = [...referrerTotals.entries()]
-      .filter(([, value]) => value > 0)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 20)
-      .map(([userId, value], index) => ({
-        userId,
-        username: nameOf.get(userId)?.username ?? "Player",
-        avatarUrl: nameOf.get(userId)?.avatarUrl ?? null,
-        value,
-        reward: rewardOf("referrers", index + 1),
-        totalPoints: 0,
-        totalWins: 0,
-        totalKills: 0,
-        totalBooyahs: 0,
-      }));
+    const referrals: ReferralRecord[] = [];
+    for (let from = 0; ; from += FETCH_PAGE_SIZE) {
+      const { data, error } = await supabaseAdmin
+        .from("referrals")
+        .select("referrer_id, status, rewarded_at, created_at")
+        .in("status", [...APPROVED_REFERRAL_STATUSES])
+        .order("id", { ascending: true })
+        .range(from, from + FETCH_PAGE_SIZE - 1);
+      if (error) throw new Error(`Could not load referrals: ${error.message}`);
+      for (const row of data ?? []) {
+        referrals.push({
+          referrerId: row.referrer_id,
+          status: row.status,
+          rewardedAt: row.rewarded_at,
+          createdAt: row.created_at,
+        });
+      }
+      if (!data || data.length < FETCH_PAGE_SIZE) break;
+    }
 
-    return { players, referrers };
+    const rankings = buildLeaderboardRankings({ results, referrals });
+
+    const userIds = [
+      ...new Set(
+        Object.values(rankings).flatMap((periods) =>
+          Object.values(periods).flatMap((rows) => rows.map((row) => row.userId)),
+        ),
+      ),
+    ];
+    const profiles = new Map<string, { username: string; avatarUrl: string | null }>();
+    for (let i = 0; i < userIds.length; i += PROFILE_CHUNK_SIZE) {
+      const { data, error } = await supabaseAdmin
+        .from("profiles")
+        .select("id, username, avatar_url")
+        .in("id", userIds.slice(i, i + PROFILE_CHUNK_SIZE));
+      if (error) throw new Error(`Could not load player profiles: ${error.message}`);
+      for (const profile of data ?? []) {
+        profiles.set(profile.id, {
+          username: profile.username ?? "Player",
+          avatarUrl: profile.avatar_url ?? null,
+        });
+      }
+    }
+
+    const sections: LeaderboardSection[] = ["kills", "booyah", "refers"];
+    const periods: LeaderboardPeriod[] = ["weekly", "allTime"];
+    const data = {} as LeaderboardData;
+    for (const section of sections) {
+      data[section] = {} as Record<LeaderboardPeriod, LeaderboardPlayer[]>;
+      for (const period of periods) {
+        data[section][period] = rankings[section][period].map((row) => ({
+          userId: row.userId,
+          username: profiles.get(row.userId)?.username ?? "Player",
+          avatarUrl: profiles.get(row.userId)?.avatarUrl ?? null,
+          score: row.score,
+        }));
+      }
+    }
+    return data;
   });

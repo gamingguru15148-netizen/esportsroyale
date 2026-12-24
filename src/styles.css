@@ -154,6 +154,13 @@
   --shadow-glow: 0 2px 8px rgba(0, 0, 0, 0.35);
   --rim-highlight: inset 0 0 0 1px rgba(101, 175, 255, 0.25);
   --text-shadow-crisp: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 1px #000000;
+
+  /* Leaderboard podium */
+  --podium-gold: linear-gradient(180deg, #fff0a8 0%, #ffd000 44%, #c98f00 100%);
+  --podium-silver: linear-gradient(180deg, #f2fbff 0%, #9fd3ff 44%, #3d8fd6 100%);
+  --podium-bronze: linear-gradient(180deg, #ffe4c4 0%, #f0a253 44%, #b3631f 100%);
+  --podium-silver-ring: #9fd3ff;
+  --podium-bronze-ring: #f0a253;
 }
 
 .dark {
@@ -202,6 +209,130 @@
 
   background-color: var(--background);
   color: var(--foreground);
+}
+
+@keyframes leaderboard-board-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes podium-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes podium-player-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes podium-rank-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.leaderboard-board-enter {
+  animation: leaderboard-board-in 280ms ease-out both;
+}
+
+.podium-stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.podium-stage::before {
+  content: "";
+  position: absolute;
+  inset: -12% 4% 10%;
+  z-index: -1;
+  background: radial-gradient(60% 70% at 50% 100%, rgba(255, 208, 0, 0.28), transparent 72%);
+  pointer-events: none;
+}
+
+.podium-player {
+  animation: podium-player-in 360ms ease-out both;
+  animation-delay: calc(var(--rise-delay, 0ms) + 80ms);
+}
+
+.podium-bar {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-secondary);
+}
+
+.podium-bar-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom center;
+  animation: podium-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+.podium-bar-rank {
+  animation: podium-rank-in 220ms ease-out both;
+  animation-delay: calc(var(--rise-delay, 0ms) + 460ms);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.podium-fill-gold {
+  background-image: var(--podium-gold);
+}
+
+.podium-fill-silver {
+  background-image: var(--podium-silver);
+}
+
+.podium-fill-bronze {
+  background-image: var(--podium-bronze);
+}
+
+.reveal-row {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 320ms ease-out,
+    transform 320ms ease-out;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-row.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaderboard-board-enter,
+  .podium-player,
+  .podium-bar-fill,
+  .podium-bar-rank {
+    animation: none;
+  }
+
+  .reveal-row {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 @keyframes challenge-step-in {
