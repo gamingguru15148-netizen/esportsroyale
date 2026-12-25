@@ -20,6 +20,7 @@ import { Route as AdminWithdrawalsRouteImport } from './routes/admin/withdrawals
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as AdminTournamentsRouteImport } from './routes/admin/tournaments'
 import { Route as AdminTasksRouteImport } from './routes/admin/tasks'
+import { Route as AdminSocialLinksRouteImport } from './routes/admin/social-links'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminResultsRouteImport } from './routes/admin/results'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
@@ -94,6 +95,11 @@ const AdminTournamentsRoute = AdminTournamentsRouteImport.update({
 const AdminTasksRoute = AdminTasksRouteImport.update({
   id: '/admin/tasks',
   path: '/admin/tasks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminSocialLinksRoute = AdminSocialLinksRouteImport.update({
+  id: '/admin/social-links',
+  path: '/admin/social-links',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
@@ -230,6 +236,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/admin/results': typeof AdminResultsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/social-links': typeof AdminSocialLinksRoute
   '/admin/tasks': typeof AdminTasksRoute
   '/admin/tournaments': typeof AdminTournamentsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -263,6 +270,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/admin/results': typeof AdminResultsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/social-links': typeof AdminSocialLinksRoute
   '/admin/tasks': typeof AdminTasksRoute
   '/admin/tournaments': typeof AdminTournamentsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -298,6 +306,7 @@ export interface FileRoutesById {
   '/admin/login': typeof AdminLoginRoute
   '/admin/results': typeof AdminResultsRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/social-links': typeof AdminSocialLinksRoute
   '/admin/tasks': typeof AdminTasksRoute
   '/admin/tournaments': typeof AdminTournamentsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -333,6 +342,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/results'
     | '/admin/settings'
+    | '/admin/social-links'
     | '/admin/tasks'
     | '/admin/tournaments'
     | '/admin/users'
@@ -366,6 +376,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/results'
     | '/admin/settings'
+    | '/admin/social-links'
     | '/admin/tasks'
     | '/admin/tournaments'
     | '/admin/users'
@@ -400,6 +411,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/results'
     | '/admin/settings'
+    | '/admin/social-links'
     | '/admin/tasks'
     | '/admin/tournaments'
     | '/admin/users'
@@ -428,6 +440,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AdminResultsRoute: typeof AdminResultsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminSocialLinksRoute: typeof AdminSocialLinksRoute
   AdminTasksRoute: typeof AdminTasksRoute
   AdminTournamentsRoute: typeof AdminTournamentsRoute
   AdminUsersRoute: typeof AdminUsersRoute
@@ -512,6 +525,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/tasks'
       fullPath: '/admin/tasks'
       preLoaderRoute: typeof AdminTasksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/social-links': {
+      id: '/admin/social-links'
+      path: '/admin/social-links'
+      fullPath: '/admin/social-links'
+      preLoaderRoute: typeof AdminSocialLinksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/settings': {
@@ -712,6 +732,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AdminResultsRoute: AdminResultsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
+  AdminSocialLinksRoute: AdminSocialLinksRoute,
   AdminTasksRoute: AdminTasksRoute,
   AdminTournamentsRoute: AdminTournamentsRoute,
   AdminUsersRoute: AdminUsersRoute,

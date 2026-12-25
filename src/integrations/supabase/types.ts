@@ -699,6 +699,43 @@ export type Database = {
           },
         ];
       };
+      social_links: {
+        Row: {
+          created_at: string;
+          display_order: number;
+          id: string;
+          is_active: boolean;
+          label: string;
+          platform: string;
+          subtitle: string | null;
+          updated_at: string;
+          url: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          display_order?: number;
+          id?: string;
+          is_active?: boolean;
+          label: string;
+          platform?: string;
+          subtitle?: string | null;
+          updated_at?: string;
+          url: string;
+        };
+        Update: {
+          created_at?: string;
+          display_order?: number;
+          id?: string;
+          is_active?: boolean;
+          label?: string;
+          platform?: string;
+          subtitle?: string | null;
+          updated_at?: string;
+          url?: string;
+        };
+        Relationships: [];
+      };
       result_submissions: {
         Row: {
           created_at: string;
@@ -1184,6 +1221,27 @@ export type Database = {
       };
       set_league_tournaments_admin: {
         Args: { _admin_id: string; _league_id: string; _tournament_ids: string[] };
+        Returns: Json;
+      };
+      save_social_link_admin: {
+        Args: {
+          _admin_id: string;
+          _display_order: number;
+          _is_active: boolean;
+          _label: string;
+          _link_id: string | null;
+          _platform: string;
+          _subtitle: string | null;
+          _url: string;
+        };
+        Returns: Json;
+      };
+      delete_social_link_admin: {
+        Args: { _admin_id: string; _link_id: string };
+        Returns: Json;
+      };
+      set_social_link_order_admin: {
+        Args: { _admin_id: string; _link_ids: string[] };
         Returns: Json;
       };
       save_challenge_room: {

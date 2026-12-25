@@ -8,6 +8,7 @@ import {
   ListOrdered,
   Medal,
   Settings,
+  Share2,
   Swords,
   Ticket,
   Trophy,
@@ -66,6 +67,13 @@ const SECTIONS = [
     description: "Create leagues and arrange their tournaments.",
     icon: ListOrdered,
     accent: "#4ade80",
+  },
+  {
+    to: "/admin/social-links",
+    title: "Social Links",
+    description: "Manage the Connect With Us links on profiles.",
+    icon: Share2,
+    accent: "#38e0ff",
   },
   {
     to: "/admin/challenges",

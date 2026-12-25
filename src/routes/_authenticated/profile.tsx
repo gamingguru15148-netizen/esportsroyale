@@ -15,7 +15,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { CoinAmount } from "@/components/CoinIcon";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { AvatarUploadDialog } from "@/components/AvatarUploadDialog";
-import { FileText, LifeBuoy, LogOut, KeyRound, Cookie, Pencil, Camera } from "lucide-react";
+import { FileText, LifeBuoy, LogOut, KeyRound, Cookie, Pencil, Camera, Share2 } from "lucide-react";
+import { ConnectWithUsSheet } from "@/components/ConnectWithUsSheet";
 import { clearCookieConsent } from "@/lib/cookie-consent";
 import { formatDateOnly } from "@/lib/format";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -34,6 +35,7 @@ function ProfilePage() {
   const [editOpen, setEditOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
+  const [connectOpen, setConnectOpen] = useState(false);
   async function onChangePassword(e: React.FormEvent) {
     e.preventDefault(); if (busy) return;
     const valid = passwordSchema.safeParse(newPassword);
@@ -101,6 +103,7 @@ function ProfilePage() {
       userId={profile?.id ?? null}
       currentAvatarUrl={profile?.avatar_url}
     />
+    <ConnectWithUsSheet open={connectOpen} onOpenChange={setConnectOpen} />
     <section className="glass-panel rounded-xl p-4">
       <div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display text-base font-bold uppercase tracking-wider">Free Fire Details</h2><Button size="sm" variant="outline" onClick={() => setEditOpen(true)} disabled={isLoading}><Pencil /> Edit</Button></div>
       <dl className="grid grid-cols-2 gap-3"><div><dt className="font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Game UID</dt><dd className="break-all font-display font-bold tabular-nums">{profile?.game_uid ?? 'Not added'}</dd></div><div><dt className="font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">In-game name</dt><dd className="break-all font-display font-bold">{profile?.game_name ?? 'Not added'}</dd></div></dl>
@@ -112,6 +115,7 @@ function ProfilePage() {
     </DialogContent></Dialog>
     <div className="glass-panel space-y-1.5 rounded-xl p-2">
       <Button asChild variant="ghost" className="min-h-12 w-full justify-start text-foreground"><Link to="/support"><LifeBuoy /> Support</Link></Button>
+      <Button variant="ghost" className="min-h-12 w-full justify-start text-foreground" onClick={() => setConnectOpen(true)}><Share2 /> Connect With Us</Button>
       <Button asChild variant="ghost" className="min-h-12 w-full justify-start text-foreground"><Link to="/terms"><FileText /> Terms &amp; Conditions</Link></Button>
       <Button asChild variant="ghost" className="min-h-12 w-full justify-start text-foreground"><Link to="/privacy-policy"><FileText /> Privacy Policy</Link></Button>
       <Button variant="ghost" className="min-h-12 w-full justify-start text-foreground" onClick={() => { clearCookieConsent(); toast.success('Choose your cookie preferences below.'); }}><Cookie /> Cookie Preferences</Button>
