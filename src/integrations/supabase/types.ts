@@ -65,6 +65,8 @@ export type Database = {
         Row: {
           announcement: string | null;
           id: number;
+          live_stream_active: boolean;
+          live_stream_url: string | null;
           min_deposit: number;
           min_withdraw: number;
           referral_bonus: number;
@@ -80,6 +82,8 @@ export type Database = {
         Insert: {
           announcement?: string | null;
           id?: number;
+          live_stream_active?: boolean;
+          live_stream_url?: string | null;
           min_deposit?: number;
           min_withdraw?: number;
           referral_bonus?: number;
@@ -94,6 +98,8 @@ export type Database = {
         Update: {
           announcement?: string | null;
           id?: number;
+          live_stream_active?: boolean;
+          live_stream_url?: string | null;
           min_deposit?: number;
           min_withdraw?: number;
           referral_bonus?: number;
