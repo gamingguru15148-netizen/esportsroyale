@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Gamepad2, Trophy, Users, ListChecks, Wallet } from "lucide-react";
+import { Gamepad2, Users, ListChecks, Wallet, Gift } from "lucide-react";
 import { BackButton } from "@/components/BackButton";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
@@ -18,9 +18,9 @@ export const Route = createFileRoute("/_authenticated")({
 
 const navItems = [
   { to: "/play", label: "Play", icon: Gamepad2 },
-  { to: "/leaderboard", label: "Ranks", icon: Trophy },
   { to: "/refer", label: "Refer", icon: Users },
   { to: "/tasks", label: "Tasks", icon: ListChecks },
+  { to: "/lucky-draw", label: "Lucky Draw", icon: Gift },
 ] as const;
 
 function AppLayout() {
@@ -90,7 +90,7 @@ function AppLayout() {
                 key={item.to}
                 to={item.to}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 py-2 font-display text-[10px] font-bold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
+                className={`relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 font-display text-[9px] font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:text-[10px] sm:tracking-wider ${
                   active ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
