@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { PageTransition } from "@/components/PageTransition";
 import { supabase } from "@/integrations/supabase/client";
 import { Gamepad2, Users, ListChecks, Wallet, Gift } from "lucide-react";
 import { BackButton } from "@/components/BackButton";
@@ -29,25 +28,10 @@ function AppLayout() {
   const { data: profile } = useProfile();
   const { user } = Route.useRouteContext();
   const navigate = useNavigate();
-  const prevPathRef = useRef(pathname);
-  const mountedRef = useRef(false);
 
   useEffect(() => {
     if (!user) navigate({ to: "/auth", replace: true });
   }, [user, navigate]);
-
-  useEffect(() => {
-    prevPathRef.current = pathname;
-    mountedRef.current = true;
-  }, [pathname]);
-
-  const navIndex = (path: string) => navItems.findIndex((item) => path.startsWith(item.to));
-  const prevNavIndex = navIndex(prevPathRef.current);
-  const nextNavIndex = navIndex(pathname);
-  const direction =
-    prevNavIndex !== -1 && nextNavIndex !== -1 && nextNavIndex < prevNavIndex
-      ? "backward"
-      : "forward";
 
   if (!user) return null;
 
@@ -94,9 +78,7 @@ function AppLayout() {
       </header>
 
       <main className="relative mx-auto w-full max-w-3xl px-4 pb-52 pt-6">
-        <PageTransition key={pathname} direction={direction} animate={mountedRef.current}>
-          <Outlet />
-        </PageTransition>
+        <Outlet />
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-black bg-muted/95 shadow-[0_-6px_18px_rgba(0,0,0,0.4)] backdrop-blur">
