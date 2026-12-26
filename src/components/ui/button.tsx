@@ -17,6 +17,9 @@ const buttonVariants = cva(
           "border-transparent bg-transparent text-muted-foreground shadow-none ring-0 hover:bg-white/10 hover:text-foreground",
         link: "border-transparent bg-transparent text-primary shadow-none ring-0 underline-offset-4 hover:underline",
         glow: "glow bg-primary text-primary-foreground hover:brightness-110",
+        success: "glow-success bg-success text-success-foreground hover:brightness-110",
+        cancel:
+          "border border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20",
       },
       size: {
         default: "h-11 px-4 py-2",

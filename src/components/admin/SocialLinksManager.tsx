@@ -427,7 +427,7 @@ export function SocialLinksManager({
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button
                 type="button"
-                variant="outline"
+                variant="cancel"
                 onClick={() => setFormOpen(false)}
                 disabled={saving}
               >

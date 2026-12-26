@@ -23,7 +23,7 @@ export function LeaderboardShell({
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5">
       <header className="glass-panel rounded-xl px-4 py-4">
-        <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+        <p className="font-display text-xs font-bold uppercase tracking-[0.3em] text-accent">
           Season Standings
         </p>
         <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Leaderboard</h1>

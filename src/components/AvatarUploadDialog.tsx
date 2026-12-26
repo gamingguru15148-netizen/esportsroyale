@@ -281,7 +281,7 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
                 {fileError}
               </p>
             )}
-            <Button variant="outline" className="w-full" onClick={() => onOpenChange(false)}>
+            <Button variant="cancel" className="w-full" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
           </div>
@@ -365,7 +365,7 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
               >
                 Change
               </Button>
-              <Button variant="outline" className="w-full" onClick={() => { reset(); onOpenChange(false); }} disabled={busy}>
+              <Button variant="cancel" className="w-full" onClick={() => { reset(); onOpenChange(false); }} disabled={busy}>
                 Cancel
               </Button>
             </div>

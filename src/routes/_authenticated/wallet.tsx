@@ -197,7 +197,7 @@ function WalletPage() {
         </p>
         <div className="mt-5 grid grid-cols-3 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-[#65AFFF]/25">
           <Button
-            variant={panel === "add" ? "glow" : "ghost"}
+            variant={panel === "add" ? "success" : "ghost"}
             className="min-h-11 px-2 text-xs"
             onClick={() => {
               setPanel("add");
@@ -207,14 +207,14 @@ function WalletPage() {
             <ArrowDownToLine className="h-4 w-4" /> Add
           </Button>
           <Button
-            variant={panel === "withdraw" ? "glow" : "ghost"}
+            variant={panel === "withdraw" ? "success" : "ghost"}
             className="min-h-11 px-2 text-xs"
             onClick={() => setPanel("withdraw")}
           >
             <ArrowUpFromLine className="h-4 w-4" /> Withdraw
           </Button>
           <Button
-            variant={panel === "code" ? "glow" : "ghost"}
+            variant={panel === "code" ? "success" : "ghost"}
             className="min-h-11 px-2 text-xs"
             onClick={() => setPanel("code")}
           >
@@ -272,7 +272,7 @@ function WalletPage() {
             placeholder="yourname@bank"
           />
         </div>
-        <Button className="w-full" variant="glow" disabled={busy} onClick={onWithdraw}>
+        <Button className="w-full" variant="success" disabled={busy} onClick={onWithdraw}>
           Request Withdrawal
         </Button>
       </section>
@@ -418,7 +418,7 @@ function WalletPage() {
           </div>
 
           <Button
-            variant="glow"
+            variant="success"
             className="w-full"
             disabled={busy || secondsLeft === 0}
             onClick={onDeposit}

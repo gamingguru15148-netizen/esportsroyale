@@ -314,8 +314,7 @@
 }
 
 .reveal-row {
-  opacity: 0;
-  transform: translateY(14px);
+  opacity: 1;
 }
 
 .reveal-row.is-visible {
@@ -480,6 +479,13 @@
     var(--rim-highlight),
     var(--shadow-button),
     0 0 18px rgba(255, 208, 0, 0.25);
+}
+
+@utility glow-success {
+  box-shadow:
+    var(--rim-highlight),
+    var(--shadow-button),
+    0 0 18px rgba(34, 197, 94, 0.3);
 }
 
 @utility gradient-text {

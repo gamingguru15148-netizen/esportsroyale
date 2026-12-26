@@ -363,8 +363,8 @@ export function CreateChallengeWizard({
                 <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                   <Button
                     type="button"
-                    variant="outline"
-                    className="h-12 border-border ring-border/60"
+                    variant="cancel"
+                    className="h-12 ring-border/60"
                     onClick={() => handleOpenChange(false)}
                     disabled={submitting}
                   >

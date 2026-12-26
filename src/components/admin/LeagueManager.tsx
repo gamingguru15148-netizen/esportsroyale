@@ -421,7 +421,7 @@ export function LeagueManager({
           <DialogFooter className="gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="cancel"
               className="min-h-11"
               disabled={deleteBusy}
               onClick={() => setDeleting(null)}
@@ -1094,7 +1094,7 @@ function LeagueFormDialog({
           <DialogFooter className="gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="cancel"
               className="min-h-11"
               disabled={saving}
               onClick={() => onOpenChange(false)}

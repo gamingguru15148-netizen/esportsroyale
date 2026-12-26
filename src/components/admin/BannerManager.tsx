@@ -543,7 +543,7 @@ function BannerFormDialog({
           )}
 
           <DialogFooter className="gap-2 pt-1">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
+            <Button type="button" variant="cancel" onClick={() => onOpenChange(false)} disabled={saving}>
               Cancel
             </Button>
             <Button type="submit" variant="glow" disabled={saving || processingImage}>
@@ -610,7 +610,7 @@ function DeleteBannerDialog({
           </p>
         )}
         <DialogFooter className="gap-2">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={deleting}>
+          <Button type="button" variant="cancel" onClick={() => onOpenChange(false)} disabled={deleting}>
             Cancel
           </Button>
           <Button type="button" variant="destructive" onClick={() => void handleDelete()} disabled={deleting}>

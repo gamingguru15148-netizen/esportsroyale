@@ -618,7 +618,7 @@ export function TournamentForm({
                 {busy ? "Saving…" : editing ? "Update tournament" : "Create tournament"}
               </Button>
               {onCancel && (
-                <Button variant="outline" className="min-h-11" disabled={busy} onClick={onCancel}>
+                <Button variant="cancel" className="min-h-11" disabled={busy} onClick={onCancel}>
                   Cancel
                 </Button>
               )}
