@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -13,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
+import { PageTransition } from "@/components/PageTransition";
 import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -128,6 +130,12 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const pageKey = useRouterState({
+    select: (s) => {
+      const childId = s.matches[1]?.routeId ?? "/";
+      return childId === "/_authenticated" ? "__authenticated__" : childId;
+    },
+  });
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
@@ -141,7 +149,9 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <PageTransition key={pageKey}>
+        <Outlet />
+      </PageTransition>
       <CookieConsentBanner />
       <Toaster position="top-center" richColors />
     </QueryClientProvider>
