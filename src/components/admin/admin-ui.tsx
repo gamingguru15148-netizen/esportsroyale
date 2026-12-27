@@ -4,29 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-const KPI_COLOR = {
-  yellow: "text-yellow ring-yellow/30",
-  red: "text-red ring-red/30",
-  cyan: "text-cyan ring-cyan/30",
-  green: "text-green ring-green/30",
-  violet: "text-violet ring-violet/30",
-} as const;
-
-export function KPI({
-  label,
-  value,
-  color = "yellow",
-}: {
-  label: string;
-  value: number;
-  color?: keyof typeof KPI_COLOR;
-}) {
+export function KPI({ label, value }: { label: string; value: number }) {
   return (
-    <div className={`glass-panel rounded-xl p-4 ring-1 ring-inset ${KPI_COLOR[color]}`}>
+    <div className="glass-panel rounded-xl p-4">
       <p className="font-display text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
         {label}
       </p>
-      <p className={`font-display text-2xl font-black tabular-nums ${KPI_COLOR[color].split(" ")[0]}`}>
+      <p className="font-display text-2xl font-black text-accent tabular-nums">
         {value.toLocaleString("en-IN")}
       </p>
     </div>
@@ -60,21 +44,19 @@ export function Row({
       </div>
       {status === "pending" ? (
         <div className="flex gap-2">
-          <Button size="sm" variant="success" onClick={onApprove}>
+          <Button size="sm" variant="glow" onClick={onApprove}>
             Approve
           </Button>
-          <Button size="sm" variant="cancel" onClick={onReject}>
+          <Button size="sm" variant="outline" onClick={onReject}>
             Reject
           </Button>
         </div>
       ) : (
         <span
-          className={`rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ${
+          className={`rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 ${
             status === "approved"
               ? "bg-success text-success-foreground"
-              : status === "pending"
-                ? "bg-violet text-violet-foreground"
-                : "bg-destructive text-destructive-foreground"
+              : "bg-destructive text-destructive-foreground"
           }`}
         >
           {status}

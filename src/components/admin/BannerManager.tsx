@@ -327,7 +327,7 @@ function BannerFormDialog({
             >
               Banner image
             </label>
-            <div className="relative aspect-video overflow-hidden rounded-xl border border-black bg-muted ring-1 ring-inset ring-[#65AFFF]/25">
+            <div className="relative aspect-[20/9] overflow-hidden rounded-xl border border-black bg-muted ring-1 ring-inset ring-[#65AFFF]/25">
               {previewSrc ? (
                 <img
                   src={previewSrc}
@@ -738,7 +738,7 @@ export function BannerManager({
             return (
               <li key={banner.id} className="panel overflow-hidden">
                 <div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-stretch sm:p-4">
-                  <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-black bg-muted sm:aspect-auto sm:h-24 sm:w-44">
+                  <div className="relative aspect-[20/9] w-full shrink-0 overflow-hidden rounded-lg border border-black bg-muted sm:aspect-auto sm:h-24 sm:w-44">
                     <Thumb src={banner.image_url} alt={`Banner preview: ${banner.title}`} />
                   </div>
                   <div className="min-w-0 flex-1">
