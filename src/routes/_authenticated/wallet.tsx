@@ -311,7 +311,7 @@ function WalletPage() {
                 value={t.amount}
                 signed
                 className={`shrink-0 font-display text-sm font-bold ${
-                  t.amount >= 0 ? "text-primary" : "text-destructive"
+                  t.amount >= 0 ? "text-success" : "text-purple-400"
                 }`}
               />
             </div>
@@ -452,11 +452,7 @@ function RequestRow({
         <CoinAmount value={Math.abs(amount)} className="text-sm" />
         <p
           className={`font-display text-[11px] font-bold uppercase tracking-wider ${
-            status === "approved"
-              ? "text-success"
-              : status === "rejected"
-                ? "text-destructive"
-                : "text-muted-foreground"
+            status === "approved" ? "text-success" : "text-purple-400"
           }`}
         >
           {status}
