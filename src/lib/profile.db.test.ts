@@ -58,8 +58,7 @@ async function setupDatabase() {
     create table public.tournament_entries (
       id uuid primary key default gen_random_uuid(),
       user_id uuid not null references auth.users(id) on delete cascade,
-      result_recorded boolean not null default false,
-      booyah boolean not null default false
+      result_recorded boolean not null default false
     );
     create table public.friend_requests (
       id uuid primary key default gen_random_uuid(),

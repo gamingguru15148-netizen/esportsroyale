@@ -19,6 +19,9 @@ END $$;
 
 GRANT UPDATE (gender, profile_ring_color) ON public.profiles TO authenticated;
 
+ALTER TABLE public.tournament_entries
+  ADD COLUMN IF NOT EXISTS booyah boolean NOT NULL DEFAULT false;
+
 CREATE OR REPLACE FUNCTION public.get_my_profile_stats()
 RETURNS jsonb
 LANGUAGE sql
