@@ -184,20 +184,20 @@ function WalletPage() {
         <p className="font-display text-[11px] font-bold uppercase tracking-[0.28em] text-muted-foreground">Wallet Balance</p>
         <div className="mt-2 flex items-center justify-center gap-2">
           <CoinIcon className="h-9 w-9" />
-          <span className="font-display text-4xl font-black text-accent tabular-nums text-glow">
+          <span className="font-display text-4xl font-black text-yellow tabular-nums text-glow">
             {(profile?.coins ?? 0).toLocaleString("en-IN")}
           </span>
         </div>
-        <p className="mt-1 font-display text-xs font-bold uppercase tracking-[0.22em] text-accent">Royal Coins</p>
+        <p className="mt-1 font-display text-xs font-bold uppercase tracking-[0.22em] text-yellow">Royal Coins</p>
         <div className="mt-3 flex justify-center">
           <RoyalCoinsRate />
         </div>
         <p className="mt-2 text-[11px] text-muted-foreground tabular-nums">
           Minimum deposit {royalCoinsLabel(minDeposit)} · Minimum withdrawal {royalCoinsLabel(minWithdraw)}
         </p>
-        <div className="mt-5 grid grid-cols-3 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-[#65AFFF]/25">
+        <div className="mt-5 grid grid-cols-3 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-white/10">
           <Button
-            variant={panel === "add" ? "success" : "ghost"}
+            variant={panel === "add" ? "default" : "ghost"}
             className="min-h-11 px-2 text-xs"
             onClick={() => {
               setPanel("add");
@@ -214,7 +214,7 @@ function WalletPage() {
             <ArrowUpFromLine className="h-4 w-4" /> Withdraw
           </Button>
           <Button
-            variant={panel === "code" ? "success" : "ghost"}
+            variant={panel === "code" ? "violet" : "ghost"}
             className="min-h-11 px-2 text-xs"
             onClick={() => setPanel("code")}
           >
@@ -225,7 +225,7 @@ function WalletPage() {
 
       {panel === "code" && (
       <section id="code" className="glass-panel space-y-3 rounded-xl p-4">
-        <h2 className="font-display text-sm font-bold uppercase tracking-wider">Redeem Code</h2>
+        <h2 className="font-display text-sm font-bold uppercase tracking-wider text-violet">Redeem Code</h2>
         <RoyalCoinsRate />
         <p className="text-xs text-muted-foreground">
           Enter a code shared by the admins to get free Royal Coins. Some codes unlock only after you have
@@ -251,7 +251,7 @@ function WalletPage() {
 
       {panel === "withdraw" && (
       <section id="withdraw" className="glass-panel space-y-3 rounded-xl p-4">
-        <h2 className="font-display text-sm font-bold uppercase tracking-wider">Withdraw</h2>
+        <h2 className="font-display text-sm font-bold uppercase tracking-wider text-green">Withdraw</h2>
         <p className="text-xs text-muted-foreground">Minimum {royalCoinsLabel(minWithdraw)}. Paid to your UPI ID after review.</p>
         <div className="space-y-2">
           <Label htmlFor="wamount">Amount</Label>
@@ -455,8 +455,8 @@ function RequestRow({
             status === "approved"
               ? "text-success"
               : status === "rejected"
-                ? "text-destructive"
-                : "text-muted-foreground"
+                ? "text-red"
+                : "text-violet"
           }`}
         >
           {status}

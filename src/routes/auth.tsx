@@ -69,9 +69,10 @@ function AuthPage() {
     <div className="relative flex min-h-screen items-center justify-center px-4 pb-44 pt-8">
       <div className="w-full max-w-md">
       <Link to="/" className="mb-7 flex flex-col items-center gap-2"><BrandLogo className="h-16 w-16" /><span className="font-display text-xl font-black uppercase tracking-[0.18em] text-foreground">Esports Royale</span><span className="font-display text-xs font-bold uppercase tracking-[0.28em] text-accent">Experience the Royal</span></Link>
-      <div className="panel rounded-xl p-6 ring-1 ring-inset ring-[#65AFFF]/25">
-        <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-[#65AFFF]/25">
-          {(['login','register'] as const).map(m => <Button key={m} type="button" variant={mode === m ? "default" : "ghost"} aria-pressed={mode === m} className={mode === m ? undefined : "min-h-9 shadow-none"} onClick={() => { setMode(m); setErrors({}); }}>{m === 'login' ? 'Login' : 'Register'}</Button>)}
+      <div className="panel overflow-hidden rounded-xl p-6 ring-1 ring-inset ring-white/10">
+        <div className="-mx-6 -mt-6 mb-6 h-1.5 bg-signal-strip" aria-hidden="true" />
+        <div className="mb-6 grid grid-cols-2 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-white/10">
+          {(['login','register'] as const).map(m => <Button key={m} type="button" variant={mode === m ? (m === 'login' ? 'default' : 'cyan') : 'ghost'} aria-pressed={mode === m} className={mode === m ? undefined : "min-h-9 shadow-none"} onClick={() => { setMode(m); setErrors({}); }}>{m === 'login' ? 'Login' : 'Register'}</Button>)}
         </div>
         <h1 className="mb-1 text-2xl font-black tracking-wide">{mode === 'login' ? 'Login' : 'Create Account'}</h1>
         <p className="mb-6 text-sm text-muted-foreground">{mode === 'login' ? 'Lock in and take your next match.' : 'Register your squad for Free Fire tournaments.'}</p>

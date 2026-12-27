@@ -185,7 +185,7 @@ function PlayPage() {
           aria-label="Open Wallet"
           className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-black bg-muted px-3.5 py-1.5 shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <CoinAmount value={profile?.coins} className="text-sm text-accent" />
+          <CoinAmount value={profile?.coins} className="text-sm text-yellow" />
         </Link>
       </div>
 
