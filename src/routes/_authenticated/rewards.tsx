@@ -48,7 +48,7 @@ function ExampleSubmission({ path }: { path: string }) {
           src={url}
           alt="Example of an accepted task submission"
           loading="lazy"
-          className={`rounded-lg border border-black object-cover shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 ${open ? "max-h-[70vh] w-full object-contain" : "h-24 w-24"}`}
+          className={`rounded-lg border border-black object-cover shadow-[var(--shadow-button)] ring-1 ring-inset ring-white/10 ${open ? "max-h-[70vh] w-full object-contain" : "h-24 w-24"}`}
         />
       </button>
       <p className="mt-1 text-[11px] text-muted-foreground">
@@ -152,10 +152,10 @@ function RewardsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+        <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-violet">
           Earn & Win
         </p>
-        <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Rewards</h1>
+        <h1 className="mt-1 font-display text-2xl font-black tracking-wide text-violet">Rewards</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Finish tasks for Royal Coins and enter lucky draws for prizes.
         </p>
@@ -163,10 +163,10 @@ function RewardsPage() {
 
       <section aria-labelledby="tasks-heading" className="space-y-5">
         <div>
-          <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+          <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-yellow">
             Bounty Board
           </p>
-          <h2 id="tasks-heading" className="mt-1 font-display text-2xl font-black tracking-wide">
+          <h2 id="tasks-heading" className="mt-1 font-display text-2xl font-black tracking-wide text-yellow">
             Tasks
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -234,7 +234,15 @@ function RewardsPage() {
                 {task.example_image_path && <ExampleSubmission path={task.example_image_path} />}
 
                 {status ? (
-                  <p className="mt-3 flex min-h-11 items-center justify-center rounded-lg border border-black bg-muted px-3 font-display text-xs font-bold uppercase tracking-wider text-muted-foreground ring-1 ring-inset ring-[#65AFFF]/25">
+                  <p
+                    className={`mt-3 flex min-h-11 items-center justify-center rounded-lg border border-black bg-muted px-3 font-display text-xs font-bold uppercase tracking-wider ring-1 ring-inset ring-white/10 ${
+                      status === "approved"
+                        ? "text-green"
+                        : status === "rejected"
+                          ? "text-red"
+                          : "text-violet"
+                    }`}
+                  >
                     Submission {status}
                   </p>
                 ) : (
@@ -252,7 +260,7 @@ function RewardsPage() {
                       }}
                     />
                     {file ? (
-                      <div className="flex items-center gap-2 rounded-lg border border-black bg-muted p-2 ring-1 ring-inset ring-[#65AFFF]/25">
+                      <div className="flex items-center gap-2 rounded-lg border border-black bg-muted p-2 ring-1 ring-inset ring-white/10">
                         <img
                           src={URL.createObjectURL(file)}
                           alt="Selected screenshot preview"
@@ -308,7 +316,7 @@ function RewardsPage() {
         </div>
 
         <div className="space-y-2 pt-2">
-          <h3 className="font-display text-sm font-bold uppercase tracking-wider">
+          <h3 className="font-display text-sm font-bold uppercase tracking-wider text-cyan">
             Your Submissions
           </h3>
           {submissions.isLoading && <Skeleton className="h-16 w-full" />}
@@ -340,12 +348,12 @@ function RewardsPage() {
                   </div>
                 </div>
                 <span
-                  className={`shrink-0 rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 ${
+                  className={`shrink-0 rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ring-1 ring-inset ring-white/10 ${
                     s.status === "approved"
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-green text-success-foreground"
                       : s.status === "rejected"
-                        ? "bg-destructive text-destructive-foreground"
-                        : "bg-secondary text-muted-foreground"
+                        ? "bg-red text-destructive-foreground"
+                        : "bg-violet text-violet-foreground"
                   }`}
                 >
                   {s.status}
@@ -358,12 +366,12 @@ function RewardsPage() {
 
       <section aria-labelledby="lucky-draw-heading" className="space-y-5">
         <div>
-          <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+          <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-violet">
             Try Your Luck
           </p>
           <h2
             id="lucky-draw-heading"
-            className="mt-1 font-display text-2xl font-black tracking-wide"
+            className="mt-1 font-display text-2xl font-black tracking-wide text-violet"
           >
             Lucky Draw
           </h2>
@@ -372,11 +380,11 @@ function RewardsPage() {
           </p>
         </div>
 
-        <div className="glass-panel flex flex-col items-center gap-3 rounded-xl px-6 py-10 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-black bg-card text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25">
+        <div className="glass-panel flex flex-col items-center gap-3 rounded-xl border-l-4 border-l-violet px-6 py-10 text-center">
+          <span className="glow-violet flex h-14 w-14 items-center justify-center rounded-full border border-black bg-violet text-violet-foreground">
             <Gift className="h-6 w-6" aria-hidden="true" />
           </span>
-          <h3 className="font-display text-base font-bold uppercase tracking-wider">
+          <h3 className="font-display text-base font-bold uppercase tracking-wider text-violet">
             No open draws right now
           </h3>
           <p className="max-w-sm text-sm text-muted-foreground">

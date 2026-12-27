@@ -54,7 +54,7 @@ async function renderAvatarBlob(image: LoadedImage, zoom: number, offset: Offset
   const y = ((VIEWPORT - drawH) / 2 + clamped.y) * ratio;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.fillStyle = "#003259";
+  ctx.fillStyle = "#0a0f1e";
   ctx.fillRect(0, 0, AVATAR_OUTPUT_SIZE, AVATAR_OUTPUT_SIZE);
   ctx.drawImage(image.element, x, y, drawW * ratio, drawH * ratio);
 
@@ -270,7 +270,7 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={busy}
-              className="flex min-h-44 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#65AFFF]/50 bg-muted/70 px-4 py-6 text-center transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="flex min-h-44 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-cyan/50 bg-muted/70 px-4 py-6 text-center transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <ImagePlus className="h-8 w-8 text-accent" aria-hidden="true" />
               <span className="font-display text-sm font-bold uppercase tracking-wider">Choose Photo</span>
@@ -291,7 +291,7 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
               Preview
             </p>
             <div
-              className={`relative mx-auto overflow-hidden rounded-xl border border-black bg-muted ring-1 ring-inset ring-[#65AFFF]/40 ${
+              className={`relative mx-auto overflow-hidden rounded-xl border border-black bg-muted ring-1 ring-inset ring-white/15 ${
                 dragging ? "cursor-grabbing" : "cursor-grab"
               }`}
               style={{ width: VIEWPORT, height: VIEWPORT, maxWidth: "100%", touchAction: "none" }}
@@ -321,7 +321,7 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
                   aria-label="Zoom out"
                   onClick={() => handleZoom(zoom - 0.25)}
                   disabled={busy || zoom <= MIN_ZOOM}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-black bg-surface text-foreground ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-black bg-surface text-foreground ring-1 ring-inset ring-white/10 transition-colors hover:bg-card disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Minus className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -334,14 +334,14 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
                   onChange={(event) => handleZoom(Number(event.target.value))}
                   disabled={busy}
                   aria-label="Zoom"
-                  className="h-11 w-full cursor-pointer accent-[#FFD000]"
+                  className="h-11 w-full cursor-pointer accent-[#ffd400]"
                 />
                 <button
                   type="button"
                   aria-label="Zoom in"
                   onClick={() => handleZoom(zoom + 0.25)}
                   disabled={busy || zoom >= MAX_ZOOM}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-black bg-surface text-foreground ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-black bg-surface text-foreground ring-1 ring-inset ring-white/10 transition-colors hover:bg-card disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>

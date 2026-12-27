@@ -75,8 +75,8 @@ function leagueStatus(league: Pick<League, "start_date" | "end_date">, now = Dat
 
 const statusTone: Record<ReturnType<typeof leagueStatus>, string> = {
   Live: "border-success/40 bg-success/15 text-success",
-  Upcoming: "border-[#65AFFF]/40 bg-[#65AFFF]/15 text-[#9ed3ff]",
-  Ended: "border-border bg-muted text-muted-foreground",
+  Upcoming: "border-cyan/40 bg-cyan/15 text-cyan",
+  Ended: "border-red/40 bg-red/15 text-red",
 };
 
 export function LeagueManager({
@@ -184,7 +184,7 @@ export function LeagueManager({
 
       {leaguesReady && sortedLeagues.length === 0 && (
         <div className="glass-panel flex flex-col items-center gap-3 rounded-xl px-6 py-12 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#ffd000]/15 text-[#ffd000]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#ffd400]/15 text-[#ffd400]">
             <Trophy className="h-7 w-7" />
           </div>
           <h3 className="font-display text-lg font-black tracking-tight">Start the first season</h3>
@@ -234,7 +234,7 @@ export function LeagueManager({
                 <div className="min-w-0 flex-1 p-4 sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-[#65AFFF]">
+                      <p className="font-display text-[11px] font-bold uppercase tracking-[0.18em] text-cyan">
                         {league.season}
                       </p>
                       <h3 className="mt-0.5 font-display text-lg font-black leading-tight tracking-tight">
@@ -273,7 +273,7 @@ export function LeagueManager({
                       <CalendarRange className="h-4 w-4" />
                       {formatDateOnly(league.start_date)} – {formatDateOnly(league.end_date)}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-[#ffd000]">
+                    <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums text-[#ffd400]">
                       <Coins className="h-4 w-4" />
                       {league.prize_pool.toLocaleString("en-IN")} Royal Coins
                     </span>
@@ -285,8 +285,8 @@ export function LeagueManager({
                     </p>
                   )}
 
-                  <div className="mt-3 flex items-start gap-2 rounded-lg border border-black bg-muted/60 px-3 py-2 ring-1 ring-inset ring-[#65AFFF]/20">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#4ade80]" />
+                  <div className="mt-3 flex items-start gap-2 rounded-lg border border-black bg-muted/60 px-3 py-2 ring-1 ring-inset ring-white/10">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-green" />
                     <p className="text-xs leading-relaxed">
                       <span className="font-display font-bold uppercase tracking-wider">
                         Entry rule:{" "}
@@ -317,9 +317,9 @@ export function LeagueManager({
                           return (
                             <li
                               key={tournamentId}
-                              className="flex items-center gap-2 rounded-lg border border-black bg-muted/60 px-2.5 py-1.5 ring-1 ring-inset ring-[#65AFFF]/20"
+                              className="flex items-center gap-2 rounded-lg border border-black bg-muted/60 px-2.5 py-1.5 ring-1 ring-inset ring-white/10"
                             >
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ffd000]/15 font-display text-xs font-black tabular-nums text-[#ffd000]">
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ffd400]/15 font-display text-xs font-black tabular-nums text-[#ffd400]">
                                 {index + 1}
                               </span>
                               <span className="min-w-0 flex-1 truncate text-sm font-medium">
@@ -486,7 +486,7 @@ function TournamentPicker({
         value={selected}
         onChange={(event) => setSelected(event.target.value)}
         disabled={busy || adding}
-        className="min-h-11 flex-1 rounded-md border border-black bg-muted px-3 text-sm ring-1 ring-inset ring-[#65AFFF]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] disabled:opacity-50"
+        className="min-h-11 flex-1 rounded-md border border-black bg-muted px-3 text-sm ring-1 ring-inset ring-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] disabled:opacity-50"
       >
         <option value="">Choose a tournament…</option>
         {options.map((t) => (
@@ -756,7 +756,7 @@ function LeagueFormDialog({
                 (optional)
               </span>
             </label>
-            <div className="relative aspect-[20/9] overflow-hidden rounded-xl border border-black bg-muted ring-1 ring-inset ring-[#65AFFF]/25">
+            <div className="relative aspect-[20/9] overflow-hidden rounded-xl border border-black bg-muted ring-1 ring-inset ring-white/10">
               {previewSrc ? (
                 <img
                   src={previewSrc}
@@ -862,7 +862,7 @@ function LeagueFormDialog({
               maxLength={2000}
               rows={3}
               placeholder="What players are competing for across this season."
-              className="w-full rounded-md border border-black bg-muted px-3 py-2 text-sm ring-1 ring-inset ring-[#65AFFF]/25 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              className="w-full rounded-md border border-black bg-muted px-3 py-2 text-sm ring-1 ring-inset ring-white/10 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
               aria-invalid={Boolean(errors.description)}
             />
             {errors.description && (
@@ -884,7 +884,7 @@ function LeagueFormDialog({
               maxLength={500}
               rows={2}
               placeholder="Open to players with 500+ Royal Coins who finish at least one league tournament."
-              className="w-full rounded-md border border-black bg-muted px-3 py-2 text-sm ring-1 ring-inset ring-[#65AFFF]/25 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+              className="w-full rounded-md border border-black bg-muted px-3 py-2 text-sm ring-1 ring-inset ring-white/10 placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
               aria-invalid={Boolean(errors.entry_rule)}
               aria-describedby={errors.entry_rule ? "league-entry-rule-error" : undefined}
             />
@@ -970,7 +970,7 @@ function LeagueFormDialog({
             </div>
           </div>
 
-          <div className="space-y-2 rounded-xl border border-black bg-muted/50 p-3 ring-1 ring-inset ring-[#65AFFF]/20">
+          <div className="space-y-2 rounded-xl border border-black bg-muted/50 p-3 ring-1 ring-inset ring-white/10">
             <div>
               <p className="font-display text-xs font-bold uppercase tracking-wider">
                 Associated tournaments
@@ -987,7 +987,7 @@ function LeagueFormDialog({
                     key={id}
                     className="flex items-center gap-2 rounded-lg border border-black bg-background/60 px-2.5 py-1.5"
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ffd000]/15 font-display text-xs font-black tabular-nums text-[#ffd000]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#ffd400]/15 font-display text-xs font-black tabular-nums text-[#ffd400]">
                       {index + 1}
                     </span>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium">
@@ -1046,7 +1046,7 @@ function LeagueFormDialog({
                   id="league-form-add-tournament"
                   value={pickTournament}
                   onChange={(event) => setPickTournament(event.target.value)}
-                  className="min-h-11 flex-1 rounded-md border border-black bg-muted px-3 text-sm ring-1 ring-inset ring-[#65AFFF]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+                  className="min-h-11 flex-1 rounded-md border border-black bg-muted px-3 text-sm ring-1 ring-inset ring-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
                 >
                   <option value="">Choose a tournament…</option>
                   {addable.map((t) => (

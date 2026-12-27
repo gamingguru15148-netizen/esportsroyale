@@ -151,7 +151,7 @@ export function LeaderboardList({
           <ChevronDown className="h-4 w-4" aria-hidden="true" />
         </button>
       ) : (
-        <p className="glass-panel rounded-xl px-4 py-2.5 text-center text-xs font-semibold text-foreground">
+        <p className="px-1 text-center text-xs font-semibold text-muted-foreground">
           You’ve reached the end of the top {MAX_RANKED_PLAYERS}.
         </p>
       )}

@@ -81,8 +81,8 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
             state === "live"
               ? "bg-destructive text-destructive-foreground ring-black"
               : state === "finished"
-                ? "bg-muted text-muted-foreground ring-[#65AFFF]/25"
-                : "bg-background/70 text-foreground ring-[#65AFFF]/25"
+                ? "bg-muted text-muted-foreground ring-white/10"
+                : "bg-background/70 text-foreground ring-white/10"
           }`}
         >
           {state === "live" ? (
@@ -102,7 +102,7 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
                 className="inline-flex items-center gap-1.5 font-display text-sm font-black tabular-nums"
                 aria-live="off"
               >
-                <Clock className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 text-yellow" aria-hidden="true" />
                 {countdown}
               </span>
             </>
@@ -110,28 +110,28 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-[#65AFFF]/15">
+      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-white/5">
         <span className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
           Prize Pool
         </span>
-        <CoinAmount value={t.prize_pool} className="text-base text-accent" iconClassName="h-5 w-5" />
+        <CoinAmount value={t.prize_pool} className="text-base text-yellow" iconClassName="h-5 w-5" />
       </div>
 
       <div className="mt-3 space-y-2 text-xs">
         {normalizedMatchType === "per_kill" && (
-          <div className="flex items-center justify-between gap-3 rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-[#65AFFF]/15">
+          <div className="flex items-center justify-between gap-3 rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-white/5">
             <span className="inline-flex items-center gap-1.5 font-semibold text-muted-foreground">
-              <Crosshair className="h-3.5 w-3.5 text-accent" aria-hidden="true" /> Per Kill
+              <Crosshair className="h-3.5 w-3.5 text-yellow" aria-hidden="true" /> Per Kill
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CoinAmount value={t.per_kill} className="text-sm text-accent" iconClassName="h-4 w-4" />
+              <CoinAmount value={t.per_kill} className="text-sm text-yellow" iconClassName="h-4 w-4" />
               <span className="text-muted-foreground">per elimination</span>
             </span>
           </div>
         )}
 
         {normalizedMatchType === "survival" && payouts.length > 0 && (
-          <div className="rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-[#65AFFF]/15">
+          <div className="rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-white/5">
             <p className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
               Top {payouts[payouts.length - 1].rank} Payouts
             </p>
@@ -139,7 +139,7 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
               {payouts.map((payout) => (
                 <li key={payout.rank} className="flex items-center justify-between gap-3">
                   <span className="font-semibold text-muted-foreground tabular-nums">#{payout.rank}</span>
-                  <CoinAmount value={payout.prize} className="text-sm text-accent" iconClassName="h-4 w-4" />
+                  <CoinAmount value={payout.prize} className="text-sm text-yellow" iconClassName="h-4 w-4" />
                 </li>
               ))}
             </ul>
@@ -147,7 +147,7 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
         )}
 
         {normalizedMatchType === "custom" && (
-          <div className="rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-[#65AFFF]/15">
+          <div className="rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-white/5">
             <p className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
               Custom Match
             </p>
@@ -159,11 +159,11 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-[#65AFFF]/15">
+        <div className="rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-white/5">
           <p className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Entry Fee</p>
           <CoinAmount value={t.entry_fee} className="mt-0.5 text-sm" iconClassName="h-4 w-4" />
         </div>
-        <div className="rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-[#65AFFF]/15">
+        <div className="rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-white/5">
           <p className="inline-flex items-center gap-1 font-display text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
             <Users className="h-3 w-3" aria-hidden="true" /> Slots Left
           </p>
@@ -223,7 +223,7 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
 
 function Badge({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-black bg-muted px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-wider text-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25">
+    <span className="inline-flex items-center rounded-full border border-black bg-muted px-2 py-0.5 font-display text-[10px] font-bold uppercase tracking-wider text-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-white/10">
       {children}
     </span>
   );

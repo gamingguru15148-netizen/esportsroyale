@@ -33,7 +33,7 @@ export function LeaderboardBoard({
         <div
           role="group"
           aria-label={`${section.label} time period`}
-          className="inline-flex shrink-0 self-start rounded-lg border border-black bg-muted p-1 shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 sm:self-auto"
+          className="inline-flex shrink-0 self-start rounded-lg border border-black bg-muted p-1 shadow-[var(--shadow-button)] ring-1 ring-inset ring-white/10 sm:self-auto"
         >
           {PERIODS.map((option) => {
             const active = option.id === period;

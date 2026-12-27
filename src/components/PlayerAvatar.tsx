@@ -19,7 +19,7 @@ export function PlayerAvatar({ avatarUrl, name, className, fallbackClassName }: 
   return (
     <Avatar
       className={cn(
-        "h-10 w-10 shrink-0 border border-black bg-muted ring-1 ring-inset ring-[#65AFFF]/40",
+        "h-10 w-10 shrink-0 border border-black bg-muted ring-1 ring-inset ring-white/15",
         className,
       )}
     >

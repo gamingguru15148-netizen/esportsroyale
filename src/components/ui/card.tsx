@@ -6,7 +6,7 @@ const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElemen
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("panel text-card-foreground ring-1 ring-inset ring-[#65AFFF]/25", className)}
+      className={cn("panel text-card-foreground ring-1 ring-inset ring-white/10", className)}
       {...props}
     />
   ),
