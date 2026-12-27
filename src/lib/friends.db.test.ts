@@ -69,9 +69,12 @@ async function setupDatabase() {
     );
   `);
 
-  await db.unsafe(
-    readFileSync(resolve("supabase/migrations/20261227120000_friends_chat.sql"), "utf8"),
-  );
+  for (const file of [
+    "supabase/migrations/20261227120000_friends_chat.sql",
+    "supabase/migrations/20261228120000_remove_friend_deletes_chat.sql",
+  ]) {
+    await db.unsafe(readFileSync(resolve(file), "utf8"));
+  }
 
   await db`
     insert into auth.users (id) values
@@ -235,8 +238,23 @@ test("marking messages read only updates incoming unread ones", { skip }, async 
 });
 
 test("remove friend clears friendship, cancels pending and blocks messages", { skip }, async () => {
+  if (!db) throw new Error("test database not ready");
+  const [before] = await db<{ count: number }[]>`
+    select count(*)::int as count from public.friend_messages
+    where (sender_id = ${PLAYER_A}::uuid and recipient_id = ${PLAYER_B}::uuid)
+       or (sender_id = ${PLAYER_B}::uuid and recipient_id = ${PLAYER_A}::uuid)
+  `;
+  ok(before.count > 0);
+
   const removed = await removeFriend(PLAYER_A, PLAYER_B);
   equal(removed.ok, true);
+
+  const [after] = await db<{ count: number }[]>`
+    select count(*)::int as count from public.friend_messages
+    where (sender_id = ${PLAYER_A}::uuid and recipient_id = ${PLAYER_B}::uuid)
+       or (sender_id = ${PLAYER_B}::uuid and recipient_id = ${PLAYER_A}::uuid)
+  `;
+  equal(after.count, 0);
 
   const blocked = await sendMessage(PLAYER_A, PLAYER_B, "still there?");
   equal(blocked.ok, false);
@@ -253,6 +271,10 @@ test("remove friend clears friendship, cancels pending and blocks messages", { s
 
 test("players can only read their own requests and messages", { skip }, async () => {
   if (!db) throw new Error("test database not ready");
+  await db`
+    insert into public.friend_messages (sender_id, recipient_id, body)
+    values (${PLAYER_C}::uuid, ${PLAYER_B}::uuid, 'hi b')
+  `;
 
   await db.begin(async (tx) => {
     await tx`select set_config('request.jwt.claim.sub', ${PLAYER_B}, true)`;

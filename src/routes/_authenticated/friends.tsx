@@ -89,6 +89,7 @@ function FriendsPage() {
   function refreshFriends() {
     void queryClient.invalidateQueries({ queryKey: ["friends", userId] });
     void queryClient.invalidateQueries({ queryKey: ["friend_messages_unread", userId] });
+    void queryClient.invalidateQueries({ queryKey: ["friend_messages", userId] });
   }
 
   async function handleSearch(event?: React.FormEvent) {
