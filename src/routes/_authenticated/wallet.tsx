@@ -311,7 +311,7 @@ function WalletPage() {
                 value={t.amount}
                 signed
                 className={`shrink-0 font-display text-sm font-bold ${
-                  t.amount >= 0 ? "text-success" : "text-purple-400"
+                  t.amount >= 0 ? "text-success" : "text-destructive"
                 }`}
               />
             </div>
