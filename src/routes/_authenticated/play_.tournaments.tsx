@@ -183,9 +183,9 @@ function PlayPage() {
         <Link
           to="/wallet"
           aria-label="Open Wallet"
-          className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-black bg-muted px-3.5 py-1.5 shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-black bg-muted px-3.5 py-1.5 shadow-[var(--shadow-button)] ring-1 ring-inset ring-white/10 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <CoinAmount value={profile?.coins} className="text-sm text-accent" />
+          <CoinAmount value={profile?.coins} className="text-sm text-yellow" />
         </Link>
       </div>
 
@@ -208,7 +208,7 @@ function PlayPage() {
               className={`inline-flex min-h-11 items-center justify-center rounded-full border border-black px-4 font-display text-xs font-bold uppercase tracking-widest shadow-[var(--shadow-button)] ring-1 ring-inset transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px motion-reduce:transition-none ${
                 active
                   ? "bg-primary text-primary-foreground ring-black"
-                  : "bg-muted text-muted-foreground ring-[#65AFFF]/25 hover:bg-surface hover:text-foreground"
+                  : "bg-muted text-muted-foreground ring-white/10 hover:bg-surface hover:text-foreground"
               }`}
             >
               {filter.label}
@@ -264,7 +264,7 @@ function PlayPage() {
               )}
             </DialogDescription>
           </DialogHeader>
-          <div className="rounded-lg border border-black bg-muted p-3 text-sm ring-1 ring-inset ring-[#65AFFF]/25">
+          <div className="rounded-lg border border-black bg-muted p-3 text-sm ring-1 ring-inset ring-white/10">
             <p className="font-display font-bold">{profile?.game_name}</p>
             <p className="text-xs text-muted-foreground tabular-nums">UID {profile?.game_uid}</p>
           </div>

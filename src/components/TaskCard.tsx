@@ -13,7 +13,7 @@ export function TaskCard({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <article className="glass-panel rounded-xl p-2">
+    <article className="glass-panel rounded-xl border-l-4 border-l-yellow p-2">
       <button
         type="button"
         aria-expanded={open}
@@ -22,10 +22,10 @@ export function TaskCard({
       >
         <span className="min-w-0 flex-1 truncate font-display text-sm font-bold">{title}</span>
         <span className="flex shrink-0 items-center gap-2">
-          <CoinAmount value={reward} className="text-accent" />
+          <CoinAmount value={reward} className="text-yellow" />
           <ChevronDown
             aria-hidden="true"
-            className={`h-4 w-4 text-muted-foreground transition-transform duration-150 ${open ? "rotate-180" : ""}`}
+            className={`h-4 w-4 transition-transform duration-150 ${open ? "rotate-180 text-yellow" : "text-muted-foreground"}`}
           />
         </span>
       </button>

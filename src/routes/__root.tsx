@@ -31,7 +31,7 @@ function NotFoundComponent() {
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-black bg-primary px-5 py-2 font-display text-sm font-bold tracking-wide text-primary-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-black bg-primary px-5 py-2 font-display text-sm font-bold tracking-wide text-primary-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-white/10 transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Back to Play
           </Link>
@@ -66,13 +66,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-black bg-primary px-5 py-2 font-display text-sm font-bold tracking-wide text-primary-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-black bg-primary px-5 py-2 font-display text-sm font-bold tracking-wide text-primary-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-white/10 transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Try again
           </button>
           <a
             href="/"
-            className="inline-flex min-h-11 items-center justify-center rounded-md border border-black bg-surface px-5 py-2 font-display text-sm font-bold tracking-wide text-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="inline-flex min-h-11 items-center justify-center rounded-md border border-black bg-surface px-5 py-2 font-display text-sm font-bold tracking-wide text-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-white/10 transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             Go home
           </a>

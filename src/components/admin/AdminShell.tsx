@@ -78,6 +78,7 @@ export function AdminPage({
     <div className="relative min-h-screen">
       <div className="pointer-events-none fixed inset-0 bg-royale" />
       <header className="sticky top-0 z-20 border-b border-black bg-muted/90 backdrop-blur">
+        <div className="h-1 w-full bg-signal-strip" aria-hidden="true" />
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
           <div className="flex items-center gap-2">
             <BackButton fallback={backFallback} />
@@ -97,7 +98,7 @@ export function AdminPage({
 
       <main className="relative mx-auto max-w-5xl px-4 py-6">
         <div className="mb-6">
-          <h1 className="font-display text-xl font-black uppercase tracking-wide">{title}</h1>
+          <h1 className="font-display text-xl font-black uppercase tracking-wide text-yellow">{title}</h1>
           {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
         </div>
         {children(d, refresh)}

@@ -22,20 +22,20 @@ function FriendsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+        <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-green">
           Squad Up
         </p>
-        <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Friends</h1>
+        <h1 className="mt-1 font-display text-2xl font-black tracking-wide text-green">Friends</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Your friends list and friend requests will appear here.
         </p>
       </div>
 
-      <section className="glass-panel flex flex-col items-center gap-3 rounded-xl px-6 py-10 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-full border border-black bg-card text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25">
+      <section className="glass-panel flex flex-col items-center gap-3 rounded-xl border-l-4 border-l-green px-6 py-10 text-center">
+        <span className="glow-success flex h-14 w-14 items-center justify-center rounded-full border border-black bg-green text-success-foreground">
           <UserPlus className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h2 className="font-display text-base font-bold uppercase tracking-wider">
+        <h2 className="font-display text-base font-bold uppercase tracking-wider text-green">
           No friends yet
         </h2>
         <p className="max-w-sm text-sm text-muted-foreground">
