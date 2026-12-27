@@ -156,14 +156,14 @@ export function FriendsChatDialog({ userId, friend, onClose }: FriendsChatDialog
                       "max-w-[80%] whitespace-pre-wrap break-words rounded-xl px-3 py-2 text-sm",
                       mine
                         ? "bg-primary text-primary-foreground"
-                        : "bg-secondary text-secondary-foreground",
+                        : "bg-[#1a6fd6] text-white",
                     )}
                   >
                     {message.body}
                     <div
                       className={cn(
                         "mt-1 text-[10px]",
-                        mine ? "text-primary-foreground/70" : "text-muted-foreground",
+                        mine ? "text-primary-foreground/70" : "text-white/75",
                       )}
                     >
                       {formatMessageTime(message.created_at)}

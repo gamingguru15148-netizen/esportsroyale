@@ -7,6 +7,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { FriendsChatDialog } from "@/components/FriendsChatDialog";
 import { useSession } from "@/hooks/useAuth";
@@ -61,6 +71,11 @@ function FriendsPage() {
 
   const [chatFriend, setChatFriend] = useState<FriendProfile | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState<{
+    userId: string;
+    username: string;
+    kind: "friend" | "outgoing";
+  } | null>(null);
 
   const [query, setQuery] = useState("");
   const [searching, setSearching] = useState(false);
@@ -174,6 +189,7 @@ function FriendsPage() {
       toast.error(friendErrorMessage(err));
     } finally {
       setBusyKey(null);
+      setConfirmRemove(null);
     }
   }
 
@@ -279,7 +295,13 @@ function FriendsPage() {
                       variant="cancel"
                       aria-label={`Remove ${username}`}
                       disabled={busyKey === `remove:${friend.userId}`}
-                      onClick={() => void handleRemove(friend.userId, `Removed ${username}.`)}
+                      onClick={() =>
+                        setConfirmRemove({
+                          userId: friend.userId,
+                          username,
+                          kind: "friend",
+                        })
+                      }
                     >
                       {busyKey === `remove:${friend.userId}` ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -383,7 +405,11 @@ function FriendsPage() {
                         variant="cancel"
                         disabled={busyKey === `remove:${request.userId}`}
                         onClick={() =>
-                          void handleRemove(request.userId, "Friend request cancelled.")
+                          setConfirmRemove({
+                            userId: request.userId,
+                            username,
+                            kind: "outgoing",
+                          })
                         }
                       >
                         Cancel
@@ -481,6 +507,48 @@ function FriendsPage() {
           onClose={() => setChatFriend(null)}
         />
       ) : null}
+
+      <AlertDialog
+        open={Boolean(confirmRemove)}
+        onOpenChange={(open) => (!open ? setConfirmRemove(null) : null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {confirmRemove?.kind === "outgoing" ? "Cancel friend request?" : "Remove friend?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmRemove?.kind === "outgoing"
+                ? `Cancel the friend request you sent to ${confirmRemove.username}?`
+                : `Are you sure you want to remove ${confirmRemove?.username ?? "this player"} from your friends? You will no longer be able to message each other.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busyKey?.startsWith("remove:")}>Keep</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={busyKey?.startsWith("remove:")}
+              onClick={(event) => {
+                event.preventDefault();
+                if (!confirmRemove) return;
+                void handleRemove(
+                  confirmRemove.userId,
+                  confirmRemove.kind === "outgoing"
+                    ? "Friend request cancelled."
+                    : `Removed ${confirmRemove.username}.`,
+                );
+              }}
+            >
+              {busyKey?.startsWith("remove:") ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : confirmRemove?.kind === "outgoing" ? (
+                "Cancel request"
+              ) : (
+                "Remove"
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
