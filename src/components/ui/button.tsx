@@ -18,8 +18,6 @@ const buttonVariants = cva(
         link: "border-transparent bg-transparent text-primary shadow-none ring-0 underline-offset-4 hover:underline",
         glow: "glow bg-primary text-primary-foreground hover:brightness-110",
         success: "glow-success bg-success text-success-foreground hover:brightness-110",
-        violet: "glow-violet bg-violet text-violet-foreground hover:brightness-110",
-        cyan: "glow-cyan bg-cyan text-accent-foreground hover:brightness-110",
         cancel:
           "border border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20",
       },

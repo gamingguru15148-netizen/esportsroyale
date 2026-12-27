@@ -54,7 +54,7 @@ async function renderAvatarBlob(image: LoadedImage, zoom: number, offset: Offset
   const y = ((VIEWPORT - drawH) / 2 + clamped.y) * ratio;
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.fillStyle = "#0a0f1e";
+  ctx.fillStyle = "#003259";
   ctx.fillRect(0, 0, AVATAR_OUTPUT_SIZE, AVATAR_OUTPUT_SIZE);
   ctx.drawImage(image.element, x, y, drawW * ratio, drawH * ratio);
 
@@ -334,7 +334,7 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
                   onChange={(event) => handleZoom(Number(event.target.value))}
                   disabled={busy}
                   aria-label="Zoom"
-                  className="h-11 w-full cursor-pointer accent-[#ffd400]"
+                  className="h-11 w-full cursor-pointer accent-[#FFD000]"
                 />
                 <button
                   type="button"
