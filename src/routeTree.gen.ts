@@ -13,6 +13,8 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as LeaderboardPreviewRouteImport } from './routes/leaderboard-preview'
+import { Route as ConnectPreviewRouteImport } from './routes/connect-preview'
+import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -62,6 +64,16 @@ const McpRoute = McpRouteImport.update({
 const LeaderboardPreviewRoute = LeaderboardPreviewRouteImport.update({
   id: '/leaderboard-preview',
   path: '/leaderboard-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConnectPreviewRoute = ConnectPreviewRouteImport.update({
+  id: '/connect-preview',
+  path: '/connect-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConnectRoute = ConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -221,6 +233,8 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/connect': typeof ConnectRoute
+  '/connect-preview': typeof ConnectPreviewRoute
   '/leaderboard-preview': typeof LeaderboardPreviewRoute
   '/mcp': typeof McpRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -256,6 +270,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/connect': typeof ConnectRoute
+  '/connect-preview': typeof ConnectPreviewRoute
   '/leaderboard-preview': typeof LeaderboardPreviewRoute
   '/mcp': typeof McpRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -293,6 +309,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/connect': typeof ConnectRoute
+  '/connect-preview': typeof ConnectPreviewRoute
   '/leaderboard-preview': typeof LeaderboardPreviewRoute
   '/mcp': typeof McpRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
@@ -330,6 +348,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/connect'
+    | '/connect-preview'
     | '/leaderboard-preview'
     | '/mcp'
     | '/privacy-policy'
@@ -365,6 +385,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/connect'
+    | '/connect-preview'
     | '/leaderboard-preview'
     | '/mcp'
     | '/privacy-policy'
@@ -401,6 +423,8 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/connect'
+    | '/connect-preview'
     | '/leaderboard-preview'
     | '/mcp'
     | '/privacy-policy'
@@ -438,6 +462,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ConnectRoute: typeof ConnectRoute
+  ConnectPreviewRoute: typeof ConnectPreviewRoute
   LeaderboardPreviewRoute: typeof LeaderboardPreviewRoute
   McpRoute: typeof McpRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
@@ -488,6 +514,20 @@ declare module '@tanstack/react-router' {
       path: '/leaderboard-preview'
       fullPath: '/leaderboard-preview'
       preLoaderRoute: typeof LeaderboardPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/connect-preview': {
+      id: '/connect-preview'
+      path: '/connect-preview'
+      fullPath: '/connect-preview'
+      preLoaderRoute: typeof ConnectPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/connect': {
+      id: '/connect'
+      path: '/connect'
+      fullPath: '/connect'
+      preLoaderRoute: typeof ConnectRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -738,6 +778,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ConnectRoute: ConnectRoute,
+  ConnectPreviewRoute: ConnectPreviewRoute,
   LeaderboardPreviewRoute: LeaderboardPreviewRoute,
   McpRoute: McpRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,

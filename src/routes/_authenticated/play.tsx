@@ -9,7 +9,10 @@ export const Route = createFileRoute("/_authenticated/play")({
   head: () => ({
     meta: [
       { title: "Play — Esports Royale" },
-      { name: "description", content: "Choose Tournaments, Challenges or League and jump into the arena." },
+      {
+        name: "description",
+        content: "Choose Tournaments, Challenges or League and jump into the arena.",
+      },
     ],
   }),
   component: PlayHub,
@@ -50,8 +53,8 @@ function PlayHub() {
             className="pointer-events-none absolute inset-x-6 top-1 h-1/3 rounded-full bg-white/35 blur-[2px]"
             aria-hidden="true"
           />
-          <Trophy className="relative h-5 w-5 shrink-0" aria-hidden="true" />
-          <span className="relative truncate">Ranks</span>
+          <Trophy className="relative h-5 w-5 shrink-0 text-white" aria-hidden="true" />
+          <span className="relative truncate text-white">Ranks</span>
         </Link>
 
         {live.isLive && live.url ? (

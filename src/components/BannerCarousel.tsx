@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 const AUTOPLAY_MS = 5000;
 
 const ctaClass =
-  "absolute bottom-3 left-3 inline-flex min-h-9 items-center gap-1.5 rounded-lg border-2 border-black bg-primary px-3 py-1.5 font-display text-xs font-black uppercase tracking-wide text-primary-foreground shadow-[var(--shadow-button)] transition-[filter,transform] hover:brightness-110 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-black motion-reduce:transition-none";
+  "absolute inset-x-0 bottom-3 mx-auto inline-flex w-fit min-h-9 items-center gap-1.5 rounded-lg border-2 border-black bg-primary px-3 py-1.5 font-display text-xs font-black uppercase tracking-wide text-primary-foreground shadow-[var(--shadow-button)] transition-[filter,transform] hover:brightness-110 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-black motion-reduce:transition-none";
 
 function BannerCta({ banner }: { banner: PublicBanner }) {
   if (!banner.cta_text || !banner.cta_link) return null;
