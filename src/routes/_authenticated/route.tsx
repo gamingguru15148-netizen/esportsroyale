@@ -58,7 +58,7 @@ function AppLayout() {
             <Link
               to="/wallet"
               aria-label="Open wallet"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-black bg-card text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
+              className="glow-success flex h-11 w-11 items-center justify-center rounded-full border border-black bg-success text-success-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-black/25 transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
             >
               <Wallet className="h-5 w-5" />
             </Link>

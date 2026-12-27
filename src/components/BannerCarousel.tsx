@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ExternalLink, ImageOff, Megaphone, Pause, Play, RefreshCw } from "lucide-react";
+import { ExternalLink, ImageOff, Megaphone, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isExternalCtaLink, type PublicBanner } from "@/lib/banners";
@@ -96,7 +96,6 @@ export function BannerCarousel({
   const slideRefs = useRef<(HTMLLIElement | null)[]>([]);
   const activeRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [userPaused, setUserPaused] = useState(false);
   const [interacting, setInteracting] = useState(false);
 
   const setActive = useCallback((index: number) => {
@@ -158,7 +157,7 @@ export function BannerCarousel({
   }, [count, setActive]);
 
   useEffect(() => {
-    if (count < 2 || userPaused || interacting) return;
+    if (count < 2 || interacting) return;
     if (typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setInterval(() => {
@@ -166,7 +165,7 @@ export function BannerCarousel({
       goTo((activeRef.current + 1) % count);
     }, AUTOPLAY_MS);
     return () => window.clearInterval(timer);
-  }, [count, userPaused, interacting, goTo]);
+  }, [count, interacting, goTo]);
 
   if (isLoading) return <CarouselSkeleton />;
 
@@ -257,7 +256,7 @@ export function BannerCarousel({
       </div>
 
       {count > 1 && (
-        <div className="relative mt-2 flex items-center justify-center">
+        <div className="mt-2 flex items-center justify-center">
           <div className="flex items-center" role="tablist" aria-label="Choose announcement">
             {banners.map((banner, index) => {
               const isActive = index === activeIndex;
@@ -281,19 +280,6 @@ export function BannerCarousel({
               );
             })}
           </div>
-          <button
-            type="button"
-            onClick={() => setUserPaused((paused) => !paused)}
-            aria-label={userPaused ? "Play slideshow" : "Pause slideshow"}
-            aria-pressed={userPaused}
-            className="absolute right-0 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
-          >
-            {userPaused ? (
-              <Play className="h-3.5 w-3.5" aria-hidden="true" />
-            ) : (
-              <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-          </button>
         </div>
       )}
     </section>
