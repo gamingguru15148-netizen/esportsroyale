@@ -19,8 +19,17 @@ export type Profile = {
   phone_verified_at: string | null;
   game_uid: string | null;
   game_name: string | null;
+  gender: string | null;
+  profile_ring_color: string;
   level_confirmed: boolean;
   created_at: string;
+};
+
+export type ProfileStats = {
+  matches_played: number;
+  matches_won: number;
+  friends: number;
+  winnings: number;
 };
 
 export function useSession() {
@@ -51,6 +60,25 @@ export function useProfile() {
       const { data, error } = await supabase.rpc("get_my_profile");
       if (error) throw error;
       return ((data as unknown as Profile[] | null)?.[0] ?? null);
+    },
+  });
+}
+
+export function useProfileStats() {
+  const { userId } = useSession();
+  return useQuery({
+    queryKey: ["profile-stats", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_my_profile_stats");
+      if (error) throw error;
+      const raw = (data ?? {}) as Partial<ProfileStats>;
+      return {
+        matches_played: Number(raw.matches_played ?? 0),
+        matches_won: Number(raw.matches_won ?? 0),
+        friends: Number(raw.friends ?? 0),
+        winnings: Number(raw.winnings ?? 0),
+      } satisfies ProfileStats;
     },
   });
 }

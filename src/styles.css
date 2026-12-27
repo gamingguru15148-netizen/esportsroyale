@@ -157,6 +157,14 @@
   --podium-bronze: linear-gradient(180deg, #ffe4c4 0%, #f0a253 44%, #b3631f 100%);
   --podium-silver-ring: #9fd3ff;
   --podium-bronze-ring: #f0a253;
+
+  /* Profile avatar ring colors */
+  --profile-ring-red: #ff5449;
+  --profile-ring-blue: #3b9dff;
+  --profile-ring-green: #22c55e;
+  --profile-ring-yellow: #ffd000;
+  --profile-ring-purple: #b072ff;
+  --profile-ring-orange: #ff8a2a;
 }
 
 .dark {

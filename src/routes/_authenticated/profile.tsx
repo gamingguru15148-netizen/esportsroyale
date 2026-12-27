@@ -3,7 +3,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useProfile } from "@/hooks/useAuth";
+import { useProfile, useProfileStats } from "@/hooks/useAuth";
+import { ProfileEditDialog } from "@/components/ProfileEditDialog";
+import { formatStatNumber, formatWinRate, genderLabel } from "@/lib/profile";
 import { changePassword } from "@/lib/app.functions";
 import { passwordSchema, PASSWORD_MESSAGE } from "@/lib/password";
 import { friendlyError } from "@/lib/account-validation";
@@ -26,6 +28,7 @@ export const Route = createFileRoute("/_authenticated/profile")({
 });
 function ProfilePage() {
   const { data: profile, isLoading } = useProfile();
+  const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useProfileStats();
   const queryClient = useQueryClient(); const navigate = useNavigate();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -35,6 +38,7 @@ function ProfilePage() {
   const [editOpen, setEditOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [avatarOpen, setAvatarOpen] = useState(false);
+  const [profileEditOpen, setProfileEditOpen] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
   async function onChangePassword(e: React.FormEvent) {
     e.preventDefault(); if (busy) return;
@@ -58,12 +62,24 @@ function ProfilePage() {
       <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">Player Profile</p>
       <h1 className="mt-1 text-2xl font-black tracking-wide">Profile</h1>
     </div>
-    {isLoading ? <Skeleton className="h-48 w-full" /> : <section className="glass-panel rounded-xl p-4">
+    {isLoading ? <Skeleton className="h-48 w-full" /> : <section className="glass-panel relative rounded-xl p-4">
+      <Button
+        type="button"
+        size="icon"
+        variant="outline"
+        aria-label="Edit profile"
+        className="absolute right-3 top-3 z-10 h-11 w-11 rounded-full"
+        onClick={() => setProfileEditOpen(true)}
+        disabled={!profile?.id}
+      >
+        <Pencil aria-hidden="true" />
+      </Button>
       <div className="flex flex-wrap items-start gap-3">
-        <div className="flex min-w-0 flex-1 basis-[200px] items-start gap-3">
+        <div className="flex min-w-0 flex-1 basis-[200px] items-start gap-3 pr-12">
           <PlayerAvatar
             avatarUrl={profile?.avatar_url}
             name={profile?.username}
+            ringColor={profile?.profile_ring_color}
             className="h-16 w-16 text-2xl sm:h-20 sm:w-20 sm:text-3xl"
             fallbackClassName="text-2xl sm:text-3xl"
           />
@@ -71,6 +87,9 @@ function ProfilePage() {
             <h2 className="break-all font-display text-xl font-black">{profile?.username ?? 'Player'}</h2>
             <p className="break-all text-sm text-muted-foreground">{profile?.email}</p>
             {profile?.phone && <p className="text-sm text-muted-foreground tabular-nums">{profile.phone}</p>}
+            {genderLabel(profile?.gender) ? (
+              <p className="mt-1 text-xs font-semibold text-muted-foreground">Gender: {genderLabel(profile?.gender)}</p>
+            ) : null}
             <p className="mt-1 font-display text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Member since {formatDateOnly(profile?.created_at)}
             </p>
@@ -97,6 +116,54 @@ function ProfilePage() {
         </p>
       </div>
     </section>}
+    <section className="glass-panel rounded-xl p-4" aria-labelledby="career-stats-heading">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 id="career-stats-heading" className="font-display text-base font-bold uppercase tracking-wider">Career Stats</h2>
+      </div>
+      {statsLoading ? (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <Skeleton key={index} className={`h-20 rounded-lg ${index === 4 ? 'col-span-2 sm:col-span-1' : ''}`} />
+          ))}
+        </div>
+      ) : statsError ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/60 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <span>Couldn't load your stats.</span>
+          <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => refetchStats()}>
+            Retry
+          </Button>
+        </div>
+      ) : (
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+          <div className="rounded-lg border border-black bg-muted/60 px-3 py-2.5 ring-1 ring-inset ring-[#65AFFF]/25">
+            <dt className="font-display text-[10px] font-bold uppercase leading-tight tracking-wider text-muted-foreground">Total Matches Played</dt>
+            <dd className="mt-1 font-display text-xl font-black tabular-nums">{formatStatNumber(stats?.matches_played)}</dd>
+          </div>
+          <div className="rounded-lg border border-black bg-muted/60 px-3 py-2.5 ring-1 ring-inset ring-[#65AFFF]/25">
+            <dt className="font-display text-[10px] font-bold uppercase leading-tight tracking-wider text-muted-foreground">Matches Won</dt>
+            <dd className="mt-1 font-display text-xl font-black tabular-nums text-success">{formatStatNumber(stats?.matches_won)}</dd>
+          </div>
+          <div className="rounded-lg border border-black bg-muted/60 px-3 py-2.5 ring-1 ring-inset ring-[#65AFFF]/25">
+            <dt className="font-display text-[10px] font-bold uppercase leading-tight tracking-wider text-muted-foreground">Win Rate</dt>
+            <dd className="mt-1 font-display text-xl font-black tabular-nums">{formatWinRate(stats?.matches_played ?? 0, stats?.matches_won ?? 0)}</dd>
+          </div>
+          <div className="rounded-lg border border-black bg-muted/60 px-3 py-2.5 ring-1 ring-inset ring-[#65AFFF]/25">
+            <dt className="font-display text-[10px] font-bold uppercase leading-tight tracking-wider text-muted-foreground">Friends</dt>
+            <dd className="mt-1 font-display text-xl font-black tabular-nums">{formatStatNumber(stats?.friends)}</dd>
+          </div>
+          <div className="col-span-2 rounded-lg border border-black bg-muted/60 px-3 py-2.5 ring-1 ring-inset ring-[#FFD000]/30 sm:col-span-1">
+            <dt className="font-display text-[10px] font-bold uppercase leading-tight tracking-wider text-muted-foreground">Winnings</dt>
+            <dd className="mt-1"><CoinAmount value={stats?.winnings ?? 0} className="text-xl text-accent" iconClassName="h-5 w-5" /></dd>
+          </div>
+        </dl>
+      )}
+    </section>
+    <ProfileEditDialog
+      open={profileEditOpen}
+      onOpenChange={setProfileEditOpen}
+      profile={profile ?? null}
+      onChangePhoto={() => setAvatarOpen(true)}
+    />
     <AvatarUploadDialog
       open={avatarOpen}
       onOpenChange={setAvatarOpen}

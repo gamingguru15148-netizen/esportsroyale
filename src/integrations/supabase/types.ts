@@ -584,6 +584,7 @@ export type Database = {
           email: string | null;
           game_name: string | null;
           game_uid: string | null;
+          gender: string | null;
           has_deposited: boolean;
           id: string;
           last_login_at: string | null;
@@ -591,6 +592,7 @@ export type Database = {
           phone: string | null;
           phone_verified: boolean;
           phone_verified_at: string | null;
+          profile_ring_color: string;
           referral_code: string;
           referred_by: string | null;
           username: string;
@@ -605,6 +607,7 @@ export type Database = {
           email?: string | null;
           game_name?: string | null;
           game_uid?: string | null;
+          gender?: string | null;
           has_deposited?: boolean;
           id: string;
           last_login_at?: string | null;
@@ -612,6 +615,7 @@ export type Database = {
           phone?: string | null;
           phone_verified?: boolean;
           phone_verified_at?: string | null;
+          profile_ring_color?: string;
           referral_code: string;
           referred_by?: string | null;
           username: string;
@@ -625,6 +629,7 @@ export type Database = {
           email?: string | null;
           game_name?: string | null;
           game_uid?: string | null;
+          gender?: string | null;
           has_deposited?: boolean;
           id?: string;
           last_login_at?: string | null;
@@ -632,6 +637,7 @@ export type Database = {
           phone?: string | null;
           phone_verified?: boolean;
           phone_verified_at?: string | null;
+          profile_ring_color?: string;
           referral_code?: string;
           referred_by?: string | null;
           username?: string;
@@ -1353,6 +1359,7 @@ export type Database = {
           email: string | null;
           game_name: string | null;
           game_uid: string | null;
+          gender: string | null;
           has_deposited: boolean;
           id: string;
           last_login_at: string | null;
@@ -1360,6 +1367,7 @@ export type Database = {
           phone: string | null;
           phone_verified: boolean;
           phone_verified_at: string | null;
+          profile_ring_color: string;
           referral_code: string;
           referred_by: string | null;
           username: string;
@@ -1370,6 +1378,10 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      get_my_profile_stats: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
       };
       has_role: {
         Args: {
