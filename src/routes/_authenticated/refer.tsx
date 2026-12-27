@@ -147,8 +147,8 @@ function ReferPage() {
               <span
                 className={`w-fit shrink-0 self-start rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 sm:self-auto ${
                   r.status === "rewarded"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-muted-foreground"
+                    ? "bg-success text-success-foreground"
+                    : "bg-secondary text-purple-400"
                 }`}
               >
                 {r.status === "rewarded" ? (

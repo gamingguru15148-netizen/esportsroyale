@@ -452,7 +452,11 @@ function RequestRow({
         <CoinAmount value={Math.abs(amount)} className="text-sm" />
         <p
           className={`font-display text-[11px] font-bold uppercase tracking-wider ${
-            status === "approved" ? "text-success" : "text-purple-400"
+            status === "approved"
+              ? "text-success"
+              : status === "rejected"
+                ? "text-destructive"
+                : "text-purple-400"
           }`}
         >
           {status}

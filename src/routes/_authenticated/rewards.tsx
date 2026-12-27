@@ -342,10 +342,10 @@ function RewardsPage() {
                 <span
                   className={`shrink-0 rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 ${
                     s.status === "approved"
-                      ? "bg-primary text-primary-foreground"
+                      ? "bg-success text-success-foreground"
                       : s.status === "rejected"
                         ? "bg-destructive text-destructive-foreground"
-                        : "bg-secondary text-muted-foreground"
+                        : "bg-secondary text-purple-400"
                   }`}
                 >
                   {s.status}

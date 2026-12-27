@@ -474,11 +474,15 @@ function FriendsPage() {
                       ) : null}
                     </div>
                     {player.relation === "friend" ? (
-                      <Badge variant="secondary">Friends</Badge>
+                      <Badge variant="success">Friends</Badge>
                     ) : player.relation === "outgoing" ? (
-                      <Badge variant="outline">Request sent</Badge>
+                      <Badge variant="outline" className="text-purple-400">
+                        Request sent
+                      </Badge>
                     ) : player.relation === "incoming" ? (
-                      <Badge variant="outline">Sent you a request</Badge>
+                      <Badge variant="outline" className="text-purple-400">
+                        Sent you a request
+                      </Badge>
                     ) : (
                       <Button
                         size="sm"
