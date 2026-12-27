@@ -44,7 +44,7 @@ export function PlayCategoryCard({ category }: { category: PlayCategory }) {
     <Link
       to={category.to}
       style={{ "--category-accent": category.accent } as CSSProperties}
-      className="group relative flex min-h-[128px] items-center gap-4 overflow-hidden rounded-2xl border border-black bg-card p-4 shadow-[var(--shadow-card)] ring-1 ring-inset ring-white/10 transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-surface hover:shadow-[0_10px_26px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-[140px] sm:p-5"
+      className="group relative flex min-h-[128px] items-center gap-4 overflow-hidden rounded-2xl border border-black bg-card p-4 shadow-[var(--shadow-card)] ring-1 ring-inset ring-[#65AFFF]/25 transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-surface hover:shadow-[0_10px_26px_rgba(0,0,0,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:min-h-[140px] sm:p-5"
     >
       <span
         className="absolute inset-y-0 left-0 w-1.5 bg-[var(--category-accent)]"

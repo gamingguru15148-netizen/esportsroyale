@@ -59,7 +59,7 @@ export function CoinAmount({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 font-display font-bold tabular-nums text-yellow",
+        "inline-flex items-center gap-1.5 font-display font-bold tabular-nums",
         className,
       )}
     >

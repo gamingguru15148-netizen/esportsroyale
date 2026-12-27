@@ -271,7 +271,7 @@ export function SocialLinksManager({
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-xs text-cyan hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-0.5 inline-flex max-w-full items-center gap-1 truncate text-xs text-[#65AFFF] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="truncate">{link.url}</span>
                   <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />

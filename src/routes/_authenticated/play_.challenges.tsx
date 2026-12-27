@@ -341,7 +341,7 @@ function ChallengesPage() {
             aria-label="Open Wallet"
             className="flex min-h-11 shrink-0 items-center rounded-full border border-black bg-muted px-3.5 shadow-[var(--shadow-button)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <CoinAmount value={profile?.coins} className="text-sm text-yellow" />
+            <CoinAmount value={profile?.coins} className="text-sm text-accent" />
           </Link>
         </div>
         <Button type="button" size="lg" className="h-12 w-full" onClick={() => setWizardOpen(true)}>
@@ -361,7 +361,7 @@ function ChallengesPage() {
                 className={`inline-flex min-h-11 items-center justify-center rounded-full border border-black px-4 font-display text-xs font-bold uppercase tracking-widest shadow-[var(--shadow-button)] ring-1 ring-inset transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px motion-reduce:transition-none ${
                   active
                     ? "bg-primary text-primary-foreground ring-black"
-                    : "bg-muted text-muted-foreground ring-white/10 hover:bg-surface hover:text-foreground"
+                    : "bg-muted text-muted-foreground ring-[#65AFFF]/25 hover:bg-surface hover:text-foreground"
                 }`}
               >
                 {filter.label}
@@ -424,7 +424,7 @@ function ChallengesPage() {
                   </div>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5">
-                      Prize <CoinAmount value={challenge.prize} className="text-yellow" />
+                      Prize <CoinAmount value={challenge.prize} className="text-accent" />
                     </span>
                     <span>
                       Entry{" "}

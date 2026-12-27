@@ -16,10 +16,10 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 const navItems = [
-  { to: "/play", label: "Play", icon: Gamepad2, color: "text-yellow", bar: "bg-yellow" },
-  { to: "/refer", label: "Refer", icon: Users, color: "text-cyan", bar: "bg-cyan" },
-  { to: "/rewards", label: "Rewards", icon: Gift, color: "text-violet", bar: "bg-violet" },
-  { to: "/friends", label: "Friends", icon: UserPlus, color: "text-green", bar: "bg-green" },
+  { to: "/play", label: "Play", icon: Gamepad2 },
+  { to: "/refer", label: "Refer", icon: Users },
+  { to: "/rewards", label: "Rewards", icon: Gift },
+  { to: "/friends", label: "Friends", icon: UserPlus },
 ] as const;
 
 function AppLayout() {
@@ -39,7 +39,6 @@ function AppLayout() {
       <div className="pointer-events-none fixed inset-0 bg-royale" />
 
       <header className="relative border-b border-black bg-muted/80 backdrop-blur">
-        <div className="h-1 w-full bg-signal-strip" aria-hidden="true" />
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3">
           <Link
             to="/play"
@@ -51,20 +50,20 @@ function AppLayout() {
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden rounded-full border border-black bg-card px-3 py-1 font-display text-[10px] font-bold uppercase tracking-[0.2em] text-cyan shadow-[var(--shadow-button)] ring-1 ring-inset ring-cyan/30 sm:inline-flex">
+            <span className="hidden rounded-full border border-black bg-card px-3 py-1 font-display text-[10px] font-bold uppercase tracking-[0.2em] text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 sm:inline-flex">
               Live Lobby
             </span>
             <Link
               to="/wallet"
               aria-label="Open wallet"
-              className="glow-success flex h-11 w-11 items-center justify-center rounded-full border border-black bg-green text-success-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-black/25 transition-[filter,transform] hover:scale-105 hover:brightness-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
+              className="glow-success flex h-11 w-11 items-center justify-center rounded-full border border-black bg-success text-success-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-black/25 transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
             >
               <Wallet className="h-5 w-5" />
             </Link>
             <Link
               to="/profile"
               aria-label="Open profile"
-              className="flex h-11 w-11 items-center justify-center rounded-full ring-2 ring-violet/70 ring-offset-2 ring-offset-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
+              className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-muted"
             >
               <PlayerAvatar
                 avatarUrl={profile?.avatar_url}
@@ -90,12 +89,12 @@ function AppLayout() {
                 to={item.to}
                 aria-current={active ? "page" : undefined}
                 className={`relative flex min-h-14 flex-col items-center justify-center gap-1 px-1 py-2 font-display text-[9px] font-bold uppercase tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:text-[10px] sm:tracking-wider ${
-                  active ? item.color : "text-muted-foreground hover:text-foreground"
+                  active ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {active && (
                   <span
-                    className={`absolute inset-x-4 top-0 h-1 rounded-b ${item.bar}`}
+                    className="absolute inset-x-4 top-0 h-0.5 rounded-b bg-primary"
                     aria-hidden="true"
                   />
                 )}
