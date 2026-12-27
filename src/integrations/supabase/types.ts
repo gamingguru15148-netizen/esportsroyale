@@ -306,6 +306,60 @@ export type Database = {
         };
         Relationships: [];
       };
+      friend_messages: {
+        Row: {
+          body: string;
+          created_at: string;
+          id: string;
+          read_at: string | null;
+          recipient_id: string;
+          sender_id: string;
+        };
+        Insert: {
+          body: string;
+          created_at?: string;
+          id?: string;
+          read_at?: string | null;
+          recipient_id: string;
+          sender_id: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          id?: string;
+          read_at?: string | null;
+          recipient_id?: string;
+          sender_id?: string;
+        };
+        Relationships: [];
+      };
+      friend_requests: {
+        Row: {
+          created_at: string;
+          id: string;
+          receiver_id: string;
+          responded_at: string | null;
+          sender_id: string;
+          status: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          receiver_id: string;
+          responded_at?: string | null;
+          sender_id: string;
+          status?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          receiver_id?: string;
+          responded_at?: string | null;
+          sender_id?: string;
+          status?: string;
+        };
+        Relationships: [];
+      };
       deposits: {
         Row: {
           amount: number;
@@ -1396,6 +1450,26 @@ export type Database = {
       save_tournament_with_room: {
         Args: { _admin_id: string; _id: string; _room: Json; _tournament: Json };
         Returns: string;
+      };
+      send_friend_request: {
+        Args: { _target_id: string; _user_id: string };
+        Returns: Json;
+      };
+      send_friend_message: {
+        Args: { _body: string; _recipient_id: string; _user_id: string };
+        Returns: Json;
+      };
+      respond_friend_request: {
+        Args: { _accept: boolean; _request_id: string; _user_id: string };
+        Returns: Json;
+      };
+      remove_friend: {
+        Args: { _other_id: string; _user_id: string };
+        Returns: Json;
+      };
+      mark_friend_messages_read: {
+        Args: { _friend_id: string; _user_id: string };
+        Returns: Json;
       };
     };
     Enums: {
