@@ -20,7 +20,7 @@ const PREVIEW_BANNERS: PublicBanner[] = [
     image_url: "/favicon.png",
     title: "Connect With Us",
     cta_text: "Join",
-    cta_link: "/connect",
+    cta_link: "https://youtube.com",
     display_order: 0,
     is_active: true,
     start_date: null,
