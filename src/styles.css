@@ -30,9 +30,9 @@
 }
 
 /*
- * Esports Royale design system — Neon Arcade.
- * Deep night-navy stage with five signal colors: yellow (coins/CTA), red (stopped),
- * cyan (direction/ranks), green (go/wallet), violet (lucky draw/league/profile).
+ * Esports Royale design system.
+ * Broadcast-grade tournament look: icy cyan → electric blue gradient,
+ * deep navy surfaces, royal gold highlights, crisp black outlines.
  * All colors live here as tokens. Never hardcode colors in components.
  */
 
@@ -66,12 +66,6 @@
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-gold: var(--gold);
-  /* Neon Arcade five signals */
-  --color-yellow: var(--yellow);
-  --color-red: var(--red);
-  --color-cyan: var(--cyan);
-  --color-green: var(--green);
-  --color-violet: var(--violet);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -93,96 +87,76 @@
 }
 
 :root {
-  --radius: 1rem;
+  --radius: 0.5rem;
 
-  /* Neon Arcade stage: deep night navy keeps five bright signals balanced. */
-  --background: #0a0f1e;
-  --foreground: #f2f6ff;
+  --background: #0088ff;
+  --foreground: #ffffff;
 
-  --surface: #18233f;
-  --card: #111a30;
-  --card-foreground: #f2f6ff;
-  --popover: #0f172b;
-  --popover-foreground: #f2f6ff;
+  --surface: #005596;
+  --card: #00497e;
+  --card-foreground: #ffffff;
+  --popover: #003259;
+  --popover-foreground: #ffffff;
 
-  /* Signal yellow — coins, rewards, primary calls to action */
-  --yellow: #ffd400;
-  --primary: #ffd400;
-  --primary-foreground: #0a0f1e;
-  --gold: #ffd400;
-  --chart-2: var(--yellow);
+  /* Royal Gold */
+  --primary: #ffd000;
+  --primary-foreground: #000000;
 
-  --secondary: #1b2744;
-  --secondary-foreground: #f2f6ff;
+  --secondary: #003259;
+  --secondary-foreground: #ffffff;
 
-  --muted: #131c33;
-  --muted-foreground: #b4c2e0;
+  --muted: #003259;
+  --muted-foreground: #d2e4ff;
 
-  /* Signal cyan — direction, ranks, challenges, refer */
-  --cyan: #22d3ee;
-  --accent: #22d3ee;
-  --accent-foreground: #0a0f1e;
-  --chart-1: var(--cyan);
+  --accent: #ffd000;
+  --accent-foreground: #000000;
+  --gold: #ffd000;
 
-  /* Signal red — stopped, not live, cancel, rejected */
-  --red: #ff4d4d;
-  --destructive: #ff4d4d;
-  --destructive-foreground: #0a0f1e;
-  --chart-5: var(--red);
-
-  /* Signal green — go, live, wallet/withdraw, approved */
-  --green: #22c55e;
+  --destructive: #ff5449;
+  --destructive-foreground: #000000;
   --success: #22c55e;
-  --success-foreground: #0a0f1e;
-  --chart-3: var(--green);
-
-  /* Signal violet — lucky draw, league, profile, pending */
-  --violet: #a855f7;
-  --violet-foreground: #0a0f1e;
-  --chart-4: var(--violet);
-
+  --success-foreground: #000000;
   --warning: #ffb020;
-  --warning-foreground: #0a0f1e;
+  --warning-foreground: #000000;
 
-  --border: #04070f;
-  --input: #0f172b;
-  --ring: #22d3ee;
+  --border: #000000;
+  --input: #003259;
+  --ring: #65afff;
 
-  --category-tournaments: var(--yellow);
-  --category-challenges: var(--cyan);
-  --category-league: var(--violet);
+  --chart-1: #00d4ff;
+  --chart-2: #ffd000;
+  --chart-3: #22c55e;
+  --chart-4: #ffb020;
+  --chart-5: #ff5449;
 
-  --sidebar: #0f172b;
-  --sidebar-foreground: #f2f6ff;
-  --sidebar-primary: #ffd400;
-  --sidebar-primary-foreground: #0a0f1e;
-  --sidebar-accent: #18233f;
-  --sidebar-accent-foreground: #f2f6ff;
-  --sidebar-border: #04070f;
-  --sidebar-ring: #22d3ee;
+  --category-tournaments: var(--gold);
+  --category-challenges: var(--chart-1);
+  --category-league: var(--chart-3);
 
-  --gradient-primary: linear-gradient(180deg, #ffe14d 0%, #ffd400 55%, #e0a800 100%);
-  --gradient-surface: linear-gradient(160deg, #17223d 0%, #101829 100%);
-  --gradient-glow: radial-gradient(120% 90% at 50% 0%, rgba(34, 211, 238, 0.18), transparent 70%);
-  --arcade-bg:
-    radial-gradient(60% 45% at 10% 0%, rgba(168, 85, 247, 0.28), transparent 70%),
-    radial-gradient(55% 42% at 94% 6%, rgba(34, 211, 238, 0.22), transparent 70%),
-    radial-gradient(50% 38% at 4% 86%, rgba(255, 212, 0, 0.16), transparent 70%),
-    radial-gradient(52% 40% at 97% 92%, rgba(34, 197, 94, 0.2), transparent 70%),
-    radial-gradient(46% 32% at 52% 58%, rgba(255, 77, 77, 0.12), transparent 72%),
-    linear-gradient(180deg, #0d1428 0%, #0a0f1e 55%, #070b16 100%);
-  --shadow-card: 0 10px 26px rgba(0, 0, 0, 0.5);
-  --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.45);
-  --shadow-glow: 0 2px 8px rgba(0, 0, 0, 0.45);
-  --rim-highlight: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-  --text-shadow-crisp: 0 1px 2px rgba(0, 0, 0, 0.85);
+  --sidebar: #003259;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #ffd000;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #005596;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #000000;
+  --sidebar-ring: #65afff;
+
+  --gradient-primary: linear-gradient(180deg, #00d4ff 0%, #0088ff 45%, #0061a5 100%);
+  --gradient-surface: linear-gradient(160deg, #005596 0%, #00497e 100%);
+  --gradient-glow: radial-gradient(120% 90% at 50% 0%, rgba(101, 175, 255, 0.22), transparent 70%);
+  --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.4);
+  --shadow-button: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --rim-highlight: inset 0 0 0 1px rgba(101, 175, 255, 0.25);
+  --text-shadow-crisp: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 1px #000000;
 
   /* Leaderboard podium */
-  --podium-gold: linear-gradient(180deg, #ffe98a 0%, #ffd400 44%, #b98600 100%);
-  --podium-silver: linear-gradient(180deg, #e6f9ff 0%, #22d3ee 44%, #0b7f96 100%);
-  --podium-bronze: linear-gradient(180deg, #f3d4ff 0%, #a855f7 44%, #6b21a8 100%);
-  --podium-silver-ring: #22d3ee;
-  --podium-bronze-ring: #a855f7;
+  --podium-gold: linear-gradient(180deg, #fff0a8 0%, #ffd000 44%, #c98f00 100%);
+  --podium-silver: linear-gradient(180deg, #f2fbff 0%, #9fd3ff 44%, #3d8fd6 100%);
+  --podium-bronze: linear-gradient(180deg, #ffe4c4 0%, #f0a253 44%, #b3631f 100%);
+  --podium-silver-ring: #9fd3ff;
+  --podium-bronze-ring: #f0a253;
 }
 
 .dark {
@@ -193,41 +167,41 @@
 .midnight-lobby {
   --radius: 14px;
 
-  --background: #0a0f1e;
-  --foreground: #f2f6ff;
-  --surface: #18233f;
-  --card: #111a30;
-  --card-foreground: #f2f6ff;
-  --popover: #0f172b;
-  --popover-foreground: #f2f6ff;
+  --background: #0f1218;
+  --foreground: #edf1f7;
+  --surface: #161b24;
+  --card: #131820;
+  --card-foreground: #edf1f7;
+  --popover: #161b24;
+  --popover-foreground: #edf1f7;
 
-  --primary: #ffd400;
-  --primary-foreground: #0a0f1e;
-  --accent: #22d3ee;
-  --accent-foreground: #0a0f1e;
-  --gold: #ffd400;
+  --primary: #f5c542;
+  --primary-foreground: #0f1218;
+  --accent: #f5c542;
+  --accent-foreground: #0f1218;
+  --gold: #f5c542;
 
-  --secondary: #1b2744;
-  --secondary-foreground: #f2f6ff;
-  --muted: #131c33;
-  --muted-foreground: #b4c2e0;
+  --secondary: #1e2530;
+  --secondary-foreground: #edf1f7;
+  --muted: #1a212b;
+  --muted-foreground: #a7b3c4;
 
-  --destructive: #ff4d4d;
-  --destructive-foreground: #0a0f1e;
-  --success: #22c55e;
-  --success-foreground: #0a0f1e;
+  --destructive: #ff6b6b;
+  --destructive-foreground: #0f1218;
+  --success: #3dd68c;
+  --success-foreground: #0f1218;
 
-  --border: #04070f;
-  --input: #0f172b;
-  --ring: #22d3ee;
+  --border: #2a3342;
+  --input: #1a212b;
+  --ring: #f5c542;
 
-  --category-challenges: #22d3ee;
+  --category-challenges: #f5c542;
 
-  --gradient-surface: linear-gradient(160deg, #17223d 0%, #101829 100%);
+  --gradient-surface: linear-gradient(160deg, #171d27 0%, #11161e 100%);
   --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.55);
   --shadow-button: 0 4px 14px rgba(0, 0, 0, 0.35);
-  --rim-highlight: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-  --text-shadow-crisp: 0 1px 2px rgba(0, 0, 0, 0.85);
+  --rim-highlight: inset 0 0 0 1px rgba(245, 197, 66, 0.16);
+  --text-shadow-crisp: 0 1px 2px rgba(0, 0, 0, 0.55);
 
   background-color: var(--background);
   color: var(--foreground);
@@ -419,8 +393,8 @@
 
   body {
     min-height: 100vh;
-    background-color: var(--color-background);
-    background-image: var(--arcade-bg);
+    background-color: #0061a5;
+    background-image: linear-gradient(180deg, #00d4ff 0%, #0088ff 45%, #0061a5 100%);
     background-repeat: no-repeat;
     background-attachment: fixed;
     background-size: cover;
@@ -451,12 +425,7 @@
 
   .text-primary,
   .text-accent,
-  .text-gold,
-  .text-yellow,
-  .text-red,
-  .text-cyan,
-  .text-green,
-  .text-violet {
+  .text-gold {
     text-shadow: var(--text-shadow-crisp);
   }
 
@@ -509,65 +478,32 @@
   box-shadow:
     var(--rim-highlight),
     var(--shadow-button),
-    0 0 18px rgba(255, 212, 0, 0.3);
+    0 0 18px rgba(255, 208, 0, 0.25);
 }
 
 @utility glow-success {
   box-shadow:
     var(--rim-highlight),
     var(--shadow-button),
-    0 0 18px rgba(34, 197, 94, 0.35);
-}
-
-@utility glow-cyan {
-  box-shadow:
-    var(--rim-highlight),
-    var(--shadow-button),
-    0 0 18px rgba(34, 211, 238, 0.35);
-}
-
-@utility glow-violet {
-  box-shadow:
-    var(--rim-highlight),
-    var(--shadow-button),
-    0 0 18px rgba(168, 85, 247, 0.38);
-}
-
-@utility glow-red {
-  box-shadow:
-    var(--rim-highlight),
-    var(--shadow-button),
-    0 0 18px rgba(255, 77, 77, 0.35);
+    0 0 18px rgba(34, 197, 94, 0.3);
 }
 
 @utility gradient-text {
-  background-image: linear-gradient(180deg, #fff3a6 0%, #ffd400 60%, #e0a800 100%);
+  background-image: linear-gradient(180deg, #ffe98a 0%, #ffd000 60%, #e0b400 100%);
   background-clip: text;
   color: transparent;
   text-shadow: none;
 }
 
-@utility bg-signal-strip {
-  background-image: linear-gradient(
-    90deg,
-    var(--yellow) 0 20%,
-    var(--red) 20% 40%,
-    var(--cyan) 40% 60%,
-    var(--green) 60% 80%,
-    var(--violet) 80% 100%
-  );
-}
-
 @utility bg-royale {
-  background-color: var(--color-background);
-  background-image: var(--arcade-bg);
+  background-image: linear-gradient(180deg, #00d4ff 0%, #0088ff 45%, #0061a5 100%);
   background-attachment: fixed;
   background-size: cover;
 }
 
 @utility text-glow {
   text-shadow:
-    0 0 18px rgba(255, 212, 0, 0.5),
+    0 0 18px rgba(101, 175, 255, 0.55),
     var(--text-shadow-crisp);
 }
 

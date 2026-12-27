@@ -327,7 +327,7 @@ function BannerFormDialog({
             >
               Banner image
             </label>
-            <div className="relative aspect-video overflow-hidden rounded-xl border border-black bg-muted ring-1 ring-inset ring-white/10">
+            <div className="relative aspect-[20/9] overflow-hidden rounded-xl border border-black bg-muted ring-1 ring-inset ring-[#65AFFF]/25">
               {previewSrc ? (
                 <img
                   src={previewSrc}
@@ -477,7 +477,7 @@ function BannerFormDialog({
             </div>
             <div className="space-y-1.5">
               <span className="font-display text-xs font-bold uppercase tracking-wider">Visibility</span>
-              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-black bg-muted px-3 ring-1 ring-inset ring-white/10">
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-black bg-muted px-3 ring-1 ring-inset ring-[#65AFFF]/25">
                 <input
                   type="checkbox"
                   checked={form.is_active}
@@ -717,7 +717,7 @@ export function BannerManager({
 
       {sorted.length === 0 ? (
         <div className="panel flex flex-col items-center gap-3 px-6 py-10 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-black bg-muted text-primary ring-1 ring-inset ring-white/10">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-black bg-muted text-primary ring-1 ring-inset ring-[#65AFFF]/25">
             <ImagePlus className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
@@ -738,7 +738,7 @@ export function BannerManager({
             return (
               <li key={banner.id} className="panel overflow-hidden">
                 <div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-stretch sm:p-4">
-                  <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-black bg-muted sm:aspect-auto sm:h-24 sm:w-44">
+                  <div className="relative aspect-[20/9] w-full shrink-0 overflow-hidden rounded-lg border border-black bg-muted sm:aspect-auto sm:h-24 sm:w-44">
                     <Thumb src={banner.image_url} alt={`Banner preview: ${banner.title}`} />
                   </div>
                   <div className="min-w-0 flex-1">

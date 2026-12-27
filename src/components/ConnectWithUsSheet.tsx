@@ -24,7 +24,6 @@ export function ConnectWithUsList({ links, isLoading, isError, onRetry }: Connec
     return (
       <div
         className="glass-panel space-y-3 rounded-2xl p-4"
-        role="status"
         aria-busy="true"
         aria-label="Loading social links"
       >
@@ -61,9 +60,9 @@ export function ConnectWithUsList({ links, isLoading, isError, onRetry }: Connec
   if (links.length === 0) {
     return (
       <div className="glass-panel rounded-2xl p-6 text-center">
-        <p className="font-display text-sm font-bold text-cyan">No links added yet</p>
+        <p className="font-display text-sm font-bold">No links added yet</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Official channels will appear here once they are added.
+          Official channels will show up here once they are added.
         </p>
       </div>
     );
@@ -113,12 +112,12 @@ export function ConnectWithUsSheet({
         <DrawerHeader className="items-center gap-3 px-0 pb-4 pt-3">
           <div className="flex items-center justify-center gap-3">
             <span
-              className="glow-cyan flex h-11 w-11 items-center justify-center rounded-full border border-black bg-cyan text-accent-foreground"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-muted text-foreground"
               aria-hidden="true"
             >
               <Share2 className="h-5 w-5" />
             </span>
-            <DrawerTitle className="font-display text-xl font-black tracking-tight text-cyan">
+            <DrawerTitle className="font-display text-xl font-black tracking-tight">
               Connect With Us
             </DrawerTitle>
           </div>
