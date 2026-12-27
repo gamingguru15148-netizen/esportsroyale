@@ -2,11 +2,13 @@ import { z } from "zod";
 
 export const PROFILE_RING_COLORS = [
   { id: "red", label: "Red", variable: "var(--profile-ring-red)" },
-  { id: "blue", label: "Blue", variable: "var(--profile-ring-blue)" },
+  { id: "cyan", label: "Cyan", variable: "var(--profile-ring-cyan)" },
   { id: "green", label: "Green", variable: "var(--profile-ring-green)" },
   { id: "yellow", label: "Yellow", variable: "var(--profile-ring-yellow)" },
   { id: "purple", label: "Purple", variable: "var(--profile-ring-purple)" },
   { id: "orange", label: "Orange", variable: "var(--profile-ring-orange)" },
+  { id: "black", label: "Black", variable: "var(--profile-ring-black)" },
+  { id: "white", label: "White", variable: "var(--profile-ring-white)" },
 ] as const;
 
 export type ProfileRingColor = (typeof PROFILE_RING_COLORS)[number]["id"];
@@ -23,6 +25,7 @@ export function isProfileRingColor(value: unknown): value is ProfileRingColor {
 }
 
 export function normalizeProfileRingColor(value: unknown): ProfileRingColor {
+  if (value === "blue") return "cyan";
   return isProfileRingColor(value) ? value : DEFAULT_PROFILE_RING_COLOR;
 }
 
@@ -59,7 +62,7 @@ export function genderLabel(value: unknown): string | null {
 }
 
 export const profileEditSchema = z.object({
-  gender: z.enum(GENDER_IDS).nullable(),
+  gender: z.enum(GENDER_IDS).nullable().optional(),
   ringColor: z.enum(RING_COLOR_IDS),
 });
 

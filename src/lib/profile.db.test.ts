@@ -75,6 +75,7 @@ async function setupDatabase() {
   `);
 
   await db.unsafe(readFileSync(resolve("supabase/migrations/20261229120000_profile_stats_customization.sql"), "utf8"));
+  await db.unsafe(readFileSync(resolve("supabase/migrations/20261230120000_profile_ring_colors.sql"), "utf8"));
   await db.unsafe(`grant select on public.profiles to authenticated;`);
 
   await db`
@@ -157,6 +158,24 @@ test("profiles default to a yellow ring and reject invalid colors or genders", {
     }
     equal(rejected, true);
   }
+});
+
+test("ring colors accept cyan, black and white and reject legacy blue", { skip }, async () => {
+  if (!db) throw new Error("test database not ready");
+  for (const color of ["cyan", "black", "white"]) {
+    await db`update public.profiles set profile_ring_color = ${color} where id = ${PLAYER_B}::uuid`;
+    const rows: { profile_ring_color: string }[] = await db`
+      select profile_ring_color from public.profiles where id = ${PLAYER_B}::uuid
+    `;
+    equal(rows[0].profile_ring_color, color);
+  }
+  let rejected = false;
+  try {
+    await db`update public.profiles set profile_ring_color = 'blue' where id = ${PLAYER_B}::uuid`;
+  } catch {
+    rejected = true;
+  }
+  equal(rejected, true);
 });
 
 test("signed-in players can update their gender and ring color", { skip }, async () => {

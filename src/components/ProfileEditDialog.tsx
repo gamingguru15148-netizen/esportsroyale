@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Camera, Check, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Profile } from "@/hooks/useAuth";
 import {
-  GENDER_OPTIONS,
   PROFILE_RING_COLORS,
-  normalizeProfileGender,
   normalizeProfileRingColor,
   profileEditSchema,
-  type ProfileGender,
   type ProfileRingColor,
 } from "@/lib/profile";
 import { friendlyError } from "@/lib/account-validation";
@@ -22,28 +19,27 @@ type ProfileEditDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   profile: Profile | null;
-  onChangePhoto: () => void;
 };
 
-export function ProfileEditDialog({ open, onOpenChange, profile, onChangePhoto }: ProfileEditDialogProps) {
+export function ProfileEditDialog({ open, onOpenChange, profile }: ProfileEditDialogProps) {
   const queryClient = useQueryClient();
-  const [gender, setGender] = useState<ProfileGender | null>(null);
   const [ringColor, setRingColor] = useState<ProfileRingColor>("yellow");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    setGender(normalizeProfileGender(profile?.gender));
     setRingColor(normalizeProfileRingColor(profile?.profile_ring_color));
     setError("");
-  }, [open, profile?.gender, profile?.profile_ring_color]);
+  }, [open, profile?.profile_ring_color]);
+
+  const selectedLabel = PROFILE_RING_COLORS.find((color) => color.id === ringColor)?.label ?? "Yellow";
 
   async function handleSave() {
     if (busy || !profile?.id) return;
-    const parsed = profileEditSchema.safeParse({ gender, ringColor });
+    const parsed = profileEditSchema.safeParse({ ringColor });
     if (!parsed.success) {
-      setError("Choose a valid gender and ring color.");
+      setError("Choose a valid ring color.");
       return;
     }
     setBusy(true);
@@ -51,11 +47,11 @@ export function ProfileEditDialog({ open, onOpenChange, profile, onChangePhoto }
     try {
       const { error: updateError } = await supabase
         .from("profiles")
-        .update({ gender: parsed.data.gender, profile_ring_color: parsed.data.ringColor })
+        .update({ profile_ring_color: parsed.data.ringColor })
         .eq("id", profile.id);
       if (updateError) throw updateError;
       queryClient.setQueryData<Profile | null>(["profile", profile.id], (old) =>
-        old ? { ...old, gender: parsed.data.gender, profile_ring_color: parsed.data.ringColor } : old,
+        old ? { ...old, profile_ring_color: parsed.data.ringColor } : old,
       );
       toast.success("Profile updated.");
       onOpenChange(false);
@@ -71,7 +67,7 @@ export function ProfileEditDialog({ open, onOpenChange, profile, onChangePhoto }
       <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Profile</DialogTitle>
-          <DialogDescription>Update your photo, gender and profile ring color.</DialogDescription>
+          <DialogDescription>Choose the ring color around your profile picture.</DialogDescription>
         </DialogHeader>
 
         <div className="flex items-center gap-4 rounded-xl border border-black bg-surface p-3 ring-1 ring-inset ring-[#65AFFF]/25">
@@ -84,59 +80,15 @@ export function ProfileEditDialog({ open, onOpenChange, profile, onChangePhoto }
           />
           <div className="min-w-0 flex-1">
             <p className="truncate font-display font-bold">{profile?.username ?? "Player"}</p>
-            <p className="text-xs text-muted-foreground">Square JPG, PNG or WebP · up to 2 MB</p>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="mt-2 min-h-11"
-              onClick={() => {
-                onOpenChange(false);
-                onChangePhoto();
-              }}
-            >
-              <Camera aria-hidden="true" />
-              {profile?.avatar_url ? "Change Photo" : "Add Photo"}
-            </Button>
+            <p className="text-xs text-muted-foreground">Ring color: {selectedLabel}</p>
           </div>
         </div>
 
         <fieldset className="space-y-2">
           <legend className="font-display text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-            Gender
-          </legend>
-          <div className="grid grid-cols-2 gap-2">
-            {GENDER_OPTIONS.map((option) => {
-              const checked = gender === option.id;
-              return (
-                <label
-                  key={option.id}
-                  className={`flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-3 text-center font-display text-sm font-bold transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background ${
-                    checked
-                      ? "border-black bg-primary text-primary-foreground"
-                      : "border-black bg-surface text-foreground ring-1 ring-inset ring-[#65AFFF]/25 hover:bg-card"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="profile-gender"
-                    value={option.id}
-                    checked={checked}
-                    onChange={() => setGender(option.id)}
-                    className="sr-only"
-                  />
-                  {option.label}
-                </label>
-              );
-            })}
-          </div>
-        </fieldset>
-
-        <fieldset className="space-y-2">
-          <legend className="font-display text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
             Profile Ring Color
           </legend>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          <div className="grid grid-cols-4 gap-2">
             {PROFILE_RING_COLORS.map((color) => {
               const checked = ringColor === color.id;
               return (
@@ -157,11 +109,18 @@ export function ProfileEditDialog({ open, onOpenChange, profile, onChangePhoto }
                     className="sr-only"
                   />
                   <span
-                    className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-black"
+                    className={`flex h-7 w-7 items-center justify-center rounded-full border-2 ${
+                      color.id === "black" ? "border-white/50" : "border-black"
+                    }`}
                     style={{ backgroundColor: color.variable }}
                     aria-hidden="true"
                   >
-                    {checked ? <Check className="h-4 w-4 text-black" strokeWidth={3} /> : null}
+                    {checked ? (
+                      <Check
+                        className={`h-4 w-4 ${color.id === "black" ? "text-white" : "text-black"}`}
+                        strokeWidth={3}
+                      />
+                    ) : null}
                   </span>
                   <span>{color.label}</span>
                 </label>

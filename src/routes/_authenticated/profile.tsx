@@ -3,9 +3,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useProfile, useProfileStats } from "@/hooks/useAuth";
+import { useProfile, useProfileStats, useSession } from "@/hooks/useAuth";
+import { useFriendsData } from "@/hooks/useFriends";
 import { ProfileEditDialog } from "@/components/ProfileEditDialog";
-import { formatStatNumber, formatWinRate, genderLabel } from "@/lib/profile";
+import { formatStatNumber, formatWinRate } from "@/lib/profile";
 import { changePassword } from "@/lib/app.functions";
 import { passwordSchema, PASSWORD_MESSAGE } from "@/lib/password";
 import { friendlyError } from "@/lib/account-validation";
@@ -16,8 +17,7 @@ import { GameIdentityForm } from "@/components/GameIdentityForm";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { CoinAmount } from "@/components/CoinIcon";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
-import { AvatarUploadDialog } from "@/components/AvatarUploadDialog";
-import { FileText, LifeBuoy, LogOut, KeyRound, Cookie, Pencil, Camera, Share2 } from "lucide-react";
+import { FileText, LifeBuoy, LogOut, KeyRound, Cookie, Pencil, Share2, Users, ChevronRight } from "lucide-react";
 import { ConnectWithUsSheet } from "@/components/ConnectWithUsSheet";
 import { clearCookieConsent } from "@/lib/cookie-consent";
 import { formatDateOnly } from "@/lib/format";
@@ -29,6 +29,10 @@ export const Route = createFileRoute("/_authenticated/profile")({
 function ProfilePage() {
   const { data: profile, isLoading } = useProfile();
   const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useProfileStats();
+  const { userId } = useSession();
+  const friendsQuery = useFriendsData(userId ?? null);
+  const friendCount = friendsQuery.data?.overview.friends.length ?? 0;
+  const requestCount = friendsQuery.data?.overview.incoming.length ?? 0;
   const queryClient = useQueryClient(); const navigate = useNavigate();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -37,7 +41,6 @@ function ProfilePage() {
   const [currentError, setCurrentError] = useState('');
   const [editOpen, setEditOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
-  const [avatarOpen, setAvatarOpen] = useState(false);
   const [profileEditOpen, setProfileEditOpen] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
   async function onChangePassword(e: React.FormEvent) {
@@ -74,8 +77,8 @@ function ProfilePage() {
       >
         <Pencil aria-hidden="true" />
       </Button>
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="flex min-w-0 flex-1 basis-[200px] items-start gap-3 pr-12">
+      <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 items-start gap-3 pr-12">
           <PlayerAvatar
             avatarUrl={profile?.avatar_url}
             name={profile?.username}
@@ -85,37 +88,33 @@ function ProfilePage() {
           />
           <div className="min-w-0 flex-1">
             <h2 className="break-all font-display text-xl font-black">{profile?.username ?? 'Player'}</h2>
-            <p className="break-all text-sm text-muted-foreground">{profile?.email}</p>
             {profile?.phone && <p className="text-sm text-muted-foreground tabular-nums">{profile.phone}</p>}
-            {genderLabel(profile?.gender) ? (
-              <p className="mt-1 text-xs font-semibold text-muted-foreground">Gender: {genderLabel(profile?.gender)}</p>
-            ) : null}
             <p className="mt-1 font-display text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Member since {formatDateOnly(profile?.created_at)}
             </p>
           </div>
         </div>
-        <div className="shrink-0 rounded-lg border border-black bg-muted px-3 py-2 text-right ring-1 ring-inset ring-[#65AFFF]/25">
-          <p className="font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Balance</p>
-          <CoinAmount value={profile?.coins} className="text-accent" />
-        </div>
-      </div>
-      <div className="mt-4 flex flex-col gap-2 border-t border-white/10 pt-3 sm:flex-row sm:items-center sm:justify-between">
-        <Button
-          size="sm"
-          variant="outline"
-          className="min-h-11 w-full sm:w-auto"
-          onClick={() => setAvatarOpen(true)}
-          disabled={!profile?.id}
-        >
-          <Camera aria-hidden="true" />
-          {profile?.avatar_url ? 'Change Photo' : 'Add Photo'}
-        </Button>
-        <p className="text-center text-xs text-muted-foreground sm:text-left">
-          Square JPG, PNG or WebP · up to 2 MB
-        </p>
       </div>
     </section>}
+    <section className="glass-panel rounded-xl p-4" aria-labelledby="profile-friends-heading">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 id="profile-friends-heading" className="font-display text-base font-bold uppercase tracking-wider">Friends</h2>
+          <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
+            {friendsQuery.isLoading
+              ? 'Loading your friends…'
+              : `${formatStatNumber(friendCount)} ${friendCount === 1 ? 'friend' : 'friends'}${requestCount > 0 ? ` · ${formatStatNumber(requestCount)} ${requestCount === 1 ? 'request' : 'requests'}` : ''}`}
+          </p>
+        </div>
+        <Button asChild className="min-h-11 w-full sm:w-auto">
+          <Link to="/friends">
+            <Users aria-hidden="true" />
+            Open Friends
+            <ChevronRight aria-hidden="true" />
+          </Link>
+        </Button>
+      </div>
+    </section>
     <section className="glass-panel rounded-xl p-4" aria-labelledby="career-stats-heading">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id="career-stats-heading" className="font-display text-base font-bold uppercase tracking-wider">Career Stats</h2>
@@ -162,13 +161,6 @@ function ProfilePage() {
       open={profileEditOpen}
       onOpenChange={setProfileEditOpen}
       profile={profile ?? null}
-      onChangePhoto={() => setAvatarOpen(true)}
-    />
-    <AvatarUploadDialog
-      open={avatarOpen}
-      onOpenChange={setAvatarOpen}
-      userId={profile?.id ?? null}
-      currentAvatarUrl={profile?.avatar_url}
     />
     <ConnectWithUsSheet open={connectOpen} onOpenChange={setConnectOpen} />
     <section className="glass-panel rounded-xl p-4">

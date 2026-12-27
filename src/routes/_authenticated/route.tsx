@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Gamepad2, Users, Wallet, Gift, UserPlus } from "lucide-react";
+import { Gamepad2, Users, Wallet, Gift, User } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { useProfile } from "@/hooks/useAuth";
@@ -19,7 +19,7 @@ const navItems = [
   { to: "/play", label: "Play", icon: Gamepad2 },
   { to: "/refer", label: "Refer", icon: Users },
   { to: "/rewards", label: "Rewards", icon: Gift },
-  { to: "/friends", label: "Friends", icon: UserPlus },
+  { to: "/profile", label: "Profile", icon: User },
 ] as const;
 
 function AppLayout() {
@@ -82,7 +82,7 @@ function AppLayout() {
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-black bg-muted/95 shadow-[0_-6px_18px_rgba(0,0,0,0.4)] backdrop-blur">
         <div className="mx-auto grid max-w-3xl grid-cols-4">
           {navItems.map((item) => {
-            const active = pathname.startsWith(item.to);
+            const active = pathname.startsWith(item.to) || (item.to === "/profile" && pathname.startsWith("/friends"));
             return (
               <Link
                 key={item.to}

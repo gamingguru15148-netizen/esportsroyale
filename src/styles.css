@@ -160,11 +160,13 @@
 
   /* Profile avatar ring colors */
   --profile-ring-red: #ff5449;
-  --profile-ring-blue: #3b9dff;
+  --profile-ring-cyan: #00e5ff;
   --profile-ring-green: #22c55e;
   --profile-ring-yellow: #ffd000;
   --profile-ring-purple: #b072ff;
   --profile-ring-orange: #ff8a2a;
+  --profile-ring-black: #000000;
+  --profile-ring-white: #ffffff;
 }
 
 .dark {
