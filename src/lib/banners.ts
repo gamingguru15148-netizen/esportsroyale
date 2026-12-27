@@ -3,7 +3,7 @@ import { z } from "zod";
 export const BANNER_BUCKET = "banners";
 export const BANNER_MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 export const BANNER_OUTPUT_WIDTH = 1600;
-export const BANNER_OUTPUT_HEIGHT = 720;
+export const BANNER_OUTPUT_HEIGHT = 900;
 export const BANNER_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 
 export interface Banner {

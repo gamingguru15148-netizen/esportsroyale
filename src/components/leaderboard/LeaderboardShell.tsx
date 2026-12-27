@@ -22,11 +22,11 @@ export function LeaderboardShell({
 }) {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-5">
-      <header className="glass-panel rounded-xl px-4 py-4">
-        <p className="font-display text-xs font-bold uppercase tracking-[0.3em] text-accent">
+      <header className="relative overflow-hidden rounded-xl border-l-4 border-l-cyan bg-card px-4 py-4 pl-5 ring-1 ring-inset ring-cyan/25">
+        <p className="font-display text-xs font-bold uppercase tracking-[0.3em] text-cyan">
           Season Standings
         </p>
-        <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Leaderboard</h1>
+        <h1 className="mt-1 font-display text-2xl font-black tracking-wide text-cyan">Ranks</h1>
         <p className="mt-1 max-w-prose text-sm text-muted-foreground">
           Kills, Booyah wins and approved referrals from every settled match.
         </p>
@@ -38,7 +38,7 @@ export function LeaderboardShell({
         </p>
       ) : null}
 
-      <p className="glass-panel rounded-xl px-4 py-3 text-center font-display text-sm font-bold tracking-wide text-primary">
+      <p className="rounded-xl border border-black bg-card px-4 py-3 text-center font-display text-sm font-bold tracking-wide text-yellow ring-1 ring-inset ring-yellow/25">
         Leaderboard rewards are incoming.
       </p>
 

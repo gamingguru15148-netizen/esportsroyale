@@ -80,8 +80,8 @@ function ReferPage() {
         </p>
         <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Refer &amp; Earn</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          You get <CoinAmount value={bonus} className="text-accent" /> and your friend gets{" "}
-          <CoinAmount value={bonus} className="text-accent" /> when they deposit{" "}
+          You get <CoinAmount value={bonus} className="text-yellow" /> and your friend gets{" "}
+          <CoinAmount value={bonus} className="text-yellow" /> when they deposit{" "}
           {royalCoinsLabel(10)} or more.
         </p>
         <div className="mt-3">
@@ -119,7 +119,7 @@ function ReferPage() {
           <p className="text-xs text-muted-foreground">Friends registered</p>
         </div>
         <div className="glass-panel rounded-xl p-4 text-center">
-          <CoinAmount value={rewarded * bonus} className="justify-center text-accent" />
+          <CoinAmount value={rewarded * bonus} className="justify-center text-yellow" />
           <p className="mt-2 text-xs text-muted-foreground">{rewarded} rewarded referrals</p>
         </div>
       </div>
@@ -147,8 +147,8 @@ function ReferPage() {
               <span
                 className={`w-fit shrink-0 self-start rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 sm:self-auto ${
                   r.status === "rewarded"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-secondary text-muted-foreground"
+                    ? "bg-success text-success-foreground"
+                    : "bg-violet text-violet-foreground"
                 }`}
               >
                 {r.status === "rewarded" ? (

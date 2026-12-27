@@ -151,10 +151,10 @@ function TasksPage() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+        <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-yellow">
           Bounty Board
         </p>
-        <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Tasks</h1>
+        <h1 className="mt-1 font-display text-2xl font-black tracking-wide text-yellow">Tasks</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Finish a task, submit proof, earn Royal Coins on approval.
         </p>
@@ -294,7 +294,7 @@ function TasksPage() {
       </div>
 
       <section className="space-y-2 pt-2">
-        <h2 className="font-display text-sm font-bold uppercase tracking-wider">
+        <h2 className="font-display text-sm font-bold uppercase tracking-wider text-cyan">
           Your Submissions
         </h2>
         {submissions.isLoading && <Skeleton className="h-16 w-full" />}
@@ -326,12 +326,12 @@ function TasksPage() {
                 </div>
               </div>
               <span
-                className={`shrink-0 rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 ${
+                className={`shrink-0 rounded-full border border-black px-2.5 py-1 font-display text-[11px] font-bold uppercase tracking-wider shadow-[var(--shadow-button)] ${
                   s.status === "approved"
-                    ? "bg-primary text-primary-foreground"
+                    ? "bg-success text-success-foreground"
                     : s.status === "rejected"
                       ? "bg-destructive text-destructive-foreground"
-                      : "bg-secondary text-muted-foreground"
+                      : "bg-violet text-violet-foreground"
                 }`}
               >
                 {s.status}

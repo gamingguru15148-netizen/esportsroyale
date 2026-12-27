@@ -102,7 +102,7 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
                 className="inline-flex items-center gap-1.5 font-display text-sm font-black tabular-nums"
                 aria-live="off"
               >
-                <Clock className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 text-yellow" aria-hidden="true" />
                 {countdown}
               </span>
             </>
@@ -114,17 +114,17 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
         <span className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
           Prize Pool
         </span>
-        <CoinAmount value={t.prize_pool} className="text-base text-accent" iconClassName="h-5 w-5" />
+        <CoinAmount value={t.prize_pool} className="text-base text-yellow" iconClassName="h-5 w-5" />
       </div>
 
       <div className="mt-3 space-y-2 text-xs">
         {normalizedMatchType === "per_kill" && (
           <div className="flex items-center justify-between gap-3 rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-[#65AFFF]/15">
             <span className="inline-flex items-center gap-1.5 font-semibold text-muted-foreground">
-              <Crosshair className="h-3.5 w-3.5 text-accent" aria-hidden="true" /> Per Kill
+              <Crosshair className="h-3.5 w-3.5 text-yellow" aria-hidden="true" /> Per Kill
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CoinAmount value={t.per_kill} className="text-sm text-accent" iconClassName="h-4 w-4" />
+              <CoinAmount value={t.per_kill} className="text-sm text-yellow" iconClassName="h-4 w-4" />
               <span className="text-muted-foreground">per elimination</span>
             </span>
           </div>
@@ -139,7 +139,7 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
               {payouts.map((payout) => (
                 <li key={payout.rank} className="flex items-center justify-between gap-3">
                   <span className="font-semibold text-muted-foreground tabular-nums">#{payout.rank}</span>
-                  <CoinAmount value={payout.prize} className="text-sm text-accent" iconClassName="h-4 w-4" />
+                  <CoinAmount value={payout.prize} className="text-sm text-yellow" iconClassName="h-4 w-4" />
                 </li>
               ))}
             </ul>

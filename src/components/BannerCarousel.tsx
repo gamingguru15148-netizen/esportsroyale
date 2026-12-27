@@ -37,7 +37,7 @@ function BannerSlide({ banner, priority }: { banner: PublicBanner; priority: boo
   }, [banner.image_url]);
 
   return (
-    <div className="relative aspect-[2.05/1] w-full overflow-hidden rounded-2xl border border-black bg-muted sm:aspect-[2.15/1]">
+    <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-black bg-muted">
       {failed ? (
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground">
           <ImageOff className="h-7 w-7 opacity-60" aria-hidden="true" />
@@ -68,7 +68,7 @@ function BannerSlide({ banner, priority }: { banner: PublicBanner; priority: boo
 function CarouselSkeleton() {
   return (
     <section aria-label="Featured announcements" aria-busy="true">
-      <div className="relative aspect-[2.05/1] w-full overflow-hidden rounded-2xl border border-black bg-muted sm:aspect-[2.15/1]">
+      <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-black bg-muted">
         <Skeleton className="h-full w-full rounded-none bg-white/10" />
       </div>
       <div className="mt-3 flex items-center justify-center gap-1.5" aria-hidden="true">

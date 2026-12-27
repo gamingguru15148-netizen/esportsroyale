@@ -43,7 +43,7 @@ const SECTIONS = [
     title: "Deposits",
     description: "Review and approve Royal Coin deposits.",
     icon: Banknote,
-    accent: "#ffd000",
+    accent: "#ffd400",
     badge: "deposits",
   },
   {
@@ -51,7 +51,7 @@ const SECTIONS = [
     title: "Withdrawals",
     description: "Approve or reject payout requests.",
     icon: ArrowUpFromLine,
-    accent: "#38e0ff",
+    accent: "#22c55e",
     badge: "withdrawals",
   },
   {
@@ -59,49 +59,49 @@ const SECTIONS = [
     title: "Tournaments",
     description: "Create, edit and delete tournaments.",
     icon: Trophy,
-    accent: "#ffd000",
+    accent: "#22d3ee",
   },
   {
     to: "/admin/leagues",
     title: "Leagues",
     description: "Create leagues and arrange their tournaments.",
     icon: ListOrdered,
-    accent: "#4ade80",
+    accent: "#a855f7",
   },
   {
     to: "/admin/social-links",
     title: "Social Links",
     description: "Manage the Connect With Us links on profiles.",
     icon: Share2,
-    accent: "#38e0ff",
+    accent: "#22d3ee",
   },
   {
     to: "/admin/challenges",
     title: "Challenges",
     description: "Moderate challenges and send room details.",
     icon: Swords,
-    accent: "#38e0ff",
+    accent: "#ff4d4d",
   },
   {
     to: "/admin/banners",
     title: "Banners",
     description: "Manage the home page banner carousel.",
     icon: ImageIcon,
-    accent: "#4ade80",
+    accent: "#ffd400",
   },
   {
     to: "/admin/results",
     title: "Results",
     description: "Publish tournament results and winners.",
     icon: Medal,
-    accent: "#ffd000",
+    accent: "#ffd400",
   },
   {
     to: "/admin/tasks",
     title: "Tasks",
     description: "Create tasks and review submissions.",
     icon: ListChecks,
-    accent: "#38e0ff",
+    accent: "#22c55e",
     badge: "tasks",
   },
   {
@@ -109,21 +109,21 @@ const SECTIONS = [
     title: "Users",
     description: "Adjust Royal Coins and ban users.",
     icon: Users,
-    accent: "#4ade80",
+    accent: "#22c55e",
   },
   {
     to: "/admin/codes",
     title: "Codes",
     description: "Create and manage redeem codes.",
     icon: Ticket,
-    accent: "#ffd000",
+    accent: "#ff4d4d",
   },
   {
     to: "/admin/settings",
     title: "Settings",
     description: "Payments, support, terms and rewards.",
     icon: Settings,
-    accent: "#a78bfa",
+    accent: "#a855f7",
   },
 ] as const satisfies ReadonlyArray<{
   to: string;
@@ -152,7 +152,7 @@ function SectionButton({
   return (
     <Link
       to={to}
-      className="group flex items-center gap-3 rounded-2xl border-2 border-black bg-muted/80 p-4 shadow-[var(--shadow-button)] transition-[filter,transform] hover:brightness-110 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
+      className="group flex items-center gap-3 rounded-2xl border-2 border-black bg-card p-4 shadow-[var(--shadow-card)] transition-[filter,transform,box-shadow] hover:brightness-110 focus-visible:shadow-[0_0_0_2px_var(--ring)] active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
     >
       <span
         className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-black"
@@ -171,7 +171,7 @@ function SectionButton({
         </span>
         <span className="block text-xs text-muted-foreground">{description}</span>
       </span>
-      <ArrowUpRight className="h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
+      <ArrowUpRight className="h-5 w-5 shrink-0" style={{ color: accent }} aria-hidden="true" />
     </Link>
   );
 }
@@ -195,13 +195,14 @@ function AdminDashboard() {
         return (
           <>
             <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
-              <KPI label="Users" value={d.profiles.length} />
-              <KPI label="Pending deposits" value={pendingDeposits} />
-              <KPI label="Pending payouts" value={pendingPayouts} />
-              <KPI label="Tournaments" value={d.tournaments.length} />
+              <KPI label="Users" value={d.profiles.length} color="cyan" />
+              <KPI label="Pending deposits" value={pendingDeposits} color="yellow" />
+              <KPI label="Pending payouts" value={pendingPayouts} color="red" />
+              <KPI label="Tournaments" value={d.tournaments.length} color="violet" />
               <KPI
                 label="Tasks approved"
                 value={d.submissions.filter((x) => x.status === "approved").length}
+                color="green"
               />
             </div>
 

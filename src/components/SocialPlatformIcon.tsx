@@ -24,7 +24,7 @@ const PLATFORM_STYLES: Record<
   discord: { icon: Gamepad2, iconClass: "text-[#5865F2]", bgClass: "bg-[#5865F2]/15" },
   facebook: { icon: Facebook, iconClass: "text-[#1877F2]", bgClass: "bg-[#1877F2]/15" },
   x: { icon: Twitter, iconClass: "text-foreground", bgClass: "bg-muted" },
-  website: { icon: Globe, iconClass: "text-[#65AFFF]", bgClass: "bg-[#65AFFF]/15" },
+  website: { icon: Globe, iconClass: "text-cyan", bgClass: "bg-cyan/15" },
   other: { icon: Share2, iconClass: "text-accent", bgClass: "bg-accent/15" },
 };
 
