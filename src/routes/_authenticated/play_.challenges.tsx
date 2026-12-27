@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Crosshair, KeyRound, Loader2, Plus, RefreshCw, Swords } from "lucide-react";
+import { ArrowLeft, Crosshair, KeyRound, Loader2, Plus, RefreshCw, Swords } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -326,9 +326,9 @@ function ChallengesPage() {
             <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
               <Link
                 to="/play"
-                className="inline-flex min-h-11 items-center hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-11 items-center gap-1 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                Play
+                <ArrowLeft className="h-4 w-4" strokeWidth={3} aria-hidden="true" /> Play
               </Link>
               <span className="text-muted-foreground"> / Challenges</span>
             </p>

@@ -19,7 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { RefreshCw } from "lucide-react";
+import { ArrowLeft, RefreshCw } from "lucide-react";
 import { getTournamentState } from "@/lib/tournament-state";
 import {
   MATCH_TYPE_FILTERS,
@@ -171,9 +171,9 @@ function PlayPage() {
           <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
             <Link
               to="/play"
-              className="inline-flex min-h-11 items-center transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-11 items-center gap-1 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              Play
+              <ArrowLeft className="h-4 w-4" strokeWidth={3} aria-hidden="true" /> Play
             </Link>
             <span className="text-muted-foreground"> / Tournaments</span>
           </p>

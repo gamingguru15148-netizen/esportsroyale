@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Gamepad2, Users, ListChecks, Wallet, Gift } from "lucide-react";
-import { BackButton } from "@/components/BackButton";
+import { Gamepad2, Users, Wallet, Gift, UserPlus } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { useProfile } from "@/hooks/useAuth";
@@ -19,8 +18,8 @@ export const Route = createFileRoute("/_authenticated")({
 const navItems = [
   { to: "/play", label: "Play", icon: Gamepad2 },
   { to: "/refer", label: "Refer", icon: Users },
-  { to: "/tasks", label: "Tasks", icon: ListChecks },
-  { to: "/lucky-draw", label: "Lucky Draw", icon: Gift },
+  { to: "/rewards", label: "Rewards", icon: Gift },
+  { to: "/friends", label: "Friends", icon: UserPlus },
 ] as const;
 
 function AppLayout() {
@@ -41,7 +40,6 @@ function AppLayout() {
 
       <header className="relative border-b border-black bg-muted/80 backdrop-blur">
         <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3">
-          <BackButton />
           <Link
             to="/play"
             className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
