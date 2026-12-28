@@ -1,10 +1,20 @@
-import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAssetUrl, useProfile, useSession, useSettings } from "@/hooks/useAuth";
 import { submitDeposit, requestWithdraw, redeemCode } from "@/lib/app.functions";
+import {
+  createSpacePayDeposit,
+  getSpacePayStatus,
+  syncSpacePayDeposit,
+} from "@/lib/spacepay.functions";
+import {
+  minimumRoyalCoinsForSpacePay,
+  parseInrPerUsd,
+  usdCentsForRoyalCoins,
+} from "@/lib/spacepay";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,6 +39,10 @@ import {
 import { ArrowDownToLine, ArrowUpFromLine, Copy, Gift, RefreshCw, Timer } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/wallet")({
+  validateSearch: (search: Record<string, unknown>): { spacepay?: string; deposit?: string } => ({
+    spacepay: typeof search.spacepay === "string" ? search.spacepay : undefined,
+    deposit: typeof search.deposit === "string" ? search.deposit : undefined,
+  }),
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -58,12 +72,26 @@ function WalletPage() {
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
   const [panel, setPanel] = useState<"add" | "withdraw" | "code">("add");
-
+  const [payMethod, setPayMethod] = useState<"upi" | "spacepay">("upi");
+  const search = Route.useSearch();
+  const navigate = useNavigate();
+  const syncedReturnRef = useRef(false);
 
   const minWithdraw = settings?.min_withdraw ?? 30;
   const minDeposit = settings?.min_deposit ?? 10;
   const rupeesPerCoin = useRupeesPerCoin();
+  const inrPerUsd = parseInrPerUsd(settings?.inr_per_usd);
+  const spacepayMinCoins = Math.max(minDeposit, minimumRoyalCoinsForSpacePay(inrPerUsd));
+  const spacepayCents =
+    Number.isInteger(Number(amount)) && Number(amount) >= spacepayMinCoins
+      ? usdCentsForRoyalCoins(Number(amount), inrPerUsd)
+      : 0;
 
+  const spacepayStatus = useQuery({
+    queryKey: ["spacepay_status"],
+    queryFn: () => getSpacePayStatus(),
+  });
+  const spacepayEnabled = Boolean(spacepayStatus.data?.enabled);
 
   useEffect(() => {
     if (!depositOpen) return;
@@ -71,6 +99,31 @@ function WalletPage() {
     const timer = setInterval(() => setSecondsLeft((s) => (s > 0 ? s - 1 : 0)), 1000);
     return () => clearInterval(timer);
   }, [depositOpen]);
+
+  useEffect(() => {
+    const depositId = search.deposit;
+    if (search.spacepay !== "return" || !depositId || syncedReturnRef.current) return;
+    syncedReturnRef.current = true;
+    (async () => {
+      try {
+        const res = await syncSpacePayDeposit({ data: { depositId } });
+        if (!res.ok) {
+          toast.error(res.error);
+        } else if (res.status === "approved") {
+          toast.success("Payment confirmed — Royal Coins added to your wallet.");
+        } else if (res.status === "rejected") {
+          toast.error("The UPI payment was not completed.");
+        } else {
+          toast.message("Payment is still pending. Royal Coins will be added once SpacePay confirms it.");
+        }
+        queryClient.invalidateQueries();
+      } catch {
+        toast.error("Could not check your payment status.");
+      } finally {
+        navigate({ to: "/wallet", search: {}, replace: true });
+      }
+    })();
+  }, [search.spacepay, search.deposit]);
 
   const transactions = useQuery({
     queryKey: ["wallet_transactions", userId],
@@ -148,6 +201,51 @@ function WalletPage() {
       toast.error("Enter a valid amount and UTR number.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onSpacePayDeposit() {
+    const value = Number(amount);
+    if (!Number.isInteger(value) || value < spacepayMinCoins) {
+      toast.error(`Minimum UPI deposit is ${royalCoinsLabel(spacepayMinCoins)}.`);
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await createSpacePayDeposit({ data: { amount: value } });
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      window.location.href = res.url;
+    } catch {
+      toast.error("Could not start the UPI payment. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onCheckSpacePay(depositId: string) {
+    try {
+      const res = await syncSpacePayDeposit({ data: { depositId } });
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      if (res.status === "approved") {
+        toast.success(
+          res.coins > 0
+            ? `Payment confirmed — ${royalCoinsLabel(res.coins)} added.`
+            : "Payment confirmed — Royal Coins added.",
+        );
+      } else if (res.status === "rejected") {
+        toast.error("The UPI payment was not completed.");
+      } else {
+        toast.message("Still waiting for SpacePay confirmation. Try again shortly.");
+      }
+      queryClient.invalidateQueries();
+    } catch {
+      toast.error("Could not check payment status.");
     }
   }
 
@@ -331,10 +429,36 @@ function WalletPage() {
           {requests.data?.deposits.map((d) => (
             <RequestRow
               key={d.id}
-              title={`Deposit · UTR ${d.utr}`}
+              title={
+                d.method === "spacepay"
+                  ? `Deposit · UPI (SpacePay)${
+                      d.spacepay_amount_cents ? ` ($${(d.spacepay_amount_cents / 100).toFixed(2)})` : ""
+                    }`
+                  : `Deposit · UTR ${d.utr}`
+              }
               date={d.created_at}
               amount={d.amount}
               status={d.status}
+              action={
+                d.method === "spacepay" && d.status === "pending" ? (
+                  d.spacepay_checkout_url ? (
+                    <a
+                      href={d.spacepay_checkout_url}
+                      className="font-display text-[11px] font-bold text-accent underline"
+                    >
+                      Complete payment
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onCheckSpacePay(d.id)}
+                      className="font-display text-[11px] font-bold text-accent underline"
+                    >
+                      Check status
+                    </button>
+                  )
+                ) : null
+              }
             />
           ))}
           {requests.data?.withdrawals.map((w) => (
@@ -361,70 +485,125 @@ function WalletPage() {
           <DialogHeader>
             <DialogTitle>Add Royal Coins</DialogTitle>
             <DialogDescription>
-              Minimum deposit is {royalCoinsLabel(minDeposit)}. Pay to the UPI below, then submit your
-              UTR number. Royal Coins are credited after review. {formatRoyalCoinRate(rupeesPerCoin)}.
-
+              {payMethod === "spacepay"
+                ? `Pay via UPI through SpacePay. Minimum UPI deposit is ${royalCoinsLabel(spacepayMinCoins)}. Royal Coins are credited automatically once the payment is confirmed.`
+                : `Minimum deposit is ${royalCoinsLabel(minDeposit)}. Pay to the UPI below, then submit your UTR number. Royal Coins are credited after review. ${formatRoyalCoinRate(rupeesPerCoin)}.`}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex items-center justify-center gap-2 rounded-lg border border-black bg-muted py-2 font-display text-lg font-bold tracking-widest text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 tabular-nums">
-            <Timer className="h-4 w-4" />
-            {mm}:{ss}
-          </div>
+          {spacepayEnabled && (
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                type="button"
+                variant={payMethod === "upi" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setPayMethod("upi")}
+              >
+                UPI (manual)
+              </Button>
+              <Button
+                type="button"
+                variant={payMethod === "spacepay" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setPayMethod("spacepay")}
+              >
+                UPI (SpacePay)
+              </Button>
+            </div>
+          )}
 
-          {qrUrl ? (
-            <img
-              src={qrUrl}
-              alt="Admin UPI QR code for deposits"
-              className="mx-auto h-56 w-56 rounded-lg border border-black bg-card object-contain p-2 shadow-[var(--shadow-card)] ring-1 ring-inset ring-[#65AFFF]/25"
-            />
+          {payMethod === "spacepay" ? (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="amount-spacepay">Amount (Royal Coins)</Label>
+                <Input
+                  id="amount-spacepay"
+                  inputMode="numeric"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ""))}
+                  placeholder={String(spacepayMinCoins)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {spacepayCents > 0
+                    ? `You will pay $${(spacepayCents / 100).toFixed(2)} via UPI on SpacePay.`
+                    : `Minimum UPI deposit is ${royalCoinsLabel(spacepayMinCoins)} ($4.00).`}
+                </p>
+              </div>
+              <Button
+                variant="success"
+                className="w-full"
+                disabled={busy || spacepayCents < 400}
+                onClick={onSpacePayDeposit}
+              >
+                {busy ? "Opening SpacePay…" : `Pay $${(spacepayCents / 100).toFixed(2)} via UPI`}
+              </Button>
+            </>
           ) : (
-            <p className="rounded-lg border border-black bg-muted p-4 text-center text-xs text-muted-foreground ring-1 ring-inset ring-[#65AFFF]/25">
-              QR code not set up yet — use the UPI ID below.
-            </p>
+            <>
+              <div className="flex items-center justify-center gap-2 rounded-lg border border-black bg-muted py-2 font-display text-lg font-bold tracking-widest text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 tabular-nums">
+                <Timer className="h-4 w-4" />
+                {mm}:{ss}
+              </div>
+
+              {qrUrl ? (
+                <img
+                  src={qrUrl}
+                  alt="Admin UPI QR code for deposits"
+                  className="mx-auto h-56 w-56 rounded-lg border border-black bg-card object-contain p-2 shadow-[var(--shadow-card)] ring-1 ring-inset ring-[#65AFFF]/25"
+                />
+              ) : (
+                <p className="rounded-lg border border-black bg-muted p-4 text-center text-xs text-muted-foreground ring-1 ring-inset ring-[#65AFFF]/25">
+                  QR code not set up yet — use the UPI ID below.
+                </p>
+              )}
+
+              {settings?.upi_id && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(settings.upi_id!);
+                    toast.success("UPI ID copied");
+                  }}
+                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-black bg-muted px-3 py-2 font-display text-sm font-bold shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {settings.upi_id} <Copy className="h-3.5 w-3.5" />
+                </button>
+              )}
+
+              <div className="space-y-2">
+                <Label htmlFor="amount">Amount paid (Royal Coins)</Label>
+                <Input
+                  id="amount"
+                  inputMode="numeric"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ""))}
+                  placeholder="100"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="utr">UTR / reference number</Label>
+                <Input
+                  id="utr"
+                  value={utr}
+                  onChange={(e) => setUtr(e.target.value.replace(/[^a-zA-Z0-9]/g, ""))}
+                  placeholder="123456789012"
+                />
+              </div>
+
+              <Button
+                variant="success"
+                className="w-full"
+                disabled={busy || secondsLeft === 0}
+                onClick={onDeposit}
+              >
+                {secondsLeft === 0
+                  ? "Timer expired — reopen to retry"
+                  : busy
+                    ? "Submitting…"
+                    : "Submit UTR"}
+              </Button>
+            </>
           )}
-
-          {settings?.upi_id && (
-            <button
-              type="button"
-              onClick={() => {
-                navigator.clipboard.writeText(settings.upi_id!);
-                toast.success("UPI ID copied");
-              }}
-              className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-black bg-muted px-3 py-2 font-display text-sm font-bold shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {settings.upi_id} <Copy className="h-3.5 w-3.5" />
-            </button>
-          )}
-
-          <div className="space-y-2">
-            <Label htmlFor="amount">Amount paid (Royal Coins)</Label>
-            <Input
-              id="amount"
-              inputMode="numeric"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ""))}
-              placeholder="100"
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="utr">UTR / reference number</Label>
-            <Input
-              id="utr"
-              value={utr}
-              onChange={(e) => setUtr(e.target.value.replace(/[^a-zA-Z0-9]/g, ""))}
-              placeholder="123456789012"
-            />
-          </div>
-
-          <Button
-            variant="success"
-            className="w-full"
-            disabled={busy || secondsLeft === 0}
-            onClick={onDeposit}
-          >
-            {secondsLeft === 0 ? "Timer expired — reopen to retry" : busy ? "Submitting…" : "Submit UTR"}
-          </Button>
         </DialogContent>
       </Dialog>
     </div>
@@ -436,17 +615,20 @@ function RequestRow({
   date,
   amount,
   status,
+  action,
 }: {
   title: string;
   date: string;
   amount: number;
   status: string;
+  action?: ReactNode;
 }) {
   return (
     <div className="glass-panel flex items-center justify-between rounded-xl p-3">
       <div className="min-w-0">
         <p className="truncate font-display text-sm font-bold">{title}</p>
         <p className="text-xs text-muted-foreground">{formatDateTime(date)}</p>
+        {action}
       </div>
       <div className="shrink-0 text-right">
         <CoinAmount value={Math.abs(amount)} className="text-sm" />

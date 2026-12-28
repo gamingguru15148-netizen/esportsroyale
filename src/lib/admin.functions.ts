@@ -612,6 +612,7 @@ export const saveSettings = createServerFn({ method: "POST" })
         min_deposit: z.number().int().min(1).max(100000),
         referral_bonus: z.number().int().min(0).max(10000),
         rupees_per_coin: z.number().positive().max(1000).optional(),
+        inr_per_usd: z.number().positive().max(1000).optional(),
       })
       .parse(d),
   )

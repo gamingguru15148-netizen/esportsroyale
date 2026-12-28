@@ -35,7 +35,13 @@ function DepositsList({ d, refresh }: { d: AdminOverview; refresh: () => void })
               <CoinAmount value={dep.amount} iconClassName="h-3.5 w-3.5" /> Royal Coins
             </span>
           }
-          subtitle={`UTR ${dep.utr} · ${formatDateTime(dep.created_at)}`}
+          subtitle={
+            dep.method === "spacepay"
+              ? `UPI (SpacePay) $${((dep.spacepay_amount_cents ?? 0) / 100).toFixed(2)}${
+                  dep.spacepay_payment_id ? ` · ${dep.spacepay_payment_id}` : ""
+                } · ${formatDateTime(dep.created_at)}`
+              : `UTR ${dep.utr} · ${formatDateTime(dep.created_at)}`
+          }
           status={dep.status}
           onApprove={async () => {
             const r = await reviewDeposit({ data: { id: dep.id, approve: true } });
