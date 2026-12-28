@@ -684,12 +684,7 @@ function TopUpPage() {
                     onClick={onSpacePayDeposit}
                     className={primaryButtonClass}
                   >
-                    <span>{busy ? "Opening UPI…" : "Continue to UPI"}</span>
-                    {!busy && (
-                      <span className="rounded bg-primary-foreground/15 px-1.5 py-0.5 text-xs font-bold tabular-nums">
-                        ₹{amountValid ? value : 0}
-                      </span>
-                    )}
+                    {busy ? "Opening UPI…" : `Continue to UPI · ₹${amountValid ? value : 0}`}
                   </button>
                   <p id="spacepay-help" className="text-center text-xs text-muted-foreground">
                     {spacepayHint}

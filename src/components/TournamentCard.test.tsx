@@ -2,6 +2,8 @@ import { test } from "node:test";
 import { ok, equal } from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TournamentCard, type TournamentCardData } from "./TournamentCard";
+import { TournamentManager } from "@/components/admin/TournamentManager";
+import { TournamentForm } from "@/components/admin/TournamentForm";
 
 const now = Date.parse("2026-12-22T10:00:00.000Z");
 const start = "2026-12-22T11:02:03.000Z";
@@ -113,4 +115,76 @@ test("non-join states disable the action and hide Join", () => {
   const started = render({ start_time: "2026-12-22T09:00:00.000Z" });
   ok(started.includes("Live Now"));
   equal(started.includes("Join Match"), false);
+});
+
+const adminBase = {
+  ...base,
+  id: "11111111-1111-4111-8111-111111111111",
+  team_mode: "solo",
+  rules: null,
+  room_id: null,
+  room_password: null,
+  release_at: null,
+};
+
+test("admin tournaments manager lists tournaments as cards with edit and delete actions", () => {
+  const html = renderToStaticMarkup(
+    <TournamentManager
+      tournaments={[
+        adminBase,
+        {
+          ...adminBase,
+          id: "22222222-2222-4222-8222-222222222222",
+          title: "Sunday Squad Cup",
+          team_mode: "squad",
+          match_type: "survival",
+          entry_fee: 50,
+          prize_pool: 2500,
+          total_slots: 40,
+          status: "live",
+          survival_payouts: [{ rank: 1, prize: 2500 }],
+        },
+      ]}
+      onDone={() => {}}
+    />,
+  );
+  for (const text of [
+    "New tournament",
+    "2 tournaments · 1 upcoming.",
+    "Friday Clash",
+    "Sunday Squad Cup",
+    "Solo · Per Kill",
+    "Squad · Survival",
+    "Prize pool",
+    "2,500",
+    "upcoming",
+    "live",
+    'aria-label="Edit Friday Clash"',
+    'aria-label="Delete Sunday Squad Cup"',
+  ]) {
+    ok(html.includes(text), `missing ${text}`);
+  }
+});
+
+test("admin tournaments manager shows an empty state with a create action", () => {
+  const html = renderToStaticMarkup(<TournamentManager tournaments={[]} onDone={() => {}} />);
+  ok(html.includes("Set up the first match"));
+  ok(html.includes("Create tournament"));
+  ok(html.includes("No tournaments created yet."));
+});
+
+test("admin tournament form edits an existing tournament inside the admin tokens", () => {
+  const html = renderToStaticMarkup(
+    <TournamentForm initial={adminBase} onSaved={() => {}} onCancel={() => {}} />,
+  );
+  for (const text of [
+    "Edit Friday Clash",
+    "Update tournament",
+    "LIVE CARD PREVIEW",
+    "Cancel",
+    'aria-pressed="true"',
+  ]) {
+    ok(html.includes(text), `missing ${text}`);
+  }
+  ok(!html.includes("midnight-lobby"), "form no longer uses the isolated dark palette");
 });

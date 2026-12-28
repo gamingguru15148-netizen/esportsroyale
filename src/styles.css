@@ -233,50 +233,6 @@
   color: var(--heading);
 }
 
-/* Midnight Lobby: scoped stage palette for the admin tournament creation form. */
-.midnight-lobby {
-  --radius: 14px;
-
-  --background: #0f1218;
-  --foreground: #edf1f7;
-  --surface: #161b24;
-  --card: #131820;
-  --card-foreground: #edf1f7;
-  --popover: #161b24;
-  --popover-foreground: #edf1f7;
-
-  --primary: #f5c542;
-  --primary-foreground: #0f1218;
-  --accent: #f5c542;
-  --accent-foreground: #0f1218;
-  --gold: #f5c542;
-
-  --secondary: #1e2530;
-  --secondary-foreground: #edf1f7;
-  --muted: #1a212b;
-  --muted-foreground: #a7b3c4;
-
-  --destructive: #ff6b6b;
-  --destructive-foreground: #0f1218;
-  --success: #3dd68c;
-  --success-foreground: #0f1218;
-
-  --border: #2a3342;
-  --input: #1a212b;
-  --ring: #f5c542;
-
-  --category-challenges: #f5c542;
-
-  --gradient-surface: linear-gradient(160deg, #171d27 0%, #11161e 100%);
-  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.55);
-  --shadow-button: 0 4px 14px rgba(0, 0, 0, 0.35);
-  --rim-highlight: inset 0 0 0 1px rgba(245, 197, 66, 0.16);
-  --text-shadow-crisp: 0 1px 2px rgba(0, 0, 0, 0.55);
-
-  background-color: var(--background);
-  color: var(--foreground);
-}
-
 @keyframes leaderboard-board-in {
   from {
     opacity: 0;
@@ -434,20 +390,20 @@
 }
 
 .challenge-wizard .step-enter,
-.midnight-lobby .step-enter {
+.tournament-form .step-enter {
   animation: challenge-step-in 220ms ease-out both;
 }
 
 .challenge-wizard .step-exit,
-.midnight-lobby .step-exit {
+.tournament-form .step-exit {
   animation: challenge-step-out 140ms ease-in both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .challenge-wizard .step-enter,
   .challenge-wizard .step-exit,
-  .midnight-lobby .step-enter,
-  .midnight-lobby .step-exit {
+  .tournament-form .step-enter,
+  .tournament-form .step-exit {
     animation: none;
   }
 }

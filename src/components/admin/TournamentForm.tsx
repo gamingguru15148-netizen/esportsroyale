@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { CalendarClock, Clock, Shield, Users } from "lucide-react";
 import { CoinIcon } from "@/components/CoinIcon";
@@ -51,6 +51,14 @@ const MATCH_TYPES: Array<{ value: MatchTypeKey; label: string }> = [
 
 const RELEASE_OFFSET_MINUTES = 15;
 
+const SELECT_CLASS =
+  "h-11 w-full rounded-lg border border-black bg-input px-3 text-sm font-semibold text-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+const TEXTAREA_CLASS =
+  "w-full rounded-lg border border-black bg-input px-3 py-2 text-sm text-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 outline-none placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-ring";
+
+const OPTION_CLASS = "bg-[#003259] text-white";
+
 function toLocalInput(iso: string | null | undefined): string {
   if (!iso) return "";
   const date = new Date(iso);
@@ -96,9 +104,31 @@ type Errors = Record<string, string>;
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="text-xs font-medium text-destructive">
+    <p id={id} role="alert" className="text-xs font-medium text-[#ffb4ad]">
       {message}
     </p>
+  );
+}
+
+function FormSection({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="space-y-3 border-t border-white/10 pt-5 first:border-t-0 first:pt-0">
+      <div>
+        <h3 className="font-display text-sm font-black uppercase tracking-wide text-foreground">
+          {title}
+        </h3>
+        {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -281,43 +311,42 @@ export function TournamentForm({
   const rankOptions = [3, 6, 8].includes(rankCount) ? [3, 6, 8] : [rankCount, 3, 6, 8];
 
   return (
-    <section aria-labelledby="tournament-form-title">
-      <div className="midnight-lobby overflow-hidden rounded-[14px] border border-border shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
-        <header className="flex flex-col gap-1 border-b border-border bg-[var(--gradient-surface)] px-4 py-4 sm:px-6">
-          <span className="text-[11px] font-bold tracking-[0.18em] text-primary">
-            ROYAL COINS LEAGUE · ADMIN
-          </span>
-          <h3
-            id="tournament-form-title"
-            className="font-display text-xl font-extrabold tracking-tight text-white"
-          >
-            {editing ? `Edit ${initial?.title}` : "Set up a tournament"}
-          </h3>
-          <p className="text-sm text-muted-foreground">
-            Prize up. Clock&apos;s running. Fill in the stage — the card preview updates as you go.
-          </p>
-        </header>
+    <section aria-labelledby="tournament-form-title" className="tournament-form space-y-5">
+      <header className="space-y-1 border-b border-white/10 pb-4 pr-8">
+        <span className="font-display text-[11px] font-bold tracking-[0.18em] text-primary">
+          ROYAL COINS LEAGUE · ADMIN
+        </span>
+        <h2
+          id="tournament-form-title"
+          className="font-display text-xl font-black tracking-tight text-foreground"
+        >
+          {editing ? `Edit ${initial?.title}` : "Set up a tournament"}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Fill in the format, prizes and schedule — the card preview updates as you type.
+        </p>
+      </header>
 
-        <div className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="space-y-5">
+          <FormSection title="Format">
             <fieldset className="space-y-2">
-              <legend className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <legend className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                 Mode
               </legend>
-              <div role="radiogroup" aria-label="Mode" className="grid grid-cols-3 gap-2">
+              <div role="group" aria-label="Mode" className="grid grid-cols-3 gap-2">
                 {MODES.map((mode) => {
                   const active = teamMode === mode.value;
                   return (
                     <button
                       key={mode.value}
                       type="button"
-                      role="radio"
-                      aria-checked={active}
+                      aria-pressed={active}
                       onClick={() => setTeamMode(mode.value)}
-                      className={`min-h-11 rounded-[10px] border px-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      className={`min-h-11 rounded-lg border px-3 font-display text-sm font-bold transition-[filter,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px ${
                         active
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-secondary text-foreground hover:border-primary/60"
+                          ? "border-black bg-primary text-primary-foreground shadow-[var(--shadow-button)]"
+                          : "border-black bg-secondary text-secondary-foreground shadow-[var(--shadow-button)] hover:brightness-110"
                       }`}
                     >
                       {mode.label}
@@ -328,23 +357,22 @@ export function TournamentForm({
             </fieldset>
 
             <fieldset className="space-y-2">
-              <legend className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <legend className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                 Match type
               </legend>
-              <div role="radiogroup" aria-label="Match type" className="grid grid-cols-3 gap-2">
+              <div role="group" aria-label="Match type" className="grid grid-cols-3 gap-2">
                 {MATCH_TYPES.map((type) => {
                   const active = matchType === type.value;
                   return (
                     <button
                       key={type.value}
                       type="button"
-                      role="radio"
-                      aria-checked={active}
+                      aria-pressed={active}
                       onClick={() => setMatchType(type.value)}
-                      className={`min-h-11 rounded-[10px] border px-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      className={`min-h-11 rounded-lg border px-3 font-display text-sm font-bold transition-[filter,background-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px ${
                         active
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-secondary text-foreground hover:border-primary/60"
+                          ? "border-black bg-primary text-primary-foreground shadow-[var(--shadow-button)]"
+                          : "border-black bg-secondary text-secondary-foreground shadow-[var(--shadow-button)] hover:brightness-110"
                       }`}
                     >
                       {type.label}
@@ -355,11 +383,11 @@ export function TournamentForm({
             </fieldset>
 
             {matchType === "survival" && (
-              <div className="step-enter space-y-3 rounded-[10px] border border-border bg-card p-3 sm:p-4">
+              <div className="step-enter space-y-3 rounded-lg border border-border bg-card/70 p-3 sm:p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Label
                     htmlFor="survival-ranks"
-                    className="flex items-center gap-2 text-sm font-bold text-white"
+                    className="flex items-center gap-2 text-xs font-bold text-foreground"
                   >
                     <Shield className="h-4 w-4 text-primary" /> Top ranks paid
                   </Label>
@@ -367,21 +395,21 @@ export function TournamentForm({
                     id="survival-ranks"
                     value={rankCount}
                     onChange={(e) => changePayoutCount(Number(e.target.value))}
-                    className="h-11 rounded-[10px] border border-input bg-background px-3 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-36"
+                    className={`${SELECT_CLASS} sm:w-36`}
                   >
                     {rankOptions.map((count) => (
-                      <option key={count} value={count}>
+                      <option key={count} value={count} className={OPTION_CLASS}>
                         Top {count}
                       </option>
                     ))}
                   </select>
                 </div>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {payouts.map((payout) => (
-                    <div key={payout.rank} className="space-y-1">
+                    <div key={payout.rank} className="space-y-1.5">
                       <Label
                         htmlFor={`prize-rank-${payout.rank}`}
-                        className="text-xs text-muted-foreground"
+                        className="text-[11px] font-bold text-muted-foreground"
                       >
                         Rank #{payout.rank} prize
                       </Label>
@@ -407,8 +435,8 @@ export function TournamentForm({
             )}
 
             {matchType === "per_kill" && (
-              <div className="step-enter space-y-1.5 rounded-[10px] border border-border bg-card p-3 sm:p-4">
-                <Label htmlFor="per-kill" className="text-sm font-bold text-white">
+              <div className="step-enter space-y-2 rounded-lg border border-border bg-card/70 p-3 sm:p-4">
+                <Label htmlFor="per-kill" className="text-xs font-bold text-foreground">
                   Price per kill
                 </Label>
                 <div className="relative sm:max-w-xs">
@@ -436,8 +464,8 @@ export function TournamentForm({
             )}
 
             {matchType === "custom" && (
-              <div className="step-enter space-y-1.5 rounded-[10px] border border-border bg-card p-3 sm:p-4">
-                <Label htmlFor="custom-description" className="text-sm font-bold text-white">
+              <div className="step-enter space-y-2 rounded-lg border border-border bg-card/70 p-3 sm:p-4">
+                <Label htmlFor="custom-description" className="text-xs font-bold text-foreground">
                   Custom match description
                 </Label>
                 <textarea
@@ -450,7 +478,7 @@ export function TournamentForm({
                     setCustomDescription(e.target.value);
                     clearError("custom_description");
                   }}
-                  className="w-full rounded-[10px] border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className={TEXTAREA_CLASS}
                   aria-invalid={Boolean(errors.custom_description)}
                 />
                 <p className="text-xs text-muted-foreground">
@@ -461,9 +489,11 @@ export function TournamentForm({
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="tournament-name" className="text-sm font-bold text-white">
+              <Label htmlFor="tournament-name" className="text-xs font-bold text-foreground">
                 Tournament name{" "}
-                <span className="font-normal text-muted-foreground">(optional)</span>
+                <span className="font-normal normal-case tracking-normal text-muted-foreground">
+                  (optional)
+                </span>
               </Label>
               <Input
                 id="tournament-name"
@@ -478,10 +508,12 @@ export function TournamentForm({
                 <span className="font-semibold text-primary">{generatedName}</span>
               </p>
             </div>
+          </FormSection>
 
+          <FormSection title="Entry & capacity">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="entry-fee" className="text-sm font-bold text-white">
+                <Label htmlFor="entry-fee" className="text-xs font-bold text-foreground">
                   Entry fee
                 </Label>
                 <div className="relative">
@@ -506,7 +538,7 @@ export function TournamentForm({
               <div className="space-y-1.5">
                 <Label
                   htmlFor="total-slots"
-                  className="flex items-center gap-2 text-sm font-bold text-white"
+                  className="flex items-center gap-2 text-xs font-bold text-foreground"
                 >
                   <Users className="h-4 w-4 text-primary" /> Slots
                 </Label>
@@ -526,10 +558,15 @@ export function TournamentForm({
                 />
                 <FieldError id="total-slots-error" message={errors.total_slots} />
               </div>
+            </div>
+          </FormSection>
+
+          <FormSection title="Schedule">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label
                   htmlFor="start-time"
-                  className="flex items-center gap-2 text-sm font-bold text-white"
+                  className="flex items-center gap-2 text-xs font-bold text-foreground"
                 >
                   <CalendarClock className="h-4 w-4 text-primary" /> Start time
                 </Label>
@@ -549,7 +586,7 @@ export function TournamentForm({
               <div className="space-y-1.5">
                 <Label
                   htmlFor="close-time"
-                  className="flex items-center gap-2 text-sm font-bold text-white"
+                  className="flex items-center gap-2 text-xs font-bold text-foreground"
                 >
                   <Clock className="h-4 w-4 text-primary" /> Registration closes
                 </Label>
@@ -567,34 +604,8 @@ export function TournamentForm({
                 />
                 <FieldError id="close-time-error" message={errors.registration_closes_at} />
               </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="room-id" className="text-sm font-bold text-white">
-                  Room ID
-                </Label>
-                <Input
-                  id="room-id"
-                  value={roomId}
-                  maxLength={40}
-                  onChange={(e) => setRoomId(e.target.value)}
-                  placeholder="e.g. 8842190"
-                  className="h-11"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="room-password" className="text-sm font-bold text-white">
-                  Room password
-                </Label>
-                <Input
-                  id="room-password"
-                  value={roomPassword}
-                  maxLength={40}
-                  onChange={(e) => setRoomPassword(e.target.value)}
-                  placeholder="e.g. royal22"
-                  className="h-11"
-                />
-              </div>
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="room-release" className="text-sm font-bold text-white">
+                <Label htmlFor="room-release" className="text-xs font-bold text-foreground">
                   Room details release time
                 </Label>
                 <Input
@@ -613,8 +624,42 @@ export function TournamentForm({
                 </p>
                 <FieldError id="room-release-error" message={errors.release_at} />
               </div>
+            </div>
+          </FormSection>
+
+          <FormSection
+            title="Room & rules"
+            description="Shared with players when room details release."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="room-id" className="text-xs font-bold text-foreground">
+                  Room ID
+                </Label>
+                <Input
+                  id="room-id"
+                  value={roomId}
+                  maxLength={40}
+                  onChange={(e) => setRoomId(e.target.value)}
+                  placeholder="e.g. 8842190"
+                  className="h-11"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="room-password" className="text-xs font-bold text-foreground">
+                  Room password
+                </Label>
+                <Input
+                  id="room-password"
+                  value={roomPassword}
+                  maxLength={40}
+                  onChange={(e) => setRoomPassword(e.target.value)}
+                  placeholder="e.g. royal22"
+                  className="h-11"
+                />
+              </div>
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="tournament-rules" className="text-sm font-bold text-white">
+                <Label htmlFor="tournament-rules" className="text-xs font-bold text-foreground">
                   Rules
                 </Label>
                 <textarea
@@ -624,118 +669,133 @@ export function TournamentForm({
                   rows={3}
                   placeholder="No emulators, no teaming, screenshots required for disputes"
                   onChange={(e) => setRules(e.target.value)}
-                  className="w-full rounded-[10px] border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className={TEXTAREA_CLASS}
                   aria-invalid={Boolean(errors.rules)}
                 />
                 <FieldError id="tournament-rules-error" message={errors.rules} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="tournament-status" className="text-sm font-bold text-white">
+                <Label htmlFor="tournament-status" className="text-xs font-bold text-foreground">
                   Status
                 </Label>
                 <select
                   id="tournament-status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
-                  className="h-11 w-full rounded-[10px] border border-input bg-background px-3 text-sm font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className={SELECT_CLASS}
                 >
-                  <option value="upcoming">Upcoming</option>
-                  <option value="live">Live</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
+                  <option value="upcoming" className={OPTION_CLASS}>
+                    Upcoming
+                  </option>
+                  <option value="live" className={OPTION_CLASS}>
+                    Live
+                  </option>
+                  <option value="completed" className={OPTION_CLASS}>
+                    Completed
+                  </option>
+                  <option value="cancelled" className={OPTION_CLASS}>
+                    Cancelled
+                  </option>
                 </select>
               </div>
             </div>
+          </FormSection>
 
-            <div className="flex flex-wrap gap-2 pt-1">
+          <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
+            <Button
+              type="button"
+              variant="glow"
+              className="min-h-11 px-5 font-bold"
+              disabled={busy}
+              onClick={() => void submit()}
+            >
+              {busy ? "Saving…" : editing ? "Update tournament" : "Create tournament"}
+            </Button>
+            {onCancel && (
               <Button
-                variant="glow"
-                className="min-h-11 px-5 font-bold"
+                type="button"
+                variant="cancel"
+                className="min-h-11 border-destructive/50 text-foreground"
                 disabled={busy}
-                onClick={() => void submit()}
+                onClick={onCancel}
               >
-                {busy ? "Saving…" : editing ? "Update tournament" : "Create tournament"}
+                Cancel
               </Button>
-              {onCancel && (
-                <Button variant="cancel" className="min-h-11" disabled={busy} onClick={onCancel}>
-                  Cancel
-                </Button>
-              )}
+            )}
+          </div>
+        </div>
+
+        <aside
+          aria-label="Card preview"
+          className="h-fit space-y-4 rounded-xl border border-black bg-card p-4 shadow-[var(--shadow-card)] ring-1 ring-inset ring-[#65AFFF]/25 lg:sticky lg:top-4"
+        >
+          <div>
+            <p className="font-display text-[10px] font-bold tracking-[0.16em] text-primary">
+              LIVE CARD PREVIEW
+            </p>
+            <p className="mt-1 break-words font-display text-lg font-extrabold leading-tight text-foreground">
+              {name.trim() || generatedName}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+              <span className="rounded-full border border-border bg-secondary px-2.5 py-1 text-secondary-foreground">
+                {MODES.find((m) => m.value === teamMode)?.label}
+              </span>
+              <span className="rounded-full border border-black bg-primary/20 px-2.5 py-1 text-foreground">
+                {MATCH_TYPES.find((t) => t.value === matchType)?.label}
+              </span>
             </div>
           </div>
 
-          <aside
-            aria-label="Card preview"
-            className="h-fit space-y-4 rounded-[14px] border border-border bg-[var(--gradient-surface)] p-4 lg:sticky lg:top-4"
-          >
-            <div>
-              <p className="text-[10px] font-bold tracking-[0.16em] text-primary">
-                LIVE CARD PREVIEW
-              </p>
-              <p className="mt-1 break-words font-display text-lg font-extrabold leading-tight text-white">
-                {name.trim() || generatedName}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                <span className="rounded-full border border-border bg-secondary px-2.5 py-1 text-foreground">
-                  {MODES.find((m) => m.value === teamMode)?.label}
-                </span>
-                <span className="rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-primary">
-                  {MATCH_TYPES.find((t) => t.value === matchType)?.label}
-                </span>
-              </div>
+          <dl className="space-y-2.5 text-sm">
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-muted-foreground">Prize pool</dt>
+              <dd className="inline-flex items-center gap-1.5 font-display text-base font-extrabold tabular-nums text-primary">
+                <CoinIcon className="h-4 w-4" />
+                {prizePool.toLocaleString("en-IN")}
+              </dd>
             </div>
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-muted-foreground">Entry fee</dt>
+              <dd className="inline-flex items-center gap-1.5 font-display font-bold tabular-nums text-foreground">
+                <CoinIcon className="h-4 w-4" />
+                {(Number(entryFee) || 0).toLocaleString("en-IN")}
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-muted-foreground">Slots</dt>
+              <dd className="font-display font-bold tabular-nums text-foreground">
+                {Number(slots) || 0}
+              </dd>
+            </div>
+            <div className="flex items-start justify-between gap-2">
+              <dt className="text-muted-foreground">Room release</dt>
+              <dd className="text-right text-xs font-semibold text-foreground">
+                {releaseTime ? releaseTime.replace("T", " · ") : "15 min before start"}
+              </dd>
+            </div>
+          </dl>
 
-            <dl className="space-y-2.5 text-sm">
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted-foreground">Prize pool</dt>
-                <dd className="inline-flex items-center gap-1.5 font-display text-base font-extrabold tabular-nums text-primary">
-                  <CoinIcon className="h-4 w-4" />
-                  {prizePool.toLocaleString("en-IN")}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted-foreground">Entry fee</dt>
-                <dd className="inline-flex items-center gap-1.5 font-display font-bold tabular-nums text-foreground">
-                  <CoinIcon className="h-4 w-4" />
-                  {(Number(entryFee) || 0).toLocaleString("en-IN")}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <dt className="text-muted-foreground">Slots</dt>
-                <dd className="font-display font-bold tabular-nums text-foreground">
-                  {Number(slots) || 0}
-                </dd>
-              </div>
-              <div className="flex items-start justify-between gap-2">
-                <dt className="text-muted-foreground">Room release</dt>
-                <dd className="text-right text-xs font-semibold text-foreground">
-                  {releaseTime ? releaseTime.replace("T", " · ") : "15 min before start"}
-                </dd>
-              </div>
-            </dl>
-
-            {matchType === "survival" && rankCount > 0 && (
-              <div className="space-y-1 border-t border-border pt-3 text-xs">
-                <p className="font-bold text-foreground">Top {rankCount} payouts</p>
-                {payouts.slice(0, 4).map((payout) => (
-                  <div
-                    key={payout.rank}
-                    className="flex justify-between tabular-nums text-muted-foreground"
-                  >
-                    <span>#{payout.rank}</span>
-                    <span className="inline-flex items-center gap-1 text-foreground">
-                      <CoinIcon className="h-3 w-3" />
-                      {(payout.prize || 0).toLocaleString("en-IN")}
-                    </span>
-                  </div>
-                ))}
-                {rankCount > 4 && (
-                  <p className="text-muted-foreground">+{rankCount - 4} more ranks</p>
-                )}
-              </div>
-            )}
-          </aside>
-        </div>
+          {matchType === "survival" && rankCount > 0 && (
+            <div className="space-y-1 border-t border-white/10 pt-3 text-xs">
+              <p className="font-bold text-foreground">Top {rankCount} payouts</p>
+              {payouts.slice(0, 4).map((payout) => (
+                <div
+                  key={payout.rank}
+                  className="flex justify-between tabular-nums text-muted-foreground"
+                >
+                  <span>#{payout.rank}</span>
+                  <span className="inline-flex items-center gap-1 text-foreground">
+                    <CoinIcon className="h-3 w-3" />
+                    {(payout.prize || 0).toLocaleString("en-IN")}
+                  </span>
+                </div>
+              ))}
+              {rankCount > 4 && (
+                <p className="text-muted-foreground">+{rankCount - 4} more ranks</p>
+              )}
+            </div>
+          )}
+        </aside>
       </div>
     </section>
   );
