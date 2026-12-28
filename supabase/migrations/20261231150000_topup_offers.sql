@@ -92,7 +92,9 @@ BEGIN
   RETURN jsonb_build_object('ok', true, 'coins', coins + bonus, 'bonus', bonus, 'referral', referral);
 END; $$;
 
-CREATE OR REPLACE FUNCTION public.confirm_spacepay_deposit(
+DROP FUNCTION IF EXISTS public.confirm_spacepay_deposit(uuid, text, integer);
+
+CREATE FUNCTION public.confirm_spacepay_deposit(
   _deposit_id uuid,
   _payment_id text,
   _paid_paise integer DEFAULT NULL
