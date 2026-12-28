@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +10,10 @@ import { Input } from "@/components/ui/input";
 import { TaskCard } from "@/components/TaskCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDateTime } from "@/lib/format";
-import { ExternalLink, Gift, ImagePlus, RefreshCw, X } from "lucide-react";
+import { ExternalLink, Gift, ImagePlus, RefreshCw, Ticket, X } from "lucide-react";
+import { getLuckyDraws } from "@/lib/lucky-draw.functions";
+import { slotsRemaining } from "@/lib/lucky-draw";
+import { CoinAmount } from "@/components/CoinIcon";
 
 export const Route = createFileRoute("/_authenticated/rewards")({
   head: () => ({
@@ -68,6 +71,14 @@ function ProofThumb({ path }: { path: string }) {
 function RewardsPage() {
   const { userId } = useSession();
   const { data: profile } = useProfile();
+  const luckyDraws = useQuery({
+    queryKey: ["lucky_draws"],
+    queryFn: () => getLuckyDraws(),
+    retry: false,
+  });
+  const openLuckyDraws = (luckyDraws.data ?? []).filter((draw) => draw.status === "open");
+  const nextDraw = openLuckyDraws[0];
+  const liveResults = (luckyDraws.data ?? []).filter((draw) => draw.status === "completed").length;
   const queryClient = useQueryClient();
   const [proofs, setProofs] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Record<string, File>>({});
@@ -355,34 +366,97 @@ function RewardsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="lucky-draw-heading" className="space-y-5">
-        <div>
-          <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
-            Try Your Luck
-          </p>
-          <h2
-            id="lucky-draw-heading"
-            className="mt-1 font-display text-2xl font-black tracking-wide"
-          >
-            Lucky Draw
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Entry tickets, draw timers and winners will appear here once draws open.
-          </p>
+      <section aria-labelledby="lucky-draw-heading" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+              Try Your Luck
+            </p>
+            <h2
+              id="lucky-draw-heading"
+              className="mt-1 font-display text-2xl font-black tracking-wide"
+            >
+              Lucky Draw
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Join with Royal Coins and watch the result video and winner list.
+            </p>
+          </div>
+          <Button asChild variant="secondary" className="min-h-11">
+            <Link to="/lucky-draw">
+              <Ticket className="h-4 w-4" aria-hidden="true" />
+              Open Lucky Draw
+            </Link>
+          </Button>
         </div>
 
-        <div className="glass-panel flex flex-col items-center gap-3 rounded-xl px-6 py-10 text-center">
-          <span className="flex h-14 w-14 items-center justify-center rounded-full border border-black bg-card text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25">
-            <Gift className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <h3 className="font-display text-base font-bold uppercase tracking-wider">
-            No open draws right now
-          </h3>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            Check back soon — new lucky draws are announced here, and winners are picked at random
-            from all entries.
-          </p>
-        </div>
+        {luckyDraws.isLoading ? (
+          <Skeleton className="h-28 w-full rounded-xl" />
+        ) : nextDraw ? (
+          <div className="glass-panel flex flex-col gap-3 rounded-xl p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="rounded-full border border-black bg-success px-2.5 py-1 font-display text-[10px] font-bold uppercase tracking-wider text-success-foreground">
+                Open now
+              </span>
+              <span className="text-xs font-semibold tabular-nums text-muted-foreground">
+                {slotsRemaining(nextDraw.filledSlots, nextDraw.totalSlots)} spots left
+              </span>
+            </div>
+            <div>
+              <h3 className="break-words font-display text-lg font-black leading-tight">
+                {nextDraw.title}
+              </h3>
+              {nextDraw.prizes[0] && (
+                <p className="mt-1 inline-flex items-start gap-1.5 text-sm text-muted-foreground">
+                  <Gift className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+                  <span>
+                    Win <span className="font-bold text-foreground">{nextDraw.prizes[0].name}</span>
+                  </span>
+                </p>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs font-semibold text-muted-foreground">
+                Entry fee{" "}
+                <CoinAmount
+                  value={nextDraw.entryFee}
+                  className="text-gold"
+                  iconClassName="h-3.5 w-3.5"
+                />
+              </p>
+              <Button asChild variant="glow" className="min-h-11">
+                <Link to="/lucky-draw">View draw & join</Link>
+              </Button>
+            </div>
+            {openLuckyDraws.length > 1 && (
+              <p className="text-xs text-muted-foreground">
+                +{openLuckyDraws.length - 1} more open{" "}
+                {openLuckyDraws.length - 1 === 1 ? "draw" : "draws"} on the Lucky Draw page.
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="glass-panel flex flex-col items-center gap-3 rounded-xl px-6 py-8 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-black bg-card text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25">
+              <Gift className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <h3 className="font-display text-base font-bold uppercase tracking-wider">
+              {liveResults > 0 ? "Results are in" : "No open draws right now"}
+            </h3>
+            <p className="max-w-sm text-sm text-muted-foreground">
+              {luckyDraws.isError
+                ? "Open the Lucky Draw page to see current draws and results."
+                : liveResults > 0
+                  ? `${liveResults} ${liveResults === 1 ? "draw has" : "draws have"} announced winners and a result video.`
+                  : "Check back soon — new draws appear here as soon as they open."}
+            </p>
+            <Button asChild variant="secondary" className="min-h-11">
+              <Link to="/lucky-draw">
+                {liveResults > 0 ? "View winners & video" : "Open Lucky Draw"}
+              </Link>
+            </Button>
+          </div>
+        )}
       </section>
     </div>
   );

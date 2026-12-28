@@ -496,6 +496,139 @@ export type Database = {
         };
         Relationships: [];
       };
+      lucky_draw_entries: {
+        Row: {
+          draw_id: string;
+          entry_fee: number;
+          id: string;
+          joined_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          draw_id: string;
+          entry_fee: number;
+          id?: string;
+          joined_at?: string;
+          user_id: string;
+        };
+        Update: {
+          draw_id?: string;
+          entry_fee?: number;
+          id?: string;
+          joined_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      lucky_draw_prizes: {
+        Row: {
+          created_at: string;
+          description: string;
+          draw_id: string;
+          id: string;
+          name: string;
+          position: number;
+          quantity: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description?: string;
+          draw_id: string;
+          id?: string;
+          name: string;
+          position?: number;
+          quantity?: number;
+        };
+        Update: {
+          created_at?: string;
+          description?: string;
+          draw_id?: string;
+          id?: string;
+          name?: string;
+          position?: number;
+          quantity?: number;
+        };
+        Relationships: [];
+      };
+      lucky_draw_winners: {
+        Row: {
+          created_at: string;
+          draw_id: string;
+          entry_id: string;
+          id: string;
+          prize_id: string | null;
+          prize_name: string;
+          rank: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          draw_id: string;
+          entry_id: string;
+          id?: string;
+          prize_id?: string | null;
+          prize_name: string;
+          rank: number;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          draw_id?: string;
+          entry_id?: string;
+          id?: string;
+          prize_id?: string | null;
+          prize_name?: string;
+          rank?: number;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      lucky_draws: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          description: string;
+          entry_fee: number;
+          id: string;
+          result_video_url: string | null;
+          results_published_at: string | null;
+          status: string;
+          title: string;
+          total_slots: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          entry_fee?: number;
+          id?: string;
+          result_video_url?: string | null;
+          results_published_at?: string | null;
+          status?: string;
+          title: string;
+          total_slots: number;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          description?: string;
+          entry_fee?: number;
+          id?: string;
+          result_video_url?: string | null;
+          results_published_at?: string | null;
+          status?: string;
+          title?: string;
+          total_slots?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       notifications: {
         Row: {
           body: string | null;
@@ -1446,8 +1579,36 @@ export type Database = {
         };
         Returns: boolean;
       };
+      delete_lucky_draw_atomic: {
+        Args: { _admin_id: string; _draw_id: string };
+        Returns: Json;
+      };
+      join_lucky_draw_atomic: {
+        Args: { _draw_id: string; _user_id: string };
+        Returns: Json;
+      };
       join_tournament_atomic: {
         Args: { _tournament_id: string; _user_id: string };
+        Returns: Json;
+      };
+      publish_lucky_draw_results_atomic: {
+        Args: { _admin_id: string; _draw_id: string; _video_url: string; _winners: Json };
+        Returns: Json;
+      };
+      save_lucky_draw_atomic: {
+        Args: {
+          _admin_id: string;
+          _description: string;
+          _draw_id: string | null;
+          _entry_fee: number;
+          _prizes: Json;
+          _title: string;
+          _total_slots: number;
+        };
+        Returns: Json;
+      };
+      set_lucky_draw_status_atomic: {
+        Args: { _admin_id: string; _draw_id: string; _status: string };
         Returns: Json;
       };
       notify: {

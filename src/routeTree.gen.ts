@@ -23,6 +23,7 @@ import { Route as AdminTasksRouteImport } from './routes/admin/tasks'
 import { Route as AdminSocialLinksRouteImport } from './routes/admin/social-links'
 import { Route as AdminSettingsRouteImport } from './routes/admin/settings'
 import { Route as AdminResultsRouteImport } from './routes/admin/results'
+import { Route as AdminLuckyDrawsRouteImport } from './routes/admin/lucky-draws'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminLeaguesRouteImport } from './routes/admin/leagues'
 import { Route as AdminDepositsRouteImport } from './routes/admin/deposits'
@@ -115,6 +116,11 @@ const AdminSettingsRoute = AdminSettingsRouteImport.update({
 const AdminResultsRoute = AdminResultsRouteImport.update({
   id: '/admin/results',
   path: '/admin/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminLuckyDrawsRoute = AdminLuckyDrawsRouteImport.update({
+  id: '/admin/lucky-draws',
+  path: '/admin/lucky-draws',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/admin/deposits': typeof AdminDepositsRoute
   '/admin/leagues': typeof AdminLeaguesRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/lucky-draws': typeof AdminLuckyDrawsRoute
   '/admin/results': typeof AdminResultsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/social-links': typeof AdminSocialLinksRoute
@@ -307,6 +314,7 @@ export interface FileRoutesByTo {
   '/admin/deposits': typeof AdminDepositsRoute
   '/admin/leagues': typeof AdminLeaguesRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/lucky-draws': typeof AdminLuckyDrawsRoute
   '/admin/results': typeof AdminResultsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/social-links': typeof AdminSocialLinksRoute
@@ -348,6 +356,7 @@ export interface FileRoutesById {
   '/admin/deposits': typeof AdminDepositsRoute
   '/admin/leagues': typeof AdminLeaguesRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/lucky-draws': typeof AdminLuckyDrawsRoute
   '/admin/results': typeof AdminResultsRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/social-links': typeof AdminSocialLinksRoute
@@ -389,6 +398,7 @@ export interface FileRouteTypes {
     | '/admin/deposits'
     | '/admin/leagues'
     | '/admin/login'
+    | '/admin/lucky-draws'
     | '/admin/results'
     | '/admin/settings'
     | '/admin/social-links'
@@ -428,6 +438,7 @@ export interface FileRouteTypes {
     | '/admin/deposits'
     | '/admin/leagues'
     | '/admin/login'
+    | '/admin/lucky-draws'
     | '/admin/results'
     | '/admin/settings'
     | '/admin/social-links'
@@ -468,6 +479,7 @@ export interface FileRouteTypes {
     | '/admin/deposits'
     | '/admin/leagues'
     | '/admin/login'
+    | '/admin/lucky-draws'
     | '/admin/results'
     | '/admin/settings'
     | '/admin/social-links'
@@ -499,6 +511,7 @@ export interface RootRouteChildren {
   AdminDepositsRoute: typeof AdminDepositsRoute
   AdminLeaguesRoute: typeof AdminLeaguesRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminLuckyDrawsRoute: typeof AdminLuckyDrawsRoute
   AdminResultsRoute: typeof AdminResultsRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminSocialLinksRoute: typeof AdminSocialLinksRoute
@@ -608,6 +621,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/results'
       fullPath: '/admin/results'
       preLoaderRoute: typeof AdminResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/lucky-draws': {
+      id: '/admin/lucky-draws'
+      path: '/admin/lucky-draws'
+      fullPath: '/admin/lucky-draws'
+      preLoaderRoute: typeof AdminLuckyDrawsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/login': {
@@ -835,6 +855,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminDepositsRoute: AdminDepositsRoute,
   AdminLeaguesRoute: AdminLeaguesRoute,
   AdminLoginRoute: AdminLoginRoute,
+  AdminLuckyDrawsRoute: AdminLuckyDrawsRoute,
   AdminResultsRoute: AdminResultsRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminSocialLinksRoute: AdminSocialLinksRoute,

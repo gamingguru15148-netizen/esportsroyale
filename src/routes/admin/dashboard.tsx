@@ -3,6 +3,7 @@ import {
   ArrowUpFromLine,
   ArrowUpRight,
   Banknote,
+  Gift,
   Image as ImageIcon,
   ListChecks,
   ListOrdered,
@@ -60,6 +61,13 @@ const SECTIONS = [
     description: "Create, edit and delete tournaments.",
     icon: Trophy,
     accent: "#ffd000",
+  },
+  {
+    to: "/admin/lucky-draws",
+    title: "Lucky Draws",
+    description: "Create draws, add prizes and announce winners with a video.",
+    icon: Gift,
+    accent: "#4ade80",
   },
   {
     to: "/admin/leagues",
