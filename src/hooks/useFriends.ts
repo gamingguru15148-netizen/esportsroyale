@@ -12,6 +12,7 @@ export type FriendProfile = {
   id: string;
   username: string;
   avatarUrl: string | null;
+  ringColor: string | null;
 };
 
 export type FriendMessage = {
@@ -48,7 +49,7 @@ export function useFriendsData(userId: string | null) {
       if (otherIds.length > 0) {
         const { data, error: profileError } = await supabase
           .from("profiles")
-          .select("id,username,avatar_url")
+          .select("id,username,avatar_url,profile_ring_color")
           .in("id", otherIds);
         if (profileError) throw profileError;
         for (const profile of data ?? []) {
@@ -56,6 +57,7 @@ export function useFriendsData(userId: string | null) {
             id: profile.id,
             username: profile.username ?? "Player",
             avatarUrl: profile.avatar_url,
+            ringColor: profile.profile_ring_color ?? null,
           });
         }
       }

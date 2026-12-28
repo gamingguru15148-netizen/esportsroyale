@@ -121,7 +121,8 @@ export function FriendsChatDialog({ userId, friend, onClose }: FriendsChatDialog
             <PlayerAvatar
               avatarUrl={friend.avatarUrl}
               name={friend.username}
-              className="h-9 w-9"
+              ringColor={friend.ringColor}
+              className="h-9 w-9 ring-2"
             />
           ) : null}
           <div className="min-w-0">

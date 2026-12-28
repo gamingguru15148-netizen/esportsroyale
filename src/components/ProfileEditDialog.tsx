@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Loader2 } from "lucide-react";
+import { Camera, Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { Profile } from "@/hooks/useAuth";
+import { useSession, type Profile } from "@/hooks/useAuth";
 import {
   PROFILE_RING_COLORS,
   normalizeProfileRingColor,
@@ -14,6 +14,7 @@ import { friendlyError } from "@/lib/account-validation";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { AvatarUploadDialog } from "@/components/AvatarUploadDialog";
 
 type ProfileEditDialogProps = {
   open: boolean;
@@ -23,12 +24,17 @@ type ProfileEditDialogProps = {
 
 export function ProfileEditDialog({ open, onOpenChange, profile }: ProfileEditDialogProps) {
   const queryClient = useQueryClient();
+  const { userId } = useSession();
   const [ringColor, setRingColor] = useState<ProfileRingColor>("yellow");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [avatarOpen, setAvatarOpen] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setAvatarOpen(false);
+      return;
+    }
     setRingColor(normalizeProfileRingColor(profile?.profile_ring_color));
     setError("");
   }, [open, profile?.profile_ring_color]);
@@ -67,17 +73,28 @@ export function ProfileEditDialog({ open, onOpenChange, profile }: ProfileEditDi
       <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Profile</DialogTitle>
-          <DialogDescription>Choose the ring color around your profile picture.</DialogDescription>
+          <DialogDescription>Change your profile picture and choose the ring color around it.</DialogDescription>
         </DialogHeader>
 
         <div className="flex items-center gap-4 rounded-xl border border-black bg-surface p-3 ring-1 ring-inset ring-[#65AFFF]/25">
-          <PlayerAvatar
-            avatarUrl={profile?.avatar_url}
-            name={profile?.username}
-            ringColor={ringColor}
-            className="h-16 w-16 text-2xl"
-            fallbackClassName="text-2xl"
-          />
+          <div className="relative shrink-0">
+            <PlayerAvatar
+              avatarUrl={profile?.avatar_url}
+              name={profile?.username}
+              ringColor={ringColor}
+              className="h-16 w-16 text-2xl"
+              fallbackClassName="text-2xl"
+            />
+            <button
+              type="button"
+              aria-label="Change profile picture"
+              onClick={() => setAvatarOpen(true)}
+              disabled={busy || !profile?.id || !userId}
+              className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border border-black bg-primary text-primary-foreground shadow-sm ring-2 ring-surface transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50"
+            >
+              <Camera className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
           <div className="min-w-0 flex-1">
             <p className="truncate font-display font-bold">{profile?.username ?? "Player"}</p>
             <p className="text-xs text-muted-foreground">Ring color: {selectedLabel}</p>
@@ -145,6 +162,12 @@ export function ProfileEditDialog({ open, onOpenChange, profile }: ProfileEditDi
           </Button>
         </div>
       </DialogContent>
+      <AvatarUploadDialog
+        open={avatarOpen}
+        onOpenChange={setAvatarOpen}
+        userId={userId}
+        currentAvatarUrl={profile?.avatar_url}
+      />
     </Dialog>
   );
 }

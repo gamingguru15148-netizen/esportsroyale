@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createFileRoute, Outlet, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Gamepad2, Users, Wallet, Gift, User } from "lucide-react";
+import { Gamepad2, Users, Wallet, Gift, UserPlus, User } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { useProfile } from "@/hooks/useAuth";
@@ -17,6 +17,7 @@ export const Route = createFileRoute("/_authenticated")({
 
 const navItems = [
   { to: "/play", label: "Play", icon: Gamepad2 },
+  { to: "/friends", label: "Friends", icon: UserPlus },
   { to: "/refer", label: "Refer", icon: Users },
   { to: "/rewards", label: "Rewards", icon: Gift },
   { to: "/profile", label: "Profile", icon: User },
@@ -68,6 +69,7 @@ function AppLayout() {
               <PlayerAvatar
                 avatarUrl={profile?.avatar_url}
                 name={profile?.username}
+                ringColor={profile?.profile_ring_color}
                 className="h-9 w-9 transition-transform duration-150 hover:scale-105"
               />
             </Link>
@@ -80,9 +82,9 @@ function AppLayout() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-black bg-muted/95 shadow-[0_-6px_18px_rgba(0,0,0,0.4)] backdrop-blur">
-        <div className="mx-auto grid max-w-3xl grid-cols-4">
+        <div className="mx-auto grid max-w-3xl grid-cols-5">
           {navItems.map((item) => {
-            const active = pathname.startsWith(item.to) || (item.to === "/profile" && pathname.startsWith("/friends"));
+            const active = pathname.startsWith(item.to);
             return (
               <Link
                 key={item.to}

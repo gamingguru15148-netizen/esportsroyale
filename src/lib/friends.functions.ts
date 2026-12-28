@@ -49,7 +49,7 @@ export const searchPlayers = createServerFn({ method: "POST" })
 
     const { data: players, error } = await supabaseAdmin
       .from("profiles")
-      .select("id,username,avatar_url,game_name")
+      .select("id,username,avatar_url,profile_ring_color,game_name")
       .ilike("username", pattern)
       .eq("banned", false)
       .neq("id", context.userId)
@@ -62,6 +62,7 @@ export const searchPlayers = createServerFn({ method: "POST" })
       id: string;
       username: string | null;
       avatar_url: string | null;
+      profile_ring_color: string | null;
       game_name: string | null;
     }[];
     let overview = buildFriendsOverview(context.userId, []);
@@ -81,6 +82,7 @@ export const searchPlayers = createServerFn({ method: "POST" })
         id: player.id,
         username: player.username ?? "Player",
         avatarUrl: player.avatar_url,
+        ringColor: player.profile_ring_color ?? null,
         gameName: player.game_name ?? null,
         relation: relationForPlayer(overview, player.id),
       })),

@@ -66,7 +66,8 @@ export function Podium({
                 <PlayerAvatar
                   avatarUrl={player.avatarUrl}
                   name={player.username}
-                  className={slot.avatarClass}
+                  ringColor={player.ringColor}
+                  className={cn(slot.avatarClass, "ring-2")}
                   fallbackClassName="text-sm sm:text-lg"
                 />
                 <div className="glass-panel mt-1 flex w-full max-w-[150px] flex-col items-center rounded-lg px-2 py-1">

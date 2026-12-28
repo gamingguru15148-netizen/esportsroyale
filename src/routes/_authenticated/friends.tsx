@@ -55,6 +55,7 @@ type SearchResult = {
   id: string;
   username: string;
   avatarUrl: string | null;
+  ringColor: string | null;
   gameName: string | null;
   relation: PlayerRelation;
 };
@@ -257,7 +258,12 @@ function FriendsPage() {
                     key={friend.requestId}
                     className="glass-panel flex items-center gap-3 rounded-xl px-3 py-3"
                   >
-                    <PlayerAvatar avatarUrl={profile?.avatarUrl} name={username} />
+                    <PlayerAvatar
+                      avatarUrl={profile?.avatarUrl}
+                      name={username}
+                      ringColor={profile?.ringColor}
+                      className="ring-2"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-display text-sm font-bold tracking-wide">
                         {username}
@@ -275,7 +281,12 @@ function FriendsPage() {
                       size="sm"
                       onClick={() => {
                         setChatFriend(
-                          profile ?? { id: friend.userId, username, avatarUrl: null },
+                          profile ?? {
+                            id: friend.userId,
+                            username,
+                            avatarUrl: null,
+                            ringColor: null,
+                          },
                         );
                       }}
                       className="relative"
@@ -338,6 +349,8 @@ function FriendsPage() {
                       <PlayerAvatar
                         avatarUrl={profiles.get(request.userId)?.avatarUrl}
                         name={username}
+                        ringColor={profiles.get(request.userId)?.ringColor}
+                        className="ring-2"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-display text-sm font-bold tracking-wide">
@@ -394,6 +407,8 @@ function FriendsPage() {
                       <PlayerAvatar
                         avatarUrl={profiles.get(request.userId)?.avatarUrl}
                         name={username}
+                        ringColor={profiles.get(request.userId)?.ringColor}
+                        className="ring-2"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-display text-sm font-bold tracking-wide">
@@ -462,7 +477,12 @@ function FriendsPage() {
                     key={player.id}
                     className="glass-panel flex items-center gap-3 rounded-xl px-3 py-3"
                   >
-                    <PlayerAvatar avatarUrl={player.avatarUrl} name={player.username} />
+                    <PlayerAvatar
+                      avatarUrl={player.avatarUrl}
+                      name={player.username}
+                      ringColor={player.ringColor}
+                      className="ring-2"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-display text-sm font-bold tracking-wide">
                         {player.username}

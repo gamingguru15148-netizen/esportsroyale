@@ -114,7 +114,8 @@ export function LeaderboardList({
                 <PlayerAvatar
                   avatarUrl={player.avatarUrl}
                   name={player.username}
-                  className="h-10 w-10"
+                  ringColor={player.ringColor}
+                  className="h-10 w-10 ring-2"
                   fallbackClassName="text-sm"
                 />
                 <p

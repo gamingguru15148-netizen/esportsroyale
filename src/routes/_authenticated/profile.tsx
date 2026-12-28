@@ -120,9 +120,9 @@ function ProfilePage() {
         <h2 id="career-stats-heading" className="font-display text-base font-bold uppercase tracking-wider">Career Stats</h2>
       </div>
       {statsLoading ? (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <Skeleton key={index} className={`h-20 rounded-lg ${index === 4 ? 'col-span-2 sm:col-span-1' : ''}`} />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <Skeleton key={index} className="h-20 rounded-lg" />
           ))}
         </div>
       ) : statsError ? (
@@ -133,7 +133,7 @@ function ProfilePage() {
           </Button>
         </div>
       ) : (
-        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <div className="rounded-lg border border-black bg-muted/60 px-3 py-2.5 ring-1 ring-inset ring-[#65AFFF]/25">
             <dt className="font-display text-[10px] font-bold uppercase leading-tight tracking-wider text-muted-foreground">Total Matches Played</dt>
             <dd className="mt-1 font-display text-xl font-black tabular-nums">{formatStatNumber(stats?.matches_played)}</dd>
@@ -146,11 +146,7 @@ function ProfilePage() {
             <dt className="font-display text-[10px] font-bold uppercase leading-tight tracking-wider text-muted-foreground">Win Rate</dt>
             <dd className="mt-1 font-display text-xl font-black tabular-nums">{formatWinRate(stats?.matches_played ?? 0, stats?.matches_won ?? 0)}</dd>
           </div>
-          <div className="rounded-lg border border-black bg-muted/60 px-3 py-2.5 ring-1 ring-inset ring-[#65AFFF]/25">
-            <dt className="font-display text-[10px] font-bold uppercase leading-tight tracking-wider text-muted-foreground">Friends</dt>
-            <dd className="mt-1 font-display text-xl font-black tabular-nums">{formatStatNumber(stats?.friends)}</dd>
-          </div>
-          <div className="col-span-2 rounded-lg border border-black bg-muted/60 px-3 py-2.5 ring-1 ring-inset ring-[#FFD000]/30 sm:col-span-1">
+          <div className="rounded-lg border border-black bg-muted/60 px-3 py-2.5 ring-1 ring-inset ring-[#FFD000]/30">
             <dt className="font-display text-[10px] font-bold uppercase leading-tight tracking-wider text-muted-foreground">Winnings</dt>
             <dd className="mt-1"><CoinAmount value={stats?.winnings ?? 0} className="text-xl text-accent" iconClassName="h-5 w-5" /></dd>
           </div>

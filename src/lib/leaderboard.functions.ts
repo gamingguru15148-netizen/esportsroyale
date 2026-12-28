@@ -13,6 +13,7 @@ export type LeaderboardPlayer = {
   userId: string;
   username: string;
   avatarUrl: string | null;
+  ringColor: string | null;
   score: number;
 };
 
@@ -78,17 +79,21 @@ export const getLeaderboard = createServerFn({ method: "GET" })
         ),
       ),
     ];
-    const profiles = new Map<string, { username: string; avatarUrl: string | null }>();
+    const profiles = new Map<
+      string,
+      { username: string; avatarUrl: string | null; ringColor: string | null }
+    >();
     for (let i = 0; i < userIds.length; i += PROFILE_CHUNK_SIZE) {
       const { data, error } = await supabaseAdmin
         .from("profiles")
-        .select("id, username, avatar_url")
+        .select("id, username, avatar_url, profile_ring_color")
         .in("id", userIds.slice(i, i + PROFILE_CHUNK_SIZE));
       if (error) throw new Error(`Could not load player profiles: ${error.message}`);
       for (const profile of data ?? []) {
         profiles.set(profile.id, {
           username: profile.username ?? "Player",
           avatarUrl: profile.avatar_url ?? null,
+          ringColor: profile.profile_ring_color ?? null,
         });
       }
     }
@@ -103,6 +108,7 @@ export const getLeaderboard = createServerFn({ method: "GET" })
           userId: row.userId,
           username: profiles.get(row.userId)?.username ?? "Player",
           avatarUrl: profiles.get(row.userId)?.avatarUrl ?? null,
+          ringColor: profiles.get(row.userId)?.ringColor ?? null,
           score: row.score,
         }));
       }
