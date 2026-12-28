@@ -23,13 +23,41 @@ test("open tournament is joinable before registration closes", () => {
 });
 
 test("joined, closed, live and finished states follow registration and match timing", () => {
-  const t = { status: "upcoming", start_time: START, registration_closes_at: "2026-12-22T11:30:00.000Z" };
-  equal(getTournamentState(t, { joined: true, now: Date.parse("2026-12-22T10:00:00.000Z") }), "joined");
-  equal(getTournamentState(t, { joined: false, now: Date.parse("2026-12-22T11:45:00.000Z") }), "registration_closed");
+  const t = {
+    status: "upcoming",
+    start_time: START,
+    registration_closes_at: "2026-12-22T11:30:00.000Z",
+  };
+  equal(
+    getTournamentState(t, { joined: true, now: Date.parse("2026-12-22T10:00:00.000Z") }),
+    "joined",
+  );
+  equal(
+    getTournamentState(t, { joined: false, now: Date.parse("2026-12-22T11:45:00.000Z") }),
+    "registration_closed",
+  );
   equal(getTournamentState(t, { joined: false, now: Date.parse(START) }), "live");
-  equal(getTournamentState({ ...t, status: "live" }, { joined: false, now: Date.parse("2026-12-22T10:00:00.000Z") }), "live");
-  equal(getTournamentState({ ...t, status: "completed" }, { joined: true, now: Date.parse("2026-12-22T10:00:00.000Z") }), "finished");
-  equal(getTournamentState({ ...t, status: "cancelled" }, { joined: false, now: Date.parse("2026-12-22T10:00:00.000Z") }), "finished");
+  equal(
+    getTournamentState(
+      { ...t, status: "live" },
+      { joined: false, now: Date.parse("2026-12-22T10:00:00.000Z") },
+    ),
+    "live",
+  );
+  equal(
+    getTournamentState(
+      { ...t, status: "completed" },
+      { joined: true, now: Date.parse("2026-12-22T10:00:00.000Z") },
+    ),
+    "finished",
+  );
+  equal(
+    getTournamentState(
+      { ...t, status: "cancelled" },
+      { joined: false, now: Date.parse("2026-12-22T10:00:00.000Z") },
+    ),
+    "finished",
+  );
   equal(isJoinAllowed("joined"), false);
   equal(isJoinAllowed("registration_closed"), false);
   equal(isJoinAllowed("live"), false);
@@ -76,13 +104,10 @@ test("survival payouts normalize, sort and drop invalid rows", () => {
       { rank: 3, prize: 100 },
     ],
   );
-  deepEqual(
-    normalizeSurvivalPayouts('[{"rank":1,"prize":250},{"rank":2,"prize":150}]'),
-    [
-      { rank: 1, prize: 250 },
-      { rank: 2, prize: 150 },
-    ],
-  );
+  deepEqual(normalizeSurvivalPayouts('[{"rank":1,"prize":250},{"rank":2,"prize":150}]'), [
+    { rank: 1, prize: 250 },
+    { rank: 2, prize: 150 },
+  ]);
   deepEqual(normalizeSurvivalPayouts(null), []);
 });
 

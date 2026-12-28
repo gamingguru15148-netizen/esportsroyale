@@ -17,7 +17,10 @@ export const Route = createFileRoute("/admin/login")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Admin Login — Esports Royale" },
-      { name: "description", content: "Restricted admin access for managing Esports Royale tournaments and payouts." },
+      {
+        name: "description",
+        content: "Restricted admin access for managing Esports Royale tournaments and payouts.",
+      },
       { property: "og:title", content: "Admin Login — Esports Royale" },
       { property: "og:description", content: "Restricted admin access." },
       { name: "robots", content: "noindex" },

@@ -18,7 +18,10 @@ const C = "00000000-0000-4000-8000-000000000004";
 
 const t = (minute: number) => `2026-12-27T10:${String(minute).padStart(2, "0")}:00.000Z`;
 
-function request(partial: Partial<FriendRequestRecord> & Pick<FriendRequestRecord, "id" | "sender_id" | "receiver_id" | "status">): FriendRequestRecord {
+function request(
+  partial: Partial<FriendRequestRecord> &
+    Pick<FriendRequestRecord, "id" | "sender_id" | "receiver_id" | "status">,
+): FriendRequestRecord {
   return { created_at: t(0), ...partial };
 }
 
@@ -81,7 +84,8 @@ test("unread counts group by sender and skip read messages", () => {
 test("search schema needs at least two characters and trims input", () => {
   const tooShort = friendSearchSchema.safeParse({ query: " a " });
   equal(tooShort.success, false);
-  if (!tooShort.success) equal(tooShort.error.issues[0]?.message, "Enter at least 2 characters to search.");
+  if (!tooShort.success)
+    equal(tooShort.error.issues[0]?.message, "Enter at least 2 characters to search.");
 
   const valid = friendSearchSchema.parse({ query: "  alpha  " });
   equal(valid.query, "alpha");
@@ -100,14 +104,21 @@ test("message schema enforces length boundaries and trims", () => {
 
   const tooLong = friendMessageSchema.safeParse({ friendId: A, body: "x".repeat(1001) });
   equal(tooLong.success, false);
-  if (!tooLong.success) equal(tooLong.error.issues[0]?.message, "Keep messages under 1000 characters.");
+  if (!tooLong.success)
+    equal(tooLong.error.issues[0]?.message, "Keep messages under 1000 characters.");
 
   const badId = friendMessageSchema.safeParse({ friendId: "A", body: "hi" });
   equal(badId.success, false);
 });
 
 test("friend errors map session expiry and rate limits to readable text", () => {
-  equal(friendErrorMessage(new Error("JWT expired")), "Your session has expired. Please sign in again.");
+  equal(
+    friendErrorMessage(new Error("JWT expired")),
+    "Your session has expired. Please sign in again.",
+  );
   equal(friendErrorMessage(new Error("Too many requests")), "Too many requests");
-  equal(friendErrorMessage(new Error("fetch failed")), "Could not reach the server. Check your connection and try again.");
+  equal(
+    friendErrorMessage(new Error("fetch failed")),
+    "Could not reach the server. Check your connection and try again.",
+  );
 });

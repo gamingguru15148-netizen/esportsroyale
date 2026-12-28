@@ -73,17 +73,19 @@ export function isValidImageUrl(url: string): boolean {
   }
 }
 
-export function isBannerLive(banner: Pick<Banner, "is_active" | "start_date" | "end_date">, now = Date.now()) {
+export function isBannerLive(
+  banner: Pick<Banner, "is_active" | "start_date" | "end_date">,
+  now = Date.now(),
+) {
   if (!banner.is_active) return false;
   if (banner.start_date && Date.parse(banner.start_date) > now) return false;
   if (banner.end_date && Date.parse(banner.end_date) < now) return false;
   return true;
 }
 
-export function filterActiveBanners<T extends Pick<Banner, "is_active" | "start_date" | "end_date" | "display_order" | "created_at">>(
-  banners: T[],
-  now = Date.now(),
-): T[] {
+export function filterActiveBanners<
+  T extends Pick<Banner, "is_active" | "start_date" | "end_date" | "display_order" | "created_at">,
+>(banners: T[], now = Date.now()): T[] {
   return banners
     .filter((banner) => isBannerLive(banner, now))
     .sort((a, b) => a.display_order - b.display_order || a.created_at.localeCompare(b.created_at));
@@ -107,7 +109,11 @@ export const bannerInputSchema = z
       .min(1, "Upload a banner image.")
       .max(2048)
       .refine(isValidImageUrl, "Banner image URL is invalid."),
-    title: z.string().trim().min(1, "Enter a title.").max(120, "Keep the title under 120 characters."),
+    title: z
+      .string()
+      .trim()
+      .min(1, "Enter a title.")
+      .max(120, "Keep the title under 120 characters."),
     cta_text: optionalText(40),
     cta_link: optionalText(500),
     display_order: z.number().int().min(0, "Order must be 0 or higher.").max(9999),
@@ -130,7 +136,11 @@ export const bannerInputSchema = z
         message: "Use a path like /play/tournaments or a full https:// link.",
       });
     }
-    if (value.start_date && value.end_date && Date.parse(value.end_date) < Date.parse(value.start_date)) {
+    if (
+      value.start_date &&
+      value.end_date &&
+      Date.parse(value.end_date) < Date.parse(value.start_date)
+    ) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["end_date"],
@@ -141,7 +151,9 @@ export const bannerInputSchema = z
 
 export function bannerErrorMessage(error: unknown): string {
   const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
-  if (/forbidden|row-level security|not authorized|permission denied|unauthorized|jwt/i.test(message)) {
+  if (
+    /forbidden|row-level security|not authorized|permission denied|unauthorized|jwt/i.test(message)
+  ) {
     return "You don't have permission to manage banners.";
   }
   if (/bucket|mime|payload|too large|exceeded/i.test(message)) {

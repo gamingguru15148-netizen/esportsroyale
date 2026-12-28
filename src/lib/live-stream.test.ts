@@ -5,7 +5,10 @@ import { liveStreamInputSchema } from "./live-stream";
 test("live stream schema requires a valid CTA link when live", () => {
   equal(liveStreamInputSchema.safeParse({ isLive: true, url: "" }).success, false);
   equal(liveStreamInputSchema.safeParse({ isLive: true, url: "youtube.com/live" }).success, false);
-  equal(liveStreamInputSchema.safeParse({ isLive: true, url: "javascript:alert(1)" }).success, false);
+  equal(
+    liveStreamInputSchema.safeParse({ isLive: true, url: "javascript:alert(1)" }).success,
+    false,
+  );
 
   const parsed = liveStreamInputSchema.safeParse({
     isLive: true,

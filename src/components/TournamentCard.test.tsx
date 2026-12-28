@@ -25,7 +25,10 @@ const base: TournamentCardData = {
   survival_payouts: [],
 };
 
-function render(overrides: Partial<TournamentCardData> = {}, opts: { joined?: boolean; taken?: number } = {}) {
+function render(
+  overrides: Partial<TournamentCardData> = {},
+  opts: { joined?: boolean; taken?: number } = {},
+) {
   return renderToStaticMarkup(
     <TournamentCard
       tournament={{ ...base, ...overrides }}
@@ -59,7 +62,10 @@ test("per-kill card shows name, mode, match type, coins, slots, countdown and jo
   ]) {
     ok(html.includes(text), `missing ${text}`);
   }
-  ok((html.match(/aria-label="Royal Coins"/g) ?? []).length >= 4, "every amount has the coin symbol");
+  ok(
+    (html.match(/aria-label="Royal Coins"/g) ?? []).length >= 4,
+    "every amount has the coin symbol",
+  );
   ok(html.includes(">Join Match"), "join button is enabled");
   ok(!html.includes('disabled=""'), "join state is not disabled");
 });
@@ -98,7 +104,11 @@ test("non-join states disable the action and hide Join", () => {
   ok(live.includes("Live Now") && live.includes('disabled=""'));
 
   const finished = render({ status: "completed" });
-  ok(finished.includes("Finished") && !finished.includes("Starts in") && finished.includes('disabled=""'));
+  ok(
+    finished.includes("Finished") &&
+      !finished.includes("Starts in") &&
+      finished.includes('disabled=""'),
+  );
 
   const started = render({ start_time: "2026-12-22T09:00:00.000Z" });
   ok(started.includes("Live Now"));

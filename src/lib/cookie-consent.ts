@@ -8,9 +8,7 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 180; // 180 days
 
 function readRaw(): string | null {
   if (typeof document !== "undefined") {
-    const match = document.cookie
-      .split("; ")
-      .find((row) => row.startsWith(`${STORAGE_KEY}=`));
+    const match = document.cookie.split("; ").find((row) => row.startsWith(`${STORAGE_KEY}=`));
     if (match) {
       try {
         return decodeURIComponent(match.slice(STORAGE_KEY.length + 1));

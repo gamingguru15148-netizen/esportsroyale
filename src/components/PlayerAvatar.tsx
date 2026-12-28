@@ -13,7 +13,13 @@ type PlayerAvatarProps = {
   ringColor?: string | null;
 };
 
-export function PlayerAvatar({ avatarUrl, name, className, fallbackClassName, ringColor }: PlayerAvatarProps) {
+export function PlayerAvatar({
+  avatarUrl,
+  name,
+  className,
+  fallbackClassName,
+  ringColor,
+}: PlayerAvatarProps) {
   const isDirect = Boolean(avatarUrl && isDirectAvatarUrl(avatarUrl));
   const { data: signedUrl } = useAvatarUrl(avatarUrl);
   const src = isDirect ? avatarUrl! : (signedUrl ?? undefined);
@@ -29,8 +35,18 @@ export function PlayerAvatar({ avatarUrl, name, className, fallbackClassName, ri
       )}
       style={ringVariable ? ({ "--tw-ring-color": ringVariable } as CSSProperties) : undefined}
     >
-      {src ? <AvatarImage key={src} src={src} alt={name ? `${name}'s profile picture` : "Profile picture"} className="object-cover" /> : null}
-      <AvatarFallback delayMs={0} className={cn("bg-muted font-display font-black text-accent", fallbackClassName)}>
+      {src ? (
+        <AvatarImage
+          key={src}
+          src={src}
+          alt={name ? `${name}'s profile picture` : "Profile picture"}
+          className="object-cover"
+        />
+      ) : null}
+      <AvatarFallback
+        delayMs={0}
+        className={cn("bg-muted font-display font-black text-accent", fallbackClassName)}
+      >
         {initial}
       </AvatarFallback>
     </Avatar>

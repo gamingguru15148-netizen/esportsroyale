@@ -20,12 +20,16 @@ function previewServerShim(): Plugin {
     },
     closeBundle() {
       const serverDir = join(root, "dist/server");
-      const entry = [join(serverDir, "index.mjs"), join(root, ".output/server/index.mjs")].find(existsSync);
+      const entry = [join(serverDir, "index.mjs"), join(root, ".output/server/index.mjs")].find(
+        existsSync,
+      );
       if (!entry) return;
       let vars = {};
       try {
         vars = JSON.parse(readFileSync(join(dirname(entry), "wrangler.json"), "utf8")).vars ?? {};
-      } catch {}
+      } catch {
+        vars = {};
+      }
       const specifier = relative(serverDir, entry).split(sep).join("/");
       mkdirSync(serverDir, { recursive: true });
       writeFileSync(

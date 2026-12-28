@@ -12,7 +12,13 @@ import {
 } from "@/lib/profile";
 import { friendlyError } from "@/lib/account-validation";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { AvatarUploadDialog } from "@/components/AvatarUploadDialog";
 
@@ -39,7 +45,8 @@ export function ProfileEditDialog({ open, onOpenChange, profile }: ProfileEditDi
     setError("");
   }, [open, profile?.profile_ring_color]);
 
-  const selectedLabel = PROFILE_RING_COLORS.find((color) => color.id === ringColor)?.label ?? "Yellow";
+  const selectedLabel =
+    PROFILE_RING_COLORS.find((color) => color.id === ringColor)?.label ?? "Yellow";
 
   async function handleSave() {
     if (busy || !profile?.id) return;
@@ -73,7 +80,9 @@ export function ProfileEditDialog({ open, onOpenChange, profile }: ProfileEditDi
       <DialogContent className="max-h-[90dvh] max-w-md overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Profile</DialogTitle>
-          <DialogDescription>Change your profile picture and choose the ring color around it.</DialogDescription>
+          <DialogDescription>
+            Change your profile picture and choose the ring color around it.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex items-center gap-4 rounded-xl border border-black bg-surface p-3 ring-1 ring-inset ring-[#65AFFF]/25">
@@ -147,17 +156,35 @@ export function ProfileEditDialog({ open, onOpenChange, profile }: ProfileEditDi
         </fieldset>
 
         {error ? (
-          <p role="alert" className="rounded-lg border border-destructive/60 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/60 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             {error}
           </p>
         ) : null}
 
         <div className="grid grid-cols-2 gap-2">
-          <Button type="button" variant="cancel" className="w-full" onClick={() => onOpenChange(false)} disabled={busy}>
+          <Button
+            type="button"
+            variant="cancel"
+            className="w-full"
+            onClick={() => onOpenChange(false)}
+            disabled={busy}
+          >
             Cancel
           </Button>
-          <Button type="button" className="w-full" onClick={handleSave} disabled={busy || !profile?.id}>
-            {busy ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Check aria-hidden="true" />}
+          <Button
+            type="button"
+            className="w-full"
+            onClick={handleSave}
+            disabled={busy || !profile?.id}
+          >
+            {busy ? (
+              <Loader2 className="animate-spin" aria-hidden="true" />
+            ) : (
+              <Check aria-hidden="true" />
+            )}
             {busy ? "Saving…" : "Save Changes"}
           </Button>
         </div>

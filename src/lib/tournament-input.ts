@@ -126,9 +126,7 @@ export function tournamentValues(input: z.infer<typeof baseTournamentInputSchema
   const team_mode = fields.team_mode;
   const match_type = fields.match_type;
   const survival_payouts =
-    match_type === "survival"
-      ? [...fields.survival_payouts].sort((a, b) => a.rank - b.rank)
-      : [];
+    match_type === "survival" ? [...fields.survival_payouts].sort((a, b) => a.rank - b.rank) : [];
   const custom_description = fields.custom_description?.trim() || null;
   const title =
     fields.title?.trim() || generateTournamentTitle({ team_mode, match_type, custom_description });

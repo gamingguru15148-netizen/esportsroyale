@@ -10,9 +10,16 @@ export const Route = createFileRoute("/terms")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Terms & Conditions — Esports Royale" },
-      { name: "description", content: "The rules for playing tournaments, earning Royal Coins and withdrawing on Esports Royale." },
+      {
+        name: "description",
+        content:
+          "The rules for playing tournaments, earning Royal Coins and withdrawing on Esports Royale.",
+      },
       { property: "og:title", content: "Terms & Conditions — Esports Royale" },
-      { property: "og:description", content: "Rules for tournaments, Royal Coins and withdrawals." },
+      {
+        property: "og:description",
+        content: "Rules for tournaments, Royal Coins and withdrawals.",
+      },
     ],
   }),
   component: TermsPage,
@@ -112,12 +119,21 @@ function TermsPage() {
     <div className="relative min-h-screen">
       <div className="pointer-events-none fixed inset-0 bg-royale" />
       <div className="relative mx-auto max-w-2xl px-5 py-10">
-        <Link to="/" className="inline-flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <CoinIcon className="h-7 w-7" />
-          <span className="font-display text-sm font-black uppercase tracking-[0.16em]">Esports Royale</span>
+          <span className="font-display text-sm font-black uppercase tracking-[0.16em]">
+            Esports Royale
+          </span>
         </Link>
-        <p className="mt-8 font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">Rulebook</p>
-        <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Terms &amp; Conditions</h1>
+        <p className="mt-8 font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+          Rulebook
+        </p>
+        <h1 className="mt-1 font-display text-2xl font-black tracking-wide">
+          Terms &amp; Conditions
+        </h1>
         <div className="mt-4">
           <RoyalCoinsRate />
         </div>

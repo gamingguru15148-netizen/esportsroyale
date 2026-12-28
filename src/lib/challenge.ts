@@ -4,7 +4,11 @@ export const MAX_ENTRY_FEE = 100_000;
 export type ChallengeMode = "cs" | "lw";
 export type ChallengeFormat = "1v1" | "2v2";
 
-export type FormatRules = { playersPerSide: number; requiredPlayers: number; requiredWinners: number };
+export type FormatRules = {
+  playersPerSide: number;
+  requiredPlayers: number;
+  requiredWinners: number;
+};
 
 export function formatRules(format: ChallengeFormat): FormatRules {
   const playersPerSide = Number.parseInt(format.split("v")[0] ?? "", 10);
@@ -70,9 +74,7 @@ export function sanitizeEntryFeeInput(value: string): string {
   return value.replace(/\D+/g, "").slice(0, 6);
 }
 
-export type EntryFeeValidation =
-  | { ok: true; value: number }
-  | { ok: false; error: string };
+export type EntryFeeValidation = { ok: true; value: number } | { ok: false; error: string };
 
 export function validateEntryFee(raw: string): EntryFeeValidation {
   const trimmed = raw.trim();
@@ -83,7 +85,10 @@ export function validateEntryFee(raw: string): EntryFeeValidation {
     return { ok: false, error: `Minimum entry fee is ${MIN_ENTRY_FEE} Royal Coins.` };
   }
   if (value > MAX_ENTRY_FEE) {
-    return { ok: false, error: `Maximum entry fee is ${MAX_ENTRY_FEE.toLocaleString("en-IN")} Royal Coins.` };
+    return {
+      ok: false,
+      error: `Maximum entry fee is ${MAX_ENTRY_FEE.toLocaleString("en-IN")} Royal Coins.`,
+    };
   }
   return { ok: true, value };
 }

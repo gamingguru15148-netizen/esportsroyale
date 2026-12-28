@@ -21,11 +21,7 @@ import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { FriendsChatDialog } from "@/components/FriendsChatDialog";
 import { useSession } from "@/hooks/useAuth";
 import { useFriendsData, useUnreadMessages, type FriendProfile } from "@/hooks/useFriends";
-import {
-  friendErrorMessage,
-  friendSearchSchema,
-  type PlayerRelation,
-} from "@/lib/friends";
+import { friendErrorMessage, friendSearchSchema, type PlayerRelation } from "@/lib/friends";
 import {
   removeFriend,
   respondFriendRequest,
@@ -362,9 +358,7 @@ function FriendsPage() {
                         size="sm"
                         variant="success"
                         disabled={busyKey === `request:${request.requestId}`}
-                        onClick={() =>
-                          void handleRespond(request.requestId, true, username)
-                        }
+                        onClick={() => void handleRespond(request.requestId, true, username)}
                       >
                         <Check className="h-4 w-4" />
                         Accept
@@ -373,9 +367,7 @@ function FriendsPage() {
                         size="sm"
                         variant="cancel"
                         disabled={busyKey === `request:${request.requestId}`}
-                        onClick={() =>
-                          void handleRespond(request.requestId, false, username)
-                        }
+                        onClick={() => void handleRespond(request.requestId, false, username)}
                       >
                         <X className="h-4 w-4" />
                         Decline
@@ -488,9 +480,7 @@ function FriendsPage() {
                         {player.username}
                       </p>
                       {player.gameName ? (
-                        <p className="truncate text-xs text-muted-foreground">
-                          {player.gameName}
-                        </p>
+                        <p className="truncate text-xs text-muted-foreground">{player.gameName}</p>
                       ) : null}
                     </div>
                     {player.relation === "friend" ? (

@@ -2,11 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireAppSession as requireSupabaseAuth } from "./session.functions";
 import { assertAdmin, auditAdmin } from "@/lib/admin-guard";
-import {
-  BANNER_BUCKET,
-  bannerInputSchema,
-  bannerStoragePathFromUrl,
-} from "@/lib/banners";
+import { BANNER_BUCKET, bannerInputSchema, bannerStoragePathFromUrl } from "@/lib/banners";
 
 export const saveBanner = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -28,7 +24,10 @@ export const saveBanner = createServerFn({ method: "POST" })
       ? await supabaseAdmin.from("banners").update(payload).eq("id", data.id).select("id").single()
       : await supabaseAdmin.from("banners").insert(payload).select("id").single();
     if (result.error || !result.data) {
-      return { ok: false as const, error: "Could not save this banner. Check the dates and try again." };
+      return {
+        ok: false as const,
+        error: "Could not save this banner. Check the dates and try again.",
+      };
     }
     await auditAdmin(
       context.userId,
@@ -52,13 +51,16 @@ export const deleteBanner = createServerFn({ method: "POST" })
       .eq("id", data.id)
       .maybeSingle();
     const { error } = await supabaseAdmin.from("banners").delete().eq("id", data.id);
-    if (error) return { ok: false as const, error: "Could not delete this banner. Please try again." };
+    if (error)
+      return { ok: false as const, error: "Could not delete this banner. Please try again." };
 
     const storagePath = existing?.image_url ? bannerStoragePathFromUrl(existing.image_url) : null;
     if (storagePath) {
       await supabaseAdmin.storage.from(BANNER_BUCKET).remove([storagePath]);
     }
-    await auditAdmin(context.userId, "banner_deleted", "banner", data.id, { title: existing?.title ?? null });
+    await auditAdmin(context.userId, "banner_deleted", "banner", data.id, {
+      title: existing?.title ?? null,
+    });
     return { ok: true as const };
   });
 

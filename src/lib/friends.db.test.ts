@@ -139,19 +139,23 @@ after(async () => {
   }
 });
 
-test("send friend request validates target and rejects self or banned players", { skip }, async () => {
-  const self = await sendRequest(PLAYER_A, PLAYER_A);
-  equal(self.ok, false);
-  equal(self.error, "You cannot add yourself as a friend.");
+test(
+  "send friend request validates target and rejects self or banned players",
+  { skip },
+  async () => {
+    const self = await sendRequest(PLAYER_A, PLAYER_A);
+    equal(self.ok, false);
+    equal(self.error, "You cannot add yourself as a friend.");
 
-  const banned = await sendRequest(PLAYER_A, BANNED);
-  equal(banned.ok, false);
-  equal(banned.error, "Player not found.");
+    const banned = await sendRequest(PLAYER_A, BANNED);
+    equal(banned.ok, false);
+    equal(banned.error, "Player not found.");
 
-  const missing = await sendRequest(PLAYER_A, "00000000-0000-4000-8000-000000000099");
-  equal(missing.ok, false);
-  equal(missing.error, "Player not found.");
-});
+    const missing = await sendRequest(PLAYER_A, "00000000-0000-4000-8000-000000000099");
+    equal(missing.ok, false);
+    equal(missing.error, "Player not found.");
+  },
+);
 
 test("sending twice stays pending, reverse request auto-accepts", { skip }, async () => {
   const first = await sendRequest(PLAYER_A, PLAYER_B);
@@ -294,7 +298,6 @@ test("players can only read their own requests and messages", { skip }, async ()
     for (const row of messages) {
       ok(row.sender_id === PLAYER_B || row.recipient_id === PLAYER_B);
     }
-
   });
 
   let insertDenied = false;

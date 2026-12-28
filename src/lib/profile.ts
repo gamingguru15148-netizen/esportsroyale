@@ -43,10 +43,7 @@ export const GENDER_OPTIONS = [
 
 export type ProfileGender = (typeof GENDER_OPTIONS)[number]["id"];
 
-const GENDER_IDS = GENDER_OPTIONS.map((option) => option.id) as [
-  ProfileGender,
-  ...ProfileGender[],
-];
+const GENDER_IDS = GENDER_OPTIONS.map((option) => option.id) as [ProfileGender, ...ProfileGender[]];
 
 export function isProfileGender(value: unknown): value is ProfileGender {
   return typeof value === "string" && (GENDER_IDS as string[]).includes(value);

@@ -83,7 +83,11 @@ export function TournamentResultsManager({
   function updateRow(entryId: string, patch: Partial<DraftRow>) {
     setDraft((current) => ({
       ...current,
-      [entryId]: { kills: current[entryId]?.kills ?? "", booyah: current[entryId]?.booyah ?? null, ...patch },
+      [entryId]: {
+        kills: current[entryId]?.kills ?? "",
+        booyah: current[entryId]?.booyah ?? null,
+        ...patch,
+      },
     }));
     setErrors((current) => {
       if (!current[entryId]) return current;
@@ -232,7 +236,9 @@ export function TournamentResultsManager({
         )}
       </section>
 
-      {!selected && <p className="text-sm text-muted-foreground">Choose a tournament to enter results.</p>}
+      {!selected && (
+        <p className="text-sm text-muted-foreground">Choose a tournament to enter results.</p>
+      )}
       {selected && results.isLoading && (
         <p className="glass-panel rounded-xl p-4 text-sm text-muted-foreground" role="status">
           Loading registered players…
@@ -257,14 +263,15 @@ export function TournamentResultsManager({
 
       {data?.ok && entries.length === 0 && (
         <div className="glass-panel rounded-xl p-6 text-center text-sm text-muted-foreground">
-          No players have registered for this tournament yet. Results can be entered once players join.
+          No players have registered for this tournament yet. Results can be entered once players
+          join.
         </div>
       )}
 
       {prizesPaid && entries.length > 0 && (
         <p className="rounded-xl border border-primary/30 bg-primary/10 p-3 text-xs text-foreground">
-          Prizes are already paid. Correcting results updates player statistics and the leaderboard only.
-          It will not change paid amounts or create another payout.
+          Prizes are already paid. Correcting results updates player statistics and the leaderboard
+          only. It will not change paid amounts or create another payout.
         </p>
       )}
 
@@ -328,7 +335,9 @@ export function TournamentResultsManager({
                         aria-invalid={Boolean(rowError?.kills)}
                         aria-describedby={rowError?.kills ? `kills-error-${entry.id}` : undefined}
                         onChange={(event) =>
-                          updateRow(entry.id, { kills: event.target.value.replace(/[^0-9]/g, "").slice(0, 4) })
+                          updateRow(entry.id, {
+                            kills: event.target.value.replace(/[^0-9]/g, "").slice(0, 4),
+                          })
                         }
                         className="h-11"
                       />
@@ -368,7 +377,9 @@ export function TournamentResultsManager({
                     </fieldset>
 
                     <div className="rounded-lg bg-secondary/60 px-3 py-2 text-sm sm:text-right">
-                      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Points</p>
+                      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                        Points
+                      </p>
                       <p className="font-display text-lg font-bold tabular-nums">
                         {points === null ? "—" : points}
                       </p>
@@ -380,7 +391,8 @@ export function TournamentResultsManager({
                       {entry.placement ? <span>Rank #{entry.placement}</span> : null}
                       {entry.coins_won > 0 ? (
                         <span className="inline-flex items-center gap-1 text-primary">
-                          Prize <CoinAmount value={entry.coins_won} iconClassName="h-3.5 w-3.5" /> Royal Coins
+                          Prize <CoinAmount value={entry.coins_won} iconClassName="h-3.5 w-3.5" />{" "}
+                          Royal Coins
                         </span>
                       ) : null}
                     </p>
@@ -392,8 +404,8 @@ export function TournamentResultsManager({
 
           <div className="glass-panel sticky bottom-3 z-10 space-y-3 rounded-xl p-4 shadow-lg">
             <p className="text-xs text-muted-foreground">
-              Points = kills + 10 bonus for a Booyah. Booyah also counts as a win. Prizes are calculated on the
-              server from the tournament rules.
+              Points = kills + 10 bonus for a Booyah. Booyah also counts as a win. Prizes are
+              calculated on the server from the tournament rules.
             </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <Button

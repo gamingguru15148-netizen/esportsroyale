@@ -74,32 +74,62 @@ test("empty tournament name is generated from mode and match type", () => {
     per_kill: 10,
   };
   equal(
-    tournamentValues({ ...input, ...base, team_mode: "solo", match_type: "survival", survival_payouts: [{ rank: 1, prize: 100 }] }).tournament.title,
+    tournamentValues({
+      ...input,
+      ...base,
+      team_mode: "solo",
+      match_type: "survival",
+      survival_payouts: [{ rank: 1, prize: 100 }],
+    }).tournament.title,
     "Solo Survival",
   );
   equal(
-    tournamentValues({ ...input, ...base, team_mode: "duo", match_type: "per_kill", per_kill: 10 }).tournament.title,
+    tournamentValues({ ...input, ...base, team_mode: "duo", match_type: "per_kill", per_kill: 10 })
+      .tournament.title,
     "Duo Per Kill",
   );
   equal(
-    tournamentValues({ ...input, ...base, team_mode: "squad", match_type: "survival", survival_payouts: [{ rank: 1, prize: 100 }] }).tournament.title,
+    tournamentValues({
+      ...input,
+      ...base,
+      team_mode: "squad",
+      match_type: "survival",
+      survival_payouts: [{ rank: 1, prize: 100 }],
+    }).tournament.title,
     "Squad Survival",
   );
   equal(
-    tournamentValues({ ...input, ...base, team_mode: "solo", match_type: "custom", custom_description: "Pistol only" }).tournament.title,
+    tournamentValues({
+      ...input,
+      ...base,
+      team_mode: "solo",
+      match_type: "custom",
+      custom_description: "Pistol only",
+    }).tournament.title,
     "Solo Pistol only",
   );
 });
 
 test("explicit tournament name is preserved", () => {
-  equal(tournamentValues({ ...input, title: "Friday Night Clash" }).tournament.title, "Friday Night Clash");
+  equal(
+    tournamentValues({ ...input, title: "Friday Night Clash" }).tournament.title,
+    "Friday Night Clash",
+  );
 });
 
 test("survival requires valid ranks and prizes", () => {
   const survival = { ...input, match_type: "survival" as const };
   equal(tournamentInputSchema.safeParse({ ...survival, survival_payouts: [] }).success, false);
-  equal(tournamentInputSchema.safeParse({ ...survival, survival_payouts: [{ rank: 2, prize: 100 }] }).success, false);
-  equal(tournamentInputSchema.safeParse({ ...survival, survival_payouts: [{ rank: 1, prize: 0 }] }).success, false);
+  equal(
+    tournamentInputSchema.safeParse({ ...survival, survival_payouts: [{ rank: 2, prize: 100 }] })
+      .success,
+    false,
+  );
+  equal(
+    tournamentInputSchema.safeParse({ ...survival, survival_payouts: [{ rank: 1, prize: 0 }] })
+      .success,
+    false,
+  );
   equal(
     tournamentInputSchema.safeParse({
       ...survival,
@@ -114,10 +144,21 @@ test("survival requires valid ranks and prizes", () => {
 });
 
 test("per kill rejects zero price and custom rejects empty description", () => {
-  equal(tournamentInputSchema.safeParse({ ...input, match_type: "per_kill", per_kill: 0 }).success, false);
-  equal(tournamentInputSchema.safeParse({ ...input, match_type: "custom", custom_description: "   " }).success, false);
   equal(
-    tournamentInputSchema.safeParse({ ...input, match_type: "custom", custom_description: "No revive" }).success,
+    tournamentInputSchema.safeParse({ ...input, match_type: "per_kill", per_kill: 0 }).success,
+    false,
+  );
+  equal(
+    tournamentInputSchema.safeParse({ ...input, match_type: "custom", custom_description: "   " })
+      .success,
+    false,
+  );
+  equal(
+    tournamentInputSchema.safeParse({
+      ...input,
+      match_type: "custom",
+      custom_description: "No revive",
+    }).success,
     true,
   );
 });
@@ -128,11 +169,17 @@ test("registration close must be before tournament start", () => {
     false,
   );
   equal(
-    tournamentInputSchema.safeParse({ ...input, registration_closes_at: "2026-12-10T12:30:00.000Z" }).success,
+    tournamentInputSchema.safeParse({
+      ...input,
+      registration_closes_at: "2026-12-10T12:30:00.000Z",
+    }).success,
     false,
   );
   equal(
-    tournamentInputSchema.safeParse({ ...input, registration_closes_at: "2026-12-10T11:30:00.000Z" }).success,
+    tournamentInputSchema.safeParse({
+      ...input,
+      registration_closes_at: "2026-12-10T11:30:00.000Z",
+    }).success,
     true,
   );
 });
@@ -152,6 +199,11 @@ test("entry fee and slots must be valid, rules are saved, prize pool is derived"
   }).tournament;
   equal(values.rules, "No emulators");
   equal(values.prize_pool, 850);
-  const perKill = tournamentValues({ ...input, match_type: "per_kill", per_kill: 15, total_slots: 20 }).tournament;
+  const perKill = tournamentValues({
+    ...input,
+    match_type: "per_kill",
+    per_kill: 15,
+    total_slots: 20,
+  }).tournament;
   equal(perKill.prize_pool, 300);
 });

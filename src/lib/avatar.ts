@@ -37,7 +37,10 @@ export function avatarObjectPath(userId: string, stamp: number, mime = "image/we
   return `${userId}/avatar-${stamp}.${avatarExtension(mime)}`;
 }
 
-export function isOwnAvatarPath(path: string | null | undefined, userId: string | null | undefined): boolean {
+export function isOwnAvatarPath(
+  path: string | null | undefined,
+  userId: string | null | undefined,
+): boolean {
   return Boolean(path && userId && path.startsWith(`${userId}/`));
 }
 

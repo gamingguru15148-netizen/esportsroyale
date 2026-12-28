@@ -113,8 +113,10 @@ export function buildFriendsOverview(
     outgoing.delete(friendId);
   }
 
-  const byNewest = (a: { since?: string; createdAt?: string }, b: { since?: string; createdAt?: string }) =>
-    Date.parse(b.since ?? b.createdAt ?? "") - Date.parse(a.since ?? a.createdAt ?? "");
+  const byNewest = (
+    a: { since?: string; createdAt?: string },
+    b: { since?: string; createdAt?: string },
+  ) => Date.parse(b.since ?? b.createdAt ?? "") - Date.parse(a.since ?? a.createdAt ?? "");
 
   return {
     friends: [...friends.values()].sort(byNewest),

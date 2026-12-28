@@ -10,7 +10,7 @@ export const MAX_OTP_ATTEMPTS = 5;
 export const VERIFY_REQUIRED_MESSAGE =
   "Verify your phone number to unlock deposits, withdrawals and rewards.";
 
-type AdminClient = SupabaseClient<any, any, any>;
+type AdminClient = SupabaseClient;
 
 /** Normalises an Indian mobile number to +91XXXXXXXXXX. */
 export function normalizePhone(input: string) {
@@ -58,16 +58,14 @@ export async function latestOtp(supabaseAdmin: AdminClient, userId: string) {
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-  return data as
-    | {
-        id: string;
-        phone: string;
-        code: string;
-        attempts: number;
-        consumed: boolean;
-        sent_at: string;
-      }
-    | null;
+  return data as {
+    id: string;
+    phone: string;
+    code: string;
+    attempts: number;
+    consumed: boolean;
+    sent_at: string;
+  } | null;
 }
 
 export function cooldownRemainingMs(sentAt: string | null | undefined) {

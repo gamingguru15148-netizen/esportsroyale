@@ -46,7 +46,8 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
   const state = getTournamentState(t, { joined, slotsFull: total > 0 && available === 0, now });
   const matchType = matchTypeLabel(t.match_type);
   const normalizedMatchType = (t.match_type ?? "").toLowerCase().replace(/[\s-]+/g, "_");
-  const payouts = normalizedMatchType === "survival" ? normalizeSurvivalPayouts(t.survival_payouts) : [];
+  const payouts =
+    normalizedMatchType === "survival" ? normalizeSurvivalPayouts(t.survival_payouts) : [];
   const countdown = formatCountdown(msUntilStart(t.start_time, now));
   const filledPercent = total > 0 ? Math.min(100, Math.round((takenSlots / total) * 100)) : 0;
   const description = t.custom_description?.trim();
@@ -64,7 +65,9 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
               </span>
             )}
           </div>
-          <h2 className="mt-1.5 break-words font-display text-lg font-bold leading-tight">{t.title}</h2>
+          <h2 className="mt-1.5 break-words font-display text-lg font-bold leading-tight">
+            {t.title}
+          </h2>
           <p className="mt-1 text-xs text-muted-foreground tabular-nums">
             {new Date(t.start_time).toLocaleString("en-IN", {
               day: "2-digit",
@@ -87,7 +90,8 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
         >
           {state === "live" ? (
             <span className="inline-flex items-center gap-1.5 font-display text-xs font-black uppercase tracking-widest">
-              <Radio className="h-3.5 w-3.5 motion-safe:animate-pulse" aria-hidden="true" /> Live now
+              <Radio className="h-3.5 w-3.5 motion-safe:animate-pulse" aria-hidden="true" /> Live
+              now
             </span>
           ) : state === "finished" ? (
             <span className="inline-flex items-center gap-1.5 font-display text-xs font-black uppercase tracking-widest">
@@ -114,7 +118,11 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
         <span className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
           Prize Pool
         </span>
-        <CoinAmount value={t.prize_pool} className="text-base text-accent" iconClassName="h-5 w-5" />
+        <CoinAmount
+          value={t.prize_pool}
+          className="text-base text-accent"
+          iconClassName="h-5 w-5"
+        />
       </div>
 
       <div className="mt-3 space-y-2 text-xs">
@@ -124,7 +132,11 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
               <Crosshair className="h-3.5 w-3.5 text-accent" aria-hidden="true" /> Per Kill
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CoinAmount value={t.per_kill} className="text-sm text-accent" iconClassName="h-4 w-4" />
+              <CoinAmount
+                value={t.per_kill}
+                className="text-sm text-accent"
+                iconClassName="h-4 w-4"
+              />
               <span className="text-muted-foreground">per elimination</span>
             </span>
           </div>
@@ -138,8 +150,14 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
             <ul className="mt-1.5 space-y-1.5">
               {payouts.map((payout) => (
                 <li key={payout.rank} className="flex items-center justify-between gap-3">
-                  <span className="font-semibold text-muted-foreground tabular-nums">#{payout.rank}</span>
-                  <CoinAmount value={payout.prize} className="text-sm text-accent" iconClassName="h-4 w-4" />
+                  <span className="font-semibold text-muted-foreground tabular-nums">
+                    #{payout.rank}
+                  </span>
+                  <CoinAmount
+                    value={payout.prize}
+                    className="text-sm text-accent"
+                    iconClassName="h-4 w-4"
+                  />
                 </li>
               ))}
             </ul>
@@ -160,7 +178,9 @@ export function TournamentCard({ tournament: t, joined, takenSlots, now, joining
 
       <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
         <div className="rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-[#65AFFF]/15">
-          <p className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">Entry Fee</p>
+          <p className="font-display text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+            Entry Fee
+          </p>
           <CoinAmount value={t.entry_fee} className="mt-0.5 text-sm" iconClassName="h-4 w-4" />
         </div>
         <div className="rounded-lg bg-background/50 px-3 py-2 ring-1 ring-inset ring-[#65AFFF]/15">

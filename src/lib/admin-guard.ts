@@ -1,4 +1,6 @@
-export async function assertAdmin(context: { supabase: any; userId: string }) {
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+export async function assertAdmin(context: { supabase: SupabaseClient; userId: string }) {
   const { data } = await context.supabase.rpc("has_role", {
     _user_id: context.userId,
     _role: "admin",

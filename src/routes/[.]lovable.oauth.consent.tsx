@@ -4,7 +4,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { BrandLogo } from "@/components/BrandLogo";
 
-type OAuthResult = { data: { redirect_url?: string; redirect_to?: string; client?: { name?: string } } | null; error: { message: string } | null };
+type OAuthResult = {
+  data: { redirect_url?: string; redirect_to?: string; client?: { name?: string } } | null;
+  error: { message: string } | null;
+};
 type OAuthApi = {
   getAuthorizationDetails: (id: string) => Promise<OAuthResult>;
   approveAuthorization: (id: string) => Promise<OAuthResult>;
@@ -35,7 +38,8 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
   component: Consent,
   errorComponent: ({ error }) => (
     <main className="flex min-h-screen items-center justify-center p-6 text-center text-sm text-muted-foreground">
-      Could not load this authorization request: {error instanceof Error ? error.message : String(error)}
+      Could not load this authorization request:{" "}
+      {error instanceof Error ? error.message : String(error)}
     </main>
   ),
 });
@@ -52,9 +56,17 @@ function Consent() {
     const { data, error } = approve
       ? await oauth().approveAuthorization(authorization_id)
       : await oauth().denyAuthorization(authorization_id);
-    if (error) { setBusy(false); setError(error.message); return; }
+    if (error) {
+      setBusy(false);
+      setError(error.message);
+      return;
+    }
     const target = data?.redirect_url ?? data?.redirect_to;
-    if (!target) { setBusy(false); setError("No redirect returned by the authorization server."); return; }
+    if (!target) {
+      setBusy(false);
+      setError("No redirect returned by the authorization server.");
+      return;
+    }
     window.location.href = target;
   }
 
@@ -65,12 +77,26 @@ function Consent() {
         <BrandLogo className="mx-auto h-14 w-14" />
         <h1 className="font-display text-lg font-black">Connect {name} to your account</h1>
         <p className="text-sm text-muted-foreground">
-          This lets {name} read your Esports Royale profile, Royal Coins, tournaments and wallet history as you.
+          This lets {name} read your Esports Royale profile, Royal Coins, tournaments and wallet
+          history as you.
         </p>
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
         <div className="grid grid-cols-2 gap-3">
-          <Button variant="outline" className="min-h-11" disabled={busy} onClick={() => decide(false)}>Deny</Button>
-          <Button variant="glow" className="min-h-11" disabled={busy} onClick={() => decide(true)}>Approve</Button>
+          <Button
+            variant="outline"
+            className="min-h-11"
+            disabled={busy}
+            onClick={() => decide(false)}
+          >
+            Deny
+          </Button>
+          <Button variant="glow" className="min-h-11" disabled={busy} onClick={() => decide(true)}>
+            Approve
+          </Button>
         </div>
       </div>
     </main>

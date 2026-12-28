@@ -97,8 +97,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:title", content: "Esports Royale — Experience the Royal" },
       { name: "twitter:title", content: "Esports Royale — Experience the Royal" },
-      { property: "og:description", content: "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your Royal Coins via UPI." },
-      { name: "twitter:description", content: "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your Royal Coins via UPI." },
+      {
+        property: "og:description",
+        content:
+          "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your Royal Coins via UPI.",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Daily Free Fire tournaments with real prize pools. Join matches, invite friends, complete tasks and withdraw your Royal Coins via UPI.",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -110,7 +118,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
 });
-
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
@@ -148,4 +155,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-

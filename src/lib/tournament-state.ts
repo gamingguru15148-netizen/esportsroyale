@@ -78,9 +78,7 @@ export function normalizeSurvivalPayouts(value: unknown): SurvivalPayout[] {
     if (!Number.isFinite(prize) || prize < 0) continue;
     byRank.set(rank, Math.round(prize));
   }
-  return [...byRank.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([rank, prize]) => ({ rank, prize }));
+  return [...byRank.entries()].sort(([a], [b]) => a - b).map(([rank, prize]) => ({ rank, prize }));
 }
 
 function safeParse(value: string): unknown {
@@ -91,7 +89,10 @@ function safeParse(value: string): unknown {
   }
 }
 
-export function teamModeLabel(teamMode: string | null | undefined, legacyMode?: string | null): string {
+export function teamModeLabel(
+  teamMode: string | null | undefined,
+  legacyMode?: string | null,
+): string {
   const normalized = (teamMode ?? "").toLowerCase();
   if (normalized === "solo" || normalized === "duo" || normalized === "squad") {
     return normalized.charAt(0).toUpperCase() + normalized.slice(1);

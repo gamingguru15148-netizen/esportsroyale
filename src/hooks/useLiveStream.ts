@@ -19,7 +19,8 @@ export function useLiveStream() {
       if (error) throw error;
       const row = data as { live_stream_active?: boolean; live_stream_url?: string | null } | null;
       const url = row?.live_stream_url?.trim() || null;
-      const isLive = Boolean(row?.live_stream_active) && Boolean(url && LIVE_STREAM_URL_PATTERN.test(url));
+      const isLive =
+        Boolean(row?.live_stream_active) && Boolean(url && LIVE_STREAM_URL_PATTERN.test(url));
       return { isLive, url };
     },
     staleTime: 10_000,

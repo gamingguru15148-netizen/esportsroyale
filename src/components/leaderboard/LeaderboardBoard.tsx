@@ -63,9 +63,7 @@ export function LeaderboardBoard({
           className="leaderboard-board-enter glass-panel flex flex-col items-center gap-2 rounded-xl px-5 py-10 text-center"
         >
           <Icon className="h-8 w-8 text-primary" aria-hidden="true" />
-          <p className="font-display text-base font-bold text-foreground">
-            No one is on top yet
-          </p>
+          <p className="font-display text-base font-bold text-foreground">No one is on top yet</p>
           <p className="max-w-sm text-sm text-muted-foreground">
             {period === "weekly"
               ? "Nothing has settled since Monday. Play your next match and be the first to go up — or check All-time for the full standings."

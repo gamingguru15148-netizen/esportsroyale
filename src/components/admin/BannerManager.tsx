@@ -157,7 +157,6 @@ function BannerFormDialog({
         end_date: "",
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, banner, nextOrder]);
 
   useEffect(
@@ -279,7 +278,10 @@ function BannerFormDialog({
       });
       if (!result.ok) {
         if (uploadedPath) {
-          await supabase.storage.from(BANNER_BUCKET).remove([uploadedPath]).catch(() => undefined);
+          await supabase.storage
+            .from(BANNER_BUCKET)
+            .remove([uploadedPath])
+            .catch(() => undefined);
         }
         setFormError(result.error);
         return;
@@ -287,7 +289,10 @@ function BannerFormDialog({
 
       const oldPath = banner?.image_url ? bannerStoragePathFromUrl(banner.image_url) : null;
       if (uploadedPath && oldPath && oldPath !== uploadedPath) {
-        await supabase.storage.from(BANNER_BUCKET).remove([oldPath]).catch(() => undefined);
+        await supabase.storage
+          .from(BANNER_BUCKET)
+          .remove([oldPath])
+          .catch(() => undefined);
       }
 
       toast.success(banner ? "Banner updated" : "Banner created");
@@ -296,7 +301,10 @@ function BannerFormDialog({
       onOpenChange(false);
     } catch (error) {
       if (uploadedPath) {
-        await supabase.storage.from(BANNER_BUCKET).remove([uploadedPath]).catch(() => undefined);
+        await supabase.storage
+          .from(BANNER_BUCKET)
+          .remove([uploadedPath])
+          .catch(() => undefined);
       }
       setFormError(bannerErrorMessage(error));
     } finally {
@@ -314,8 +322,8 @@ function BannerFormDialog({
             {banner ? "Edit banner" : "New banner"}
           </DialogTitle>
           <DialogDescription>
-            Artwork is resized to 1600 × 900 and compressed to WebP automatically. Changes go live on
-            the Play page as soon as you save.
+            Artwork is resized to 1600 × 900 and compressed to WebP automatically. Changes go live
+            on the Play page as soon as you save.
           </DialogDescription>
         </DialogHeader>
 
@@ -329,15 +337,13 @@ function BannerFormDialog({
             </label>
             <div className="relative aspect-[20/9] overflow-hidden rounded-xl border border-black bg-muted ring-1 ring-inset ring-[#65AFFF]/25">
               {previewSrc ? (
-                <img
-                  src={previewSrc}
-                  alt="Banner preview"
-                  className="h-full w-full object-cover"
-                />
+                <img src={previewSrc} alt="Banner preview" className="h-full w-full object-cover" />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-1.5 px-4 text-center text-muted-foreground">
                   <ImagePlus className="h-6 w-6" aria-hidden="true" />
-                  <span className="text-xs">JPG, PNG or WebP up to 10 MB. Landscape artwork works best.</span>
+                  <span className="text-xs">
+                    JPG, PNG or WebP up to 10 MB. Landscape artwork works best.
+                  </span>
                 </div>
               )}
               {processingImage && (
@@ -368,7 +374,9 @@ function BannerFormDialog({
                 {previewSrc ? "Replace image" : "Choose image"}
               </Button>
               {imagePreview && (
-                <span className="text-xs text-muted-foreground">New image preview · not saved yet</span>
+                <span className="text-xs text-muted-foreground">
+                  New image preview · not saved yet
+                </span>
               )}
             </div>
             {errors.image && (
@@ -379,7 +387,10 @@ function BannerFormDialog({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="banner-title" className="font-display text-xs font-bold uppercase tracking-wider">
+            <label
+              htmlFor="banner-title"
+              className="font-display text-xs font-bold uppercase tracking-wider"
+            >
               Title
             </label>
             <Input
@@ -400,8 +411,14 @@ function BannerFormDialog({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label htmlFor="banner-cta-text" className="font-display text-xs font-bold uppercase tracking-wider">
-                CTA text <span className="font-sans font-normal normal-case tracking-normal text-muted-foreground">(optional)</span>
+              <label
+                htmlFor="banner-cta-text"
+                className="font-display text-xs font-bold uppercase tracking-wider"
+              >
+                CTA text{" "}
+                <span className="font-sans font-normal normal-case tracking-normal text-muted-foreground">
+                  (optional)
+                </span>
               </label>
               <Input
                 id="banner-cta-text"
@@ -419,7 +436,10 @@ function BannerFormDialog({
               )}
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="banner-cta-link" className="font-display text-xs font-bold uppercase tracking-wider">
+              <label
+                htmlFor="banner-cta-link"
+                className="font-display text-xs font-bold uppercase tracking-wider"
+              >
                 CTA link
               </label>
               <Input
@@ -429,7 +449,9 @@ function BannerFormDialog({
                 maxLength={500}
                 placeholder="/play/tournaments or https://…"
                 aria-invalid={Boolean(errors.cta_link)}
-                aria-describedby={errors.cta_link ? "banner-cta-link-error" : "banner-cta-link-hint"}
+                aria-describedby={
+                  errors.cta_link ? "banner-cta-link-error" : "banner-cta-link-hint"
+                }
               />
               {errors.cta_link ? (
                 <p id="banner-cta-link-error" className="text-xs font-medium text-destructive">
@@ -450,7 +472,10 @@ function BannerFormDialog({
 
           <div className="grid gap-3 sm:grid-cols-[130px_1fr]">
             <div className="space-y-1.5">
-              <label htmlFor="banner-order" className="font-display text-xs font-bold uppercase tracking-wider">
+              <label
+                htmlFor="banner-order"
+                className="font-display text-xs font-bold uppercase tracking-wider"
+              >
                 Display order
               </label>
               <Input
@@ -476,7 +501,9 @@ function BannerFormDialog({
               )}
             </div>
             <div className="space-y-1.5">
-              <span className="font-display text-xs font-bold uppercase tracking-wider">Visibility</span>
+              <span className="font-display text-xs font-bold uppercase tracking-wider">
+                Visibility
+              </span>
               <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-black bg-muted px-3 ring-1 ring-inset ring-[#65AFFF]/25">
                 <input
                   type="checkbox"
@@ -485,7 +512,9 @@ function BannerFormDialog({
                   className="h-5 w-5 accent-[var(--primary)]"
                 />
                 <span className="text-sm">
-                  {form.is_active ? "Active — eligible to show on Play" : "Paused — hidden from players"}
+                  {form.is_active
+                    ? "Active — eligible to show on Play"
+                    : "Paused — hidden from players"}
                 </span>
               </label>
             </div>
@@ -493,8 +522,14 @@ function BannerFormDialog({
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <label htmlFor="banner-start" className="font-display text-xs font-bold uppercase tracking-wider">
-                Start date <span className="font-sans font-normal normal-case tracking-normal text-muted-foreground">(optional)</span>
+              <label
+                htmlFor="banner-start"
+                className="font-display text-xs font-bold uppercase tracking-wider"
+              >
+                Start date{" "}
+                <span className="font-sans font-normal normal-case tracking-normal text-muted-foreground">
+                  (optional)
+                </span>
               </label>
               <Input
                 id="banner-start"
@@ -511,8 +546,14 @@ function BannerFormDialog({
               )}
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="banner-end" className="font-display text-xs font-bold uppercase tracking-wider">
-                End date <span className="font-sans font-normal normal-case tracking-normal text-muted-foreground">(optional)</span>
+              <label
+                htmlFor="banner-end"
+                className="font-display text-xs font-bold uppercase tracking-wider"
+              >
+                End date{" "}
+                <span className="font-sans font-normal normal-case tracking-normal text-muted-foreground">
+                  (optional)
+                </span>
               </label>
               <Input
                 id="banner-end"
@@ -543,7 +584,12 @@ function BannerFormDialog({
           )}
 
           <DialogFooter className="gap-2 pt-1">
-            <Button type="button" variant="cancel" onClick={() => onOpenChange(false)} disabled={saving}>
+            <Button
+              type="button"
+              variant="cancel"
+              onClick={() => onOpenChange(false)}
+              disabled={saving}
+            >
               Cancel
             </Button>
             <Button type="submit" variant="glow" disabled={saving || processingImage}>
@@ -605,16 +651,33 @@ function DeleteBannerDialog({
           </DialogDescription>
         </DialogHeader>
         {error && (
-          <p role="alert" className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
+          >
             {error}
           </p>
         )}
         <DialogFooter className="gap-2">
-          <Button type="button" variant="cancel" onClick={() => onOpenChange(false)} disabled={deleting}>
+          <Button
+            type="button"
+            variant="cancel"
+            onClick={() => onOpenChange(false)}
+            disabled={deleting}
+          >
             Cancel
           </Button>
-          <Button type="button" variant="destructive" onClick={() => void handleDelete()} disabled={deleting}>
-            {deleting ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Trash2 aria-hidden="true" />}
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={() => void handleDelete()}
+            disabled={deleting}
+          >
+            {deleting ? (
+              <Loader2 className="animate-spin" aria-hidden="true" />
+            ) : (
+              <Trash2 aria-hidden="true" />
+            )}
             {deleting ? "Deleting…" : "Delete banner"}
           </Button>
         </DialogFooter>
@@ -623,13 +686,7 @@ function DeleteBannerDialog({
   );
 }
 
-export function BannerManager({
-  banners,
-  onDone,
-}: {
-  banners: Banner[];
-  onDone: () => void;
-}) {
+export function BannerManager({ banners, onDone }: { banners: Banner[]; onDone: () => void }) {
   const sorted = useMemo(() => sortBanners(banners), [banners]);
   const nextOrder = sorted.reduce((max, banner) => Math.max(max, banner.display_order), -1) + 1;
   const [formOpen, setFormOpen] = useState(false);
@@ -752,10 +809,14 @@ export function BannerManager({
                           statusTone[status],
                         )}
                       >
-                        {status === "Scheduled" && <CalendarClock className="h-3 w-3" aria-hidden="true" />}
+                        {status === "Scheduled" && (
+                          <CalendarClock className="h-3 w-3" aria-hidden="true" />
+                        )}
                         {status}
                       </span>
-                      <h3 className="min-w-0 truncate font-display text-base font-bold">{banner.title}</h3>
+                      <h3 className="min-w-0 truncate font-display text-base font-bold">
+                        {banner.title}
+                      </h3>
                     </div>
                     <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
                       Order {banner.display_order} ·{" "}
@@ -786,7 +847,9 @@ export function BannerManager({
                       className="h-9 w-9"
                       onClick={() => void toggleActive(banner)}
                       disabled={busy || reordering}
-                      aria-label={banner.is_active ? `Pause ${banner.title}` : `Activate ${banner.title}`}
+                      aria-label={
+                        banner.is_active ? `Pause ${banner.title}` : `Activate ${banner.title}`
+                      }
                       title={banner.is_active ? "Pause banner" : "Activate banner"}
                     >
                       {busy ? (

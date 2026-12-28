@@ -34,7 +34,10 @@ export const Route = createFileRoute("/_authenticated/play_/tournaments")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { title: "Tournaments — Esports Royale" },
-      { name: "description", content: "Join live and upcoming Free Fire BR, Clash Squad and Lone Wolf matches." },
+      {
+        name: "description",
+        content: "Join live and upcoming Free Fire BR, Clash Squad and Lone Wolf matches.",
+      },
       { property: "og:title", content: "Tournaments — Esports Royale" },
       { property: "og:description", content: "Join live and upcoming Free Fire tournaments." },
     ],
@@ -46,9 +49,13 @@ function PlayPage() {
   const { userId } = useSession();
   const { data: profile } = useProfile();
   const queryClient = useQueryClient();
-  const [setupTarget, setSetupTarget] = useState<{ id: string; title: string; fee: number } | null>(null);
+  const [setupTarget, setSetupTarget] = useState<{ id: string; title: string; fee: number } | null>(
+    null,
+  );
   const [joining, setJoining] = useState<string | null>(null);
-  const [joinTarget, setJoinTarget] = useState<{ id: string; title: string; fee: number } | null>(null);
+  const [joinTarget, setJoinTarget] = useState<{ id: string; title: string; fee: number } | null>(
+    null,
+  );
   const [matchFilters, setMatchFilters] = useState<Set<MatchType>>(() => new Set());
   const [now, setNow] = useState(() => Date.now());
 
@@ -107,7 +114,10 @@ function PlayPage() {
   );
   const takenByTournament = new Map<string, number>();
   for (const entry of allEntries) {
-    takenByTournament.set(entry.tournament_id, (takenByTournament.get(entry.tournament_id) ?? 0) + 1);
+    takenByTournament.set(
+      entry.tournament_id,
+      (takenByTournament.get(entry.tournament_id) ?? 0) + 1,
+    );
   }
 
   const stateOrder = { join: 0, registration_closed: 1, joined: 1, live: 2, finished: 3 } as const;
@@ -162,8 +172,6 @@ function PlayPage() {
     }
   }
 
-
-
   return (
     <div className="space-y-5">
       <div className="flex items-start justify-between gap-3">
@@ -177,8 +185,12 @@ function PlayPage() {
             </Link>
             <span className="text-muted-foreground"> / Tournaments</span>
           </p>
-          <h1 className="font-display text-2xl font-black tracking-wide sm:text-3xl">Tournaments</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Join matches created by Royale admins.</p>
+          <h1 className="font-display text-2xl font-black tracking-wide sm:text-3xl">
+            Tournaments
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Join matches created by Royale admins.
+          </p>
         </div>
         <Link
           to="/wallet"
@@ -202,9 +214,7 @@ function PlayPage() {
               key={filter.key}
               type="button"
               aria-pressed={active}
-              onClick={() =>
-                setMatchFilters((prev) => toggleMatchTypeFilter(prev, filter.key))
-              }
+              onClick={() => setMatchFilters((prev) => toggleMatchTypeFilter(prev, filter.key))}
               className={`inline-flex min-h-11 items-center justify-center rounded-full border border-black px-4 font-display text-xs font-bold uppercase tracking-widest shadow-[var(--shadow-button)] ring-1 ring-inset transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:translate-y-px motion-reduce:transition-none ${
                 active
                   ? "bg-primary text-primary-foreground ring-black"
@@ -218,10 +228,17 @@ function PlayPage() {
       </div>
 
       <div className="space-y-3">
-        {tournaments.isLoading && <><Skeleton className="h-48 w-full" /><Skeleton className="h-48 w-full" /></>}
+        {tournaments.isLoading && (
+          <>
+            <Skeleton className="h-48 w-full" />
+            <Skeleton className="h-48 w-full" />
+          </>
+        )}
         {tournaments.isError && (
           <div className="glass-panel space-y-3 rounded-xl p-6 text-center">
-            <p className="text-sm text-muted-foreground">Couldn't load matches. Check your connection.</p>
+            <p className="text-sm text-muted-foreground">
+              Couldn't load matches. Check your connection.
+            </p>
             <Button variant="outline" size="sm" onClick={() => tournaments.refetch()}>
               <RefreshCw className="h-4 w-4" /> Retry
             </Button>
@@ -256,8 +273,8 @@ function PlayPage() {
             <DialogDescription>
               {joinTarget?.fee ? (
                 <span className="inline-flex flex-wrap items-center gap-1">
-                  <CoinAmount value={joinTarget.fee} iconClassName="h-3.5 w-3.5" /> Royal Coins will be
-                  deducted from your wallet.
+                  <CoinAmount value={joinTarget.fee} iconClassName="h-3.5 w-3.5" /> Royal Coins will
+                  be deducted from your wallet.
                 </span>
               ) : (
                 "Free entry."
@@ -277,8 +294,28 @@ function PlayPage() {
       </Dialog>
 
       <Dialog open={Boolean(setupTarget)} onOpenChange={(open) => !open && setSetupTarget(null)}>
-        <DialogContent><DialogHeader><DialogTitle>Add Free Fire Details</DialogTitle><DialogDescription>Enter your Game UID and in-game name to lock this slot. Edit anytime in Profile.</DialogDescription></DialogHeader>
-          <GameIdentityForm uid={profile?.game_uid ?? ""} name={profile?.game_name ?? ""} label={<>Save &amp; Enter · <CoinAmount value={setupTarget?.fee ?? 0} iconClassName="h-4 w-4" /> Royal Coins</>} onSaved={async () => { const target = setupTarget; setSetupTarget(null); await confirmJoin(target); }} />
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Free Fire Details</DialogTitle>
+            <DialogDescription>
+              Enter your Game UID and in-game name to lock this slot. Edit anytime in Profile.
+            </DialogDescription>
+          </DialogHeader>
+          <GameIdentityForm
+            uid={profile?.game_uid ?? ""}
+            name={profile?.game_name ?? ""}
+            label={
+              <>
+                Save &amp; Enter ·{" "}
+                <CoinAmount value={setupTarget?.fee ?? 0} iconClassName="h-4 w-4" /> Royal Coins
+              </>
+            }
+            onSaved={async () => {
+              const target = setupTarget;
+              setSetupTarget(null);
+              await confirmJoin(target);
+            }}
+          />
         </DialogContent>
       </Dialog>
     </div>

@@ -20,8 +20,7 @@ export const Route = createFileRoute("/_authenticated/rewards")({
       { title: "Rewards — Esports Royale" },
       {
         name: "description",
-        content:
-          "Complete tasks for Royal Coins and enter lucky draws for a chance to win prizes.",
+        content: "Complete tasks for Royal Coins and enter lucky draws for a chance to win prizes.",
       },
       { property: "og:title", content: "Rewards — Esports Royale" },
       { property: "og:description", content: "Tasks and lucky draws in one place." },

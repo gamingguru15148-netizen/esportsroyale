@@ -14,7 +14,13 @@ import {
   validateAvatarFile,
 } from "@/lib/avatar";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const VIEWPORT = 280;
 const MIN_ZOOM = 1;
@@ -58,9 +64,13 @@ async function renderAvatarBlob(image: LoadedImage, zoom: number, offset: Offset
   ctx.fillRect(0, 0, AVATAR_OUTPUT_SIZE, AVATAR_OUTPUT_SIZE);
   ctx.drawImage(image.element, x, y, drawW * ratio, drawH * ratio);
 
-  const webp = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.86));
+  const webp = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/webp", 0.86),
+  );
   if (webp && webp.type === "image/webp" && webp.size > 0) return webp;
-  const jpeg = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.88));
+  const jpeg = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/jpeg", 0.88),
+  );
   if (jpeg && jpeg.size > 0) return jpeg;
   throw new Error("Couldn't prepare your image.");
 }
@@ -72,7 +82,12 @@ type AvatarUploadDialogProps = {
   currentAvatarUrl: string | null | undefined;
 };
 
-export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUrl }: AvatarUploadDialogProps) {
+export function AvatarUploadDialog({
+  open,
+  onOpenChange,
+  userId,
+  currentAvatarUrl,
+}: AvatarUploadDialogProps) {
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
   const [image, setImage] = useState<LoadedImage | null>(null);
@@ -82,7 +97,12 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const dragRef = useRef<{ pointerId: number; startX: number; startY: number; origin: Offset } | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    origin: Offset;
+  } | null>(null);
   const objectUrlRef = useRef<string | null>(null);
 
   const reset = useCallback(() => {
@@ -199,7 +219,10 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
       if (uploadError) throw uploadError;
       uploadedPath = path;
 
-      const { error: profileError } = await supabase.from("profiles").update({ avatar_url: path }).eq("id", userId);
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({ avatar_url: path })
+        .eq("id", userId);
       if (profileError) throw profileError;
 
       queryClient.setQueryData<Profile | null>(["profile", userId], (old) =>
@@ -235,8 +258,10 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
   const baseScale = image ? Math.max(VIEWPORT / image.width, VIEWPORT / image.height) * zoom : 1;
   const drawW = image ? image.width * baseScale : VIEWPORT;
   const drawH = image ? image.height * baseScale : VIEWPORT;
-  const drawLeft = (VIEWPORT - drawW) / 2 + (image ? clampOffset(offset, zoom, image.width, image.height).x : 0);
-  const drawTop = (VIEWPORT - drawH) / 2 + (image ? clampOffset(offset, zoom, image.width, image.height).y : 0);
+  const drawLeft =
+    (VIEWPORT - drawW) / 2 + (image ? clampOffset(offset, zoom, image.width, image.height).x : 0);
+  const drawTop =
+    (VIEWPORT - drawH) / 2 + (image ? clampOffset(offset, zoom, image.width, image.height).y : 0);
 
   return (
     <Dialog
@@ -273,11 +298,16 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
               className="flex min-h-44 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#65AFFF]/50 bg-muted/70 px-4 py-6 text-center transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <ImagePlus className="h-8 w-8 text-accent" aria-hidden="true" />
-              <span className="font-display text-sm font-bold uppercase tracking-wider">Choose Photo</span>
+              <span className="font-display text-sm font-bold uppercase tracking-wider">
+                Choose Photo
+              </span>
               <span className="text-xs text-muted-foreground">JPG, PNG or WebP · max 2 MB</span>
             </button>
             {fileError && (
-              <p role="alert" className="rounded-lg border border-destructive/60 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              <p
+                role="alert"
+                className="rounded-lg border border-destructive/60 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              >
                 {fileError}
               </p>
             )}
@@ -312,8 +342,12 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
             </div>
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Zoom</span>
-                <span className="font-display text-xs font-bold tabular-nums text-foreground">{zoom.toFixed(1)}×</span>
+                <span className="font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Zoom
+                </span>
+                <span className="font-display text-xs font-bold tabular-nums text-foreground">
+                  {zoom.toFixed(1)}×
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -348,7 +382,10 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
               </div>
             </div>
             {(fileError || uploadError) && (
-              <p role="alert" className="rounded-lg border border-destructive/60 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              <p
+                role="alert"
+                className="rounded-lg border border-destructive/60 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              >
                 {uploadError ?? fileError}
               </p>
             )}
@@ -365,7 +402,15 @@ export function AvatarUploadDialog({ open, onOpenChange, userId, currentAvatarUr
               >
                 Change
               </Button>
-              <Button variant="cancel" className="w-full" onClick={() => { reset(); onOpenChange(false); }} disabled={busy}>
+              <Button
+                variant="cancel"
+                className="w-full"
+                onClick={() => {
+                  reset();
+                  onOpenChange(false);
+                }}
+                disabled={busy}
+              >
                 Cancel
               </Button>
             </div>

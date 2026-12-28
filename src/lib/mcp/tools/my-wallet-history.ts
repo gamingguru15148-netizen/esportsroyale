@@ -8,17 +8,25 @@ export default defineTool({
   inputSchema: {},
   annotations: { readOnlyHint: true, openWorldHint: false },
   handler: async (_args, ctx) => {
-    if (!ctx.isAuthenticated()) return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
+    if (!ctx.isAuthenticated())
+      return { content: [{ type: "text", text: "Not authenticated" }], isError: true };
     const { data, error } = await supabaseForUser(ctx)
       .from("wallet_transactions")
       .select("type, amount, description, created_at")
       .eq("user_id", ctx.getUserId() ?? "")
       .order("created_at", { ascending: false })
       .limit(50);
-    if (error) return { content: [{ type: "text", text: "Could not load history." }], isError: true };
+    if (error)
+      return { content: [{ type: "text", text: "Could not load history." }], isError: true };
     const items = (data ?? []).map((r) => ({
-      type: String(r.type), amount: Number(r.amount), description: r.description ? String(r.description) : null, created_at: String(r.created_at),
+      type: String(r.type),
+      amount: Number(r.amount),
+      description: r.description ? String(r.description) : null,
+      created_at: String(r.created_at),
     }));
-    return { content: [{ type: "text", text: JSON.stringify(items) }], structuredContent: { items } };
+    return {
+      content: [{ type: "text", text: JSON.stringify(items) }],
+      structuredContent: { items },
+    };
   },
 });

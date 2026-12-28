@@ -56,10 +56,30 @@ test("filters inactive and out-of-window banners and sorts by display order", ()
   const banners = [
     makeBanner({ id: "a", title: "Third", display_order: 3 }),
     makeBanner({ id: "b", title: "Paused", is_active: false, display_order: 0 }),
-    makeBanner({ id: "c", title: "Scheduled", start_date: "2026-12-23T00:00:00.000Z", display_order: 0 }),
-    makeBanner({ id: "d", title: "Expired", end_date: "2026-12-21T00:00:00.000Z", display_order: 0 }),
-    makeBanner({ id: "e", title: "First tie", display_order: 1, created_at: "2026-12-19T00:00:00.000Z" }),
-    makeBanner({ id: "f", title: "Second tie", display_order: 1, created_at: "2026-12-20T00:00:00.000Z" }),
+    makeBanner({
+      id: "c",
+      title: "Scheduled",
+      start_date: "2026-12-23T00:00:00.000Z",
+      display_order: 0,
+    }),
+    makeBanner({
+      id: "d",
+      title: "Expired",
+      end_date: "2026-12-21T00:00:00.000Z",
+      display_order: 0,
+    }),
+    makeBanner({
+      id: "e",
+      title: "First tie",
+      display_order: 1,
+      created_at: "2026-12-19T00:00:00.000Z",
+    }),
+    makeBanner({
+      id: "f",
+      title: "Second tie",
+      display_order: 1,
+      created_at: "2026-12-20T00:00:00.000Z",
+    }),
   ];
   deepEqual(
     filterActiveBanners(banners, now).map((banner) => banner.id),
@@ -100,8 +120,14 @@ test("allows a banner without a CTA", () => {
 });
 
 test("rejects a partial CTA, unsafe link, reversed dates and negative order", () => {
-  equal(bannerInputSchema.safeParse({ ...baseInput, cta_text: "", cta_link: "/play" }).success, false);
-  equal(bannerInputSchema.safeParse({ ...baseInput, cta_link: "javascript:alert(1)" }).success, false);
+  equal(
+    bannerInputSchema.safeParse({ ...baseInput, cta_text: "", cta_link: "/play" }).success,
+    false,
+  );
+  equal(
+    bannerInputSchema.safeParse({ ...baseInput, cta_link: "javascript:alert(1)" }).success,
+    false,
+  );
   equal(
     bannerInputSchema.safeParse({
       ...baseInput,
@@ -112,7 +138,10 @@ test("rejects a partial CTA, unsafe link, reversed dates and negative order", ()
   );
   equal(bannerInputSchema.safeParse({ ...baseInput, display_order: -1 }).success, false);
   equal(bannerInputSchema.safeParse({ ...baseInput, title: "   " }).success, false);
-  equal(bannerInputSchema.safeParse({ ...baseInput, image_url: "javascript:alert(1)" }).success, false);
+  equal(
+    bannerInputSchema.safeParse({ ...baseInput, image_url: "javascript:alert(1)" }).success,
+    false,
+  );
   equal(bannerInputSchema.safeParse({ ...baseInput, image_url: "not a url" }).success, false);
 });
 

@@ -13,11 +13,7 @@ import { Input } from "@/components/ui/input";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
 import { useFriendMessages, type FriendProfile } from "@/hooks/useFriends";
 import { markFriendMessagesRead, sendFriendMessage } from "@/lib/friends.functions";
-import {
-  FRIEND_MESSAGE_MAX_LENGTH,
-  friendErrorMessage,
-  friendMessageSchema,
-} from "@/lib/friends";
+import { FRIEND_MESSAGE_MAX_LENGTH, friendErrorMessage, friendMessageSchema } from "@/lib/friends";
 import { cn } from "@/lib/utils";
 
 type FriendsChatDialogProps = {
@@ -155,9 +151,7 @@ export function FriendsChatDialog({ userId, friend, onClose }: FriendsChatDialog
                   <div
                     className={cn(
                       "max-w-[80%] whitespace-pre-wrap break-words rounded-xl px-3 py-2 text-sm",
-                      mine
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-[#1a6fd6] text-white",
+                      mine ? "bg-primary text-primary-foreground" : "bg-[#1a6fd6] text-white",
                     )}
                   >
                     {message.body}

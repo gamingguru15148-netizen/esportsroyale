@@ -8,7 +8,10 @@ export type MatchType = (typeof MATCH_TYPE_FILTERS)[number]["key"];
 export type MatchTypeSelection = ReadonlySet<MatchType>;
 
 export function normalizeMatchType(value: string | null | undefined): MatchType | null {
-  const normalized = value?.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  const normalized = value
+    ?.trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
   if (!normalized) return null;
   if (normalized === "per_kill" || normalized === "perkill") return "per_kill";
   if (normalized === "survival") return "survival";

@@ -57,6 +57,12 @@ test("upload errors map to friendly messages", () => {
     friendlyAvatarError(new Error("The object exceeded the maximum allowed size")),
     "That image is larger than 2 MB. Choose a smaller file.",
   );
-  equal(friendlyAvatarError(new Error("Failed to fetch")), "Check your internet connection and try again.");
-  equal(friendlyAvatarError(new Error("something odd")), "Couldn't upload your photo right now. Please try again.");
+  equal(
+    friendlyAvatarError(new Error("Failed to fetch")),
+    "Check your internet connection and try again.",
+  );
+  equal(
+    friendlyAvatarError(new Error("something odd")),
+    "Couldn't upload your photo right now. Please try again.",
+  );
 });

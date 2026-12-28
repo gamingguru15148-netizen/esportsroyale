@@ -33,10 +33,20 @@ export function CookieConsentBanner() {
           for details.
         </p>
         <div className="flex gap-2">
-          <Button size="sm" variant="outline" className="min-h-11 flex-1 text-xs" onClick={() => decide(false)}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="min-h-11 flex-1 text-xs"
+            onClick={() => decide(false)}
+          >
             Only Necessary
           </Button>
-          <Button size="sm" variant="glow" className="min-h-11 flex-1 text-xs" onClick={() => decide(true)}>
+          <Button
+            size="sm"
+            variant="glow"
+            className="min-h-11 flex-1 text-xs"
+            onClick={() => decide(true)}
+          >
             Accept All
           </Button>
         </div>

@@ -13,7 +13,9 @@ export function useBanners() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("banners")
-        .select("id,image_url,title,cta_text,cta_link,display_order,is_active,start_date,end_date,created_at")
+        .select(
+          "id,image_url,title,cta_text,cta_link,display_order,is_active,start_date,end_date,created_at",
+        )
         .order("display_order", { ascending: true })
         .order("created_at", { ascending: true });
       if (error) throw error;
@@ -30,11 +32,7 @@ export function useBanners() {
     };
     const channel = supabase
       .channel(BANNERS_CHANNEL)
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "banners" },
-        refresh,
-      )
+      .on("postgres_changes", { event: "*", schema: "public", table: "banners" }, refresh)
       .on("broadcast", { event: "changed" }, refresh)
       .subscribe();
     return () => {

@@ -293,231 +293,276 @@ after(async () => {
   }
 });
 
-test("results save updates leaderboard, validates access, audits and is idempotent", { skip }, async () => {
-  const adminId = await createUser("admin_results", true);
-  const playerA = await createUser("player_a");
-  const playerB = await createUser("player_b");
-  const { tournamentId, entries } = await createTournament("per_kill", {
-    perKill: 10,
-    userIds: [playerA, playerB],
-  });
+test(
+  "results save updates leaderboard, validates access, audits and is idempotent",
+  { skip },
+  async () => {
+    const adminId = await createUser("admin_results", true);
+    const playerA = await createUser("player_a");
+    const playerB = await createUser("player_b");
+    const { tournamentId, entries } = await createTournament("per_kill", {
+      perKill: 10,
+      userIds: [playerA, playerB],
+    });
 
-  const denied = await saveResults(
-    tournamentId,
-    playerA,
-    [
-      { entryId: entries[0], kills: 1, booyah: false },
-      { entryId: entries[1], kills: 1, booyah: false },
-    ],
-    "11111111-1111-4111-8111-111111111111",
-  );
-  equal(denied.ok, false);
+    const denied = await saveResults(
+      tournamentId,
+      playerA,
+      [
+        { entryId: entries[0], kills: 1, booyah: false },
+        { entryId: entries[1], kills: 1, booyah: false },
+      ],
+      "11111111-1111-4111-8111-111111111111",
+    );
+    equal(denied.ok, false);
 
-  const key = "22222222-2222-4222-8222-222222222222";
-  const saved = await saveResults(tournamentId, adminId, [
-    { entryId: entries[0], kills: 3, booyah: true },
-    { entryId: entries[1], kills: 1, booyah: false },
-  ], key);
-  equal(saved.ok, true, JSON.stringify(saved));
-  equal(saved.saved, 2);
+    const key = "22222222-2222-4222-8222-222222222222";
+    const saved = await saveResults(
+      tournamentId,
+      adminId,
+      [
+        { entryId: entries[0], kills: 3, booyah: true },
+        { entryId: entries[1], kills: 1, booyah: false },
+      ],
+      key,
+    );
+    equal(saved.ok, true, JSON.stringify(saved));
+    equal(saved.saved, 2);
 
-  deepEqual(await stats(playerA), {
-    total_points: 13,
-    total_wins: 1,
-    total_kills: 3,
-    total_booyahs: 1,
-  });
-  deepEqual(await stats(playerB), {
-    total_points: 1,
-    total_wins: 0,
-    total_kills: 1,
-    total_booyahs: 0,
-  });
-  equal((await entry(entries[0])).coins_won, 30);
+    deepEqual(await stats(playerA), {
+      total_points: 13,
+      total_wins: 1,
+      total_kills: 3,
+      total_booyahs: 1,
+    });
+    deepEqual(await stats(playerB), {
+      total_points: 1,
+      total_wins: 0,
+      total_kills: 1,
+      total_booyahs: 0,
+    });
+    equal((await entry(entries[0])).coins_won, 30);
 
-  const duplicate = await saveResults(tournamentId, adminId, [
-    { entryId: entries[0], kills: 3, booyah: true },
-    { entryId: entries[1], kills: 1, booyah: false },
-  ], key);
-  equal(duplicate.duplicate, true);
-  deepEqual(await stats(playerA), {
-    total_points: 13,
-    total_wins: 1,
-    total_kills: 3,
-    total_booyahs: 1,
-  });
+    const duplicate = await saveResults(
+      tournamentId,
+      adminId,
+      [
+        { entryId: entries[0], kills: 3, booyah: true },
+        { entryId: entries[1], kills: 1, booyah: false },
+      ],
+      key,
+    );
+    equal(duplicate.duplicate, true);
+    deepEqual(await stats(playerA), {
+      total_points: 13,
+      total_wins: 1,
+      total_kills: 3,
+      total_booyahs: 1,
+    });
 
-  if (!db) throw new Error("test database not ready");
-  const [{ count }] = await db<{ count: number }[]>`
+    if (!db) throw new Error("test database not ready");
+    const [{ count }] = await db<{ count: number }[]>`
     select count(*)::int as count from public.admin_audit_log
     where target_id = ${tournamentId} and action = 'tournament_results_saved'
   `;
-  equal(count, 1);
-});
+    equal(count, 1);
+  },
+);
 
-test("corrections update stats without double payouts and payout is idempotent", { skip }, async () => {
-  const adminId = await createUser("admin_payout", true);
-  const playerA = await createUser("payout_a");
-  const playerB = await createUser("payout_b");
-  const { tournamentId, entries } = await createTournament("per_kill", {
-    perKill: 10,
-    userIds: [playerA, playerB],
-  });
+test(
+  "corrections update stats without double payouts and payout is idempotent",
+  { skip },
+  async () => {
+    const adminId = await createUser("admin_payout", true);
+    const playerA = await createUser("payout_a");
+    const playerB = await createUser("payout_b");
+    const { tournamentId, entries } = await createTournament("per_kill", {
+      perKill: 10,
+      userIds: [playerA, playerB],
+    });
 
-  await saveResults(tournamentId, adminId, [
-    { entryId: entries[0], kills: 3, booyah: true },
-    { entryId: entries[1], kills: 1, booyah: false },
-  ], "33333333-3333-4333-8333-333333333333");
+    await saveResults(
+      tournamentId,
+      adminId,
+      [
+        { entryId: entries[0], kills: 3, booyah: true },
+        { entryId: entries[1], kills: 1, booyah: false },
+      ],
+      "33333333-3333-4333-8333-333333333333",
+    );
 
-  const corrected = await saveResults(tournamentId, adminId, [
-    { entryId: entries[0], kills: 2, booyah: true },
-    { entryId: entries[1], kills: 1, booyah: false },
-  ], "44444444-4444-4444-8444-444444444444");
-  equal(corrected.corrected, true);
-  deepEqual(await stats(playerA), {
-    total_points: 12,
-    total_wins: 1,
-    total_kills: 2,
-    total_booyahs: 1,
-  });
-  equal((await entry(entries[0])).coins_won, 20);
+    const corrected = await saveResults(
+      tournamentId,
+      adminId,
+      [
+        { entryId: entries[0], kills: 2, booyah: true },
+        { entryId: entries[1], kills: 1, booyah: false },
+      ],
+      "44444444-4444-4444-8444-444444444444",
+    );
+    equal(corrected.corrected, true);
+    deepEqual(await stats(playerA), {
+      total_points: 12,
+      total_wins: 1,
+      total_kills: 2,
+      total_booyahs: 1,
+    });
+    equal((await entry(entries[0])).coins_won, 20);
 
-  const payoutKey = "55555555-5555-4555-8555-555555555555";
-  const paid = await publishPrizes(tournamentId, adminId, payoutKey);
-  equal(paid.ok, true);
-  equal(paid.total, 30);
-  equal(paid.winners, 2);
+    const payoutKey = "55555555-5555-4555-8555-555555555555";
+    const paid = await publishPrizes(tournamentId, adminId, payoutKey);
+    equal(paid.ok, true);
+    equal(paid.total, 30);
+    equal(paid.winners, 2);
 
-  if (!db) throw new Error("test database not ready");
-  const [{ coins: coinsA }] = await db<{ coins: number }[]>`
+    if (!db) throw new Error("test database not ready");
+    const [{ coins: coinsA }] = await db<{ coins: number }[]>`
     select coins from public.profiles where id = ${playerA}::uuid`;
-  equal(coinsA, 20);
+    equal(coinsA, 20);
 
-  const retry = await publishPrizes(tournamentId, adminId, payoutKey);
-  equal(retry.duplicate, true);
-  const newKeyRetry = await publishPrizes(tournamentId, adminId, "66666666-6666-4666-8666-666666666666");
-  equal(newKeyRetry.ok, true);
-  equal(newKeyRetry.duplicate, true);
+    const retry = await publishPrizes(tournamentId, adminId, payoutKey);
+    equal(retry.duplicate, true);
+    const newKeyRetry = await publishPrizes(
+      tournamentId,
+      adminId,
+      "66666666-6666-4666-8666-666666666666",
+    );
+    equal(newKeyRetry.ok, true);
+    equal(newKeyRetry.duplicate, true);
 
-  const afterPayout = await saveResults(tournamentId, adminId, [
-    { entryId: entries[0], kills: 4, booyah: false },
-    { entryId: entries[1], kills: 1, booyah: false },
-  ], "77777777-7777-4777-8777-777777777777");
-  equal(afterPayout.ok, true);
-  equal(afterPayout.prizes_locked, true);
-  deepEqual(await stats(playerA), {
-    total_points: 4,
-    total_wins: 0,
-    total_kills: 4,
-    total_booyahs: 0,
-  });
-  const lockedEntry = await entry(entries[0]);
-  equal(lockedEntry.coins_won, 20);
-  ok(lockedEntry.prize_paid_at);
+    const afterPayout = await saveResults(
+      tournamentId,
+      adminId,
+      [
+        { entryId: entries[0], kills: 4, booyah: false },
+        { entryId: entries[1], kills: 1, booyah: false },
+      ],
+      "77777777-7777-4777-8777-777777777777",
+    );
+    equal(afterPayout.ok, true);
+    equal(afterPayout.prizes_locked, true);
+    deepEqual(await stats(playerA), {
+      total_points: 4,
+      total_wins: 0,
+      total_kills: 4,
+      total_booyahs: 0,
+    });
+    const lockedEntry = await entry(entries[0]);
+    equal(lockedEntry.coins_won, 20);
+    ok(lockedEntry.prize_paid_at);
 
-  const [{ coins: coinsAAfter }] = await db<{ coins: number }[]>`
+    const [{ coins: coinsAAfter }] = await db<{ coins: number }[]>`
     select coins from public.profiles where id = ${playerA}::uuid`;
-  equal(coinsAAfter, 20);
-  const [{ count: payoutCount }] = await db<{ count: number }[]>`
+    equal(coinsAAfter, 20);
+    const [{ count: payoutCount }] = await db<{ count: number }[]>`
     select count(*)::int as count from public.tournament_prize_payouts where tournament_id = ${tournamentId}`;
-  equal(payoutCount, 2);
-  const [{ count: auditCount }] = await db<{ count: number }[]>`
+    equal(payoutCount, 2);
+    const [{ count: auditCount }] = await db<{ count: number }[]>`
     select count(*)::int as count from public.admin_audit_log
     where target_id = ${tournamentId} and action = 'tournament_results_corrected'`;
-  equal(auditCount, 2);
-});
+    equal(auditCount, 2);
+  },
+);
 
-test("legacy result rows with no saved timestamp are finalized by same-value save", { skip }, async () => {
-  const adminId = await createUser("admin_legacy", true);
-  const player = await createUser("legacy_player");
-  const { tournamentId, entries } = await createTournament("custom", { userIds: [player] });
-  if (!db) throw new Error("test database not ready");
-  await db`
+test(
+  "legacy result rows with no saved timestamp are finalized by same-value save",
+  { skip },
+  async () => {
+    const adminId = await createUser("admin_legacy", true);
+    const player = await createUser("legacy_player");
+    const { tournamentId, entries } = await createTournament("custom", { userIds: [player] });
+    if (!db) throw new Error("test database not ready");
+    await db`
     update public.tournament_entries
     set kills = 0, booyah = false, result_recorded = true, result_saved_at = null
     where id = ${entries[0]}::uuid
   `;
 
-  const saved = await saveResults(
-    tournamentId,
-    adminId,
-    [{ entryId: entries[0], kills: 0, booyah: false }],
-    "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-  );
-  equal(saved.ok, true, JSON.stringify(saved));
-  ok((await entry(entries[0])).result_version >= 1);
-  const [{ savedAt }] = await db<{ savedAt: string | null }[]>`
+    const saved = await saveResults(
+      tournamentId,
+      adminId,
+      [{ entryId: entries[0], kills: 0, booyah: false }],
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    );
+    equal(saved.ok, true, JSON.stringify(saved));
+    ok((await entry(entries[0])).result_version >= 1);
+    const [{ savedAt }] = await db<{ savedAt: string | null }[]>`
     select result_saved_at as "savedAt" from public.tournament_entries where id = ${entries[0]}::uuid
   `;
-  ok(savedAt);
-  const paid = await publishPrizes(tournamentId, adminId, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb");
-  equal(paid.ok, true, JSON.stringify(paid));
-});
+    ok(savedAt);
+    const paid = await publishPrizes(tournamentId, adminId, "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb");
+    equal(paid.ok, true, JSON.stringify(paid));
+  },
+);
 
-test("admin reviews are atomic, authorized, audited and cannot double-credit", { skip }, async () => {
-  const adminId = await createUser("admin_review", true);
-  const player = await createUser("review_player");
-  if (!db) throw new Error("test database not ready");
+test(
+  "admin reviews are atomic, authorized, audited and cannot double-credit",
+  { skip },
+  async () => {
+    const adminId = await createUser("admin_review", true);
+    const player = await createUser("review_player");
+    if (!db) throw new Error("test database not ready");
 
-  const [deposit] = await db<{ id: string }[]>`
+    const [deposit] = await db<{ id: string }[]>`
     insert into public.deposits (user_id, amount, utr)
     values (${player}::uuid, 100, 'UTR-REVIEW-1') returning id
   `;
-  const denied = await db<{ r: Record<string, unknown> }[]>`
+    const denied = await db<{ r: Record<string, unknown> }[]>`
     select public.review_deposit_atomic(${deposit.id}::uuid, ${player}::uuid, true) as r
   `;
-  equal(denied[0].r.ok, false);
+    equal(denied[0].r.ok, false);
 
-  const approved = await db<{ r: Record<string, unknown> }[]>`
+    const approved = await db<{ r: Record<string, unknown> }[]>`
     select public.review_deposit_atomic(${deposit.id}::uuid, ${adminId}::uuid, true) as r
   `;
-  equal(approved[0].r.ok, true, JSON.stringify(approved[0].r));
-  equal(approved[0].r.coins, 100);
-  const again = await db<{ r: Record<string, unknown> }[]>`
+    equal(approved[0].r.ok, true, JSON.stringify(approved[0].r));
+    equal(approved[0].r.coins, 100);
+    const again = await db<{ r: Record<string, unknown> }[]>`
     select public.review_deposit_atomic(${deposit.id}::uuid, ${adminId}::uuid, true) as r
   `;
-  equal(again[0].r.ok, false);
-  const [{ coins }] = await db<{ coins: number }[]>`
+    equal(again[0].r.ok, false);
+    const [{ coins }] = await db<{ coins: number }[]>`
     select coins from public.profiles where id = ${player}::uuid`;
-  equal(coins, 100);
+    equal(coins, 100);
 
-  const [withdrawal] = await db<{ id: string }[]>`
+    const [withdrawal] = await db<{ id: string }[]>`
     insert into public.withdrawals (user_id, amount, upi_id)
     values (${player}::uuid, 40, 'review@upi') returning id
   `;
-  await db`
+    await db`
     update public.profiles set coins = coins - 40 where id = ${player}::uuid
   `;
-  const rejected = await db<{ r: Record<string, unknown> }[]>`
+    const rejected = await db<{ r: Record<string, unknown> }[]>`
     select public.review_withdrawal_atomic(${withdrawal.id}::uuid, ${adminId}::uuid, false) as r
   `;
-  equal(rejected[0].r.ok, true, JSON.stringify(rejected[0].r));
-  const rejectAgain = await db<{ r: Record<string, unknown> }[]>`
+    equal(rejected[0].r.ok, true, JSON.stringify(rejected[0].r));
+    const rejectAgain = await db<{ r: Record<string, unknown> }[]>`
     select public.review_withdrawal_atomic(${withdrawal.id}::uuid, ${adminId}::uuid, false) as r
   `;
-  equal(rejectAgain[0].r.ok, false);
-  const [{ coins: coinsAfterRefund }] = await db<{ coins: number }[]>`
+    equal(rejectAgain[0].r.ok, false);
+    const [{ coins: coinsAfterRefund }] = await db<{ coins: number }[]>`
     select coins from public.profiles where id = ${player}::uuid`;
-  equal(coinsAfterRefund, 100);
+    equal(coinsAfterRefund, 100);
 
-  const [task] = await db<{ id: string }[]>`
+    const [task] = await db<{ id: string }[]>`
     insert into public.tasks (title, reward_coins) values ('Review task', 15) returning id
   `;
-  const [submission] = await db<{ id: string }[]>`
+    const [submission] = await db<{ id: string }[]>`
     insert into public.task_submissions (task_id, user_id) values (${task.id}::uuid, ${player}::uuid) returning id
   `;
-  const taskApproved = await db<{ r: Record<string, unknown> }[]>`
+    const taskApproved = await db<{ r: Record<string, unknown> }[]>`
     select public.review_task_submission_atomic(${submission.id}::uuid, ${adminId}::uuid, true) as r
   `;
-  equal(taskApproved[0].r.ok, true, JSON.stringify(taskApproved[0].r));
-  const taskAgain = await db<{ r: Record<string, unknown> }[]>`
+    equal(taskApproved[0].r.ok, true, JSON.stringify(taskApproved[0].r));
+    const taskAgain = await db<{ r: Record<string, unknown> }[]>`
     select public.review_task_submission_atomic(${submission.id}::uuid, ${adminId}::uuid, true) as r
   `;
-  equal(taskAgain[0].r.ok, false);
-  const [{ coins: finalCoins }] = await db<{ coins: number }[]>`
+    equal(taskAgain[0].r.ok, false);
+    const [{ coins: finalCoins }] = await db<{ coins: number }[]>`
     select coins from public.profiles where id = ${player}::uuid`;
-  equal(finalCoins, 115);
-});
+    equal(finalCoins, 115);
+  },
+);
 
 test("survival ranks pay configured top places from server-computed order", { skip }, async () => {
   const adminId = await createUser("admin_survival", true);
@@ -531,10 +576,15 @@ test("survival ranks pay configured top places from server-computed order", { sk
     userIds: [playerA, playerB],
   });
 
-  await saveResults(tournamentId, adminId, [
-    { entryId: entries[0], kills: 1, booyah: false },
-    { entryId: entries[1], kills: 0, booyah: true },
-  ], "88888888-8888-4888-8888-888888888888");
+  await saveResults(
+    tournamentId,
+    adminId,
+    [
+      { entryId: entries[0], kills: 1, booyah: false },
+      { entryId: entries[1], kills: 0, booyah: true },
+    ],
+    "88888888-8888-4888-8888-888888888888",
+  );
   const first = await entry(entries[1]);
   const second = await entry(entries[0]);
   equal(first.placement, 1);

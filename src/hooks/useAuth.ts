@@ -59,7 +59,7 @@ export function useProfile() {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_my_profile");
       if (error) throw error;
-      return ((data as unknown as Profile[] | null)?.[0] ?? null);
+      return (data as unknown as Profile[] | null)?.[0] ?? null;
     },
   });
 }
@@ -91,7 +91,9 @@ export function useAvatarUrl(avatarUrl: string | null | undefined) {
     staleTime: 1000 * 60 * 45,
     queryFn: async () => {
       if (!avatarUrl) return null;
-      const { data, error } = await supabase.storage.from(AVATAR_BUCKET).createSignedUrl(avatarUrl, 60 * 60);
+      const { data, error } = await supabase.storage
+        .from(AVATAR_BUCKET)
+        .createSignedUrl(avatarUrl, 60 * 60);
       if (error) return null;
       return data?.signedUrl ?? null;
     },
@@ -115,7 +117,11 @@ export function useSettings() {
   return useQuery({
     queryKey: ["app_settings"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("app_settings").select("*").eq("id", 1).maybeSingle();
+      const { data, error } = await supabase
+        .from("app_settings")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
       if (error) throw error;
       return data;
     },

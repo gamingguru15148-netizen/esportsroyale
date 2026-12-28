@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, Loader2, Swords } from "lucide-react";
 import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CoinAmount, CoinIcon } from "@/components/CoinIcon";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
@@ -261,7 +256,9 @@ export function CreateChallengeWizard({
           <StepProgress current={isSummary ? STEP_COUNT + 1 : step + 1} total={STEP_COUNT} />
 
           <p className="sr-only" aria-live="polite">
-            {isSummary ? "Summary. Review your challenge." : `Step ${step + 1} of ${STEP_COUNT}. ${currentCopy?.title}`}
+            {isSummary
+              ? "Summary. Review your challenge."
+              : `Step ${step + 1} of ${STEP_COUNT}. ${currentCopy?.title}`}
           </p>
 
           <div
@@ -346,9 +343,9 @@ export function CreateChallengeWizard({
                 </div>
 
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Confirming deducts your entry fee of {(draft.entryFee ?? 0).toLocaleString("en-IN")}{" "}
-                  Royal Coins from your wallet. Final amounts are calculated and verified on the
-                  server.
+                  Confirming deducts your entry fee of{" "}
+                  {(draft.entryFee ?? 0).toLocaleString("en-IN")} Royal Coins from your wallet.
+                  Final amounts are calculated and verified on the server.
                 </p>
 
                 {submitError ? (
@@ -409,7 +406,11 @@ export function CreateChallengeWizard({
                 </div>
 
                 {step === 0 ? (
-                  <div role="group" aria-labelledby="challenge-step-title" className="grid grid-cols-2 gap-3">
+                  <div
+                    role="group"
+                    aria-labelledby="challenge-step-title"
+                    className="grid grid-cols-2 gap-3"
+                  >
                     {MODE_OPTIONS.map((option, index) => {
                       const selected = draft.mode === option.value;
                       return (
@@ -450,7 +451,11 @@ export function CreateChallengeWizard({
                 ) : null}
 
                 {step === 1 ? (
-                  <div role="group" aria-labelledby="challenge-step-title" className="grid grid-cols-2 gap-3">
+                  <div
+                    role="group"
+                    aria-labelledby="challenge-step-title"
+                    className="grid grid-cols-2 gap-3"
+                  >
                     {FORMAT_OPTIONS.map((option, index) => {
                       const selected = draft.format === option.value;
                       return (
@@ -486,7 +491,11 @@ export function CreateChallengeWizard({
                 ) : null}
 
                 {step === 2 ? (
-                  <div role="group" aria-labelledby="challenge-step-title" className="grid grid-cols-2 gap-3">
+                  <div
+                    role="group"
+                    aria-labelledby="challenge-step-title"
+                    className="grid grid-cols-2 gap-3"
+                  >
                     {HEADSHOT_OPTIONS.map((option, index) => {
                       const selected = draft.headshotOnly === option.value;
                       return (
@@ -560,7 +569,9 @@ export function CreateChallengeWizard({
                           }}
                           className={cn(
                             "h-14 w-full rounded-[var(--radius)] border bg-input pl-12 pr-4 font-display text-2xl font-bold tabular-nums text-foreground outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
-                            feeError ? "border-destructive" : "border-border focus-visible:border-primary",
+                            feeError
+                              ? "border-destructive"
+                              : "border-border focus-visible:border-primary",
                           )}
                         />
                       </div>
@@ -571,7 +582,10 @@ export function CreateChallengeWizard({
                             {" "}
                             Winner takes{" "}
                             <CoinAmount
-                              value={calculateChallengePrize(parsedFee.value, draft.format ?? "1v1")}
+                              value={calculateChallengePrize(
+                                parsedFee.value,
+                                draft.format ?? "1v1",
+                              )}
                               className="inline-flex text-primary"
                               iconClassName="h-3.5 w-3.5"
                             />

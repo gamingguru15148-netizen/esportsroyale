@@ -74,8 +74,15 @@ async function setupDatabase() {
     );
   `);
 
-  await db.unsafe(readFileSync(resolve("supabase/migrations/20261229120000_profile_stats_customization.sql"), "utf8"));
-  await db.unsafe(readFileSync(resolve("supabase/migrations/20261230120000_profile_ring_colors.sql"), "utf8"));
+  await db.unsafe(
+    readFileSync(
+      resolve("supabase/migrations/20261229120000_profile_stats_customization.sql"),
+      "utf8",
+    ),
+  );
+  await db.unsafe(
+    readFileSync(resolve("supabase/migrations/20261230120000_profile_ring_colors.sql"), "utf8"),
+  );
   await db.unsafe(`grant select on public.profiles to authenticated;`);
 
   await db`
@@ -138,27 +145,31 @@ after(async () => {
   }
 });
 
-test("profiles default to a yellow ring and reject invalid colors or genders", { skip }, async () => {
-  if (!db) throw new Error("test database not ready");
-  const [row] = await db<{ gender: string | null; profile_ring_color: string }[]>`
+test(
+  "profiles default to a yellow ring and reject invalid colors or genders",
+  { skip },
+  async () => {
+    if (!db) throw new Error("test database not ready");
+    const [row] = await db<{ gender: string | null; profile_ring_color: string }[]>`
     select gender, profile_ring_color from public.profiles where id = ${PLAYER_A}::uuid
   `;
-  equal(row.profile_ring_color, "yellow");
-  equal(row.gender, null);
+    equal(row.profile_ring_color, "yellow");
+    equal(row.gender, null);
 
-  for (const sql of [
-    db`update public.profiles set profile_ring_color = 'pink' where id = ${PLAYER_A}::uuid`,
-    db`update public.profiles set gender = 'robot' where id = ${PLAYER_A}::uuid`,
-  ]) {
-    let rejected = false;
-    try {
-      await sql;
-    } catch {
-      rejected = true;
+    for (const sql of [
+      db`update public.profiles set profile_ring_color = 'pink' where id = ${PLAYER_A}::uuid`,
+      db`update public.profiles set gender = 'robot' where id = ${PLAYER_A}::uuid`,
+    ]) {
+      let rejected = false;
+      try {
+        await sql;
+      } catch {
+        rejected = true;
+      }
+      equal(rejected, true);
     }
-    equal(rejected, true);
-  }
-});
+  },
+);
 
 test("ring colors accept cyan, black and white and reject legacy blue", { skip }, async () => {
   if (!db) throw new Error("test database not ready");
@@ -197,15 +208,19 @@ test("signed-in players can update their gender and ring color", { skip }, async
   equal(row.profile_ring_color, "purple");
 });
 
-test("profile stats summarize recorded matches, accepted friends and prize winnings", { skip }, async () => {
-  const stats = await statsFor(PLAYER_A);
-  deepEqual(stats, {
-    matches_played: 3,
-    matches_won: 2,
-    friends: 2,
-    winnings: 600,
-  });
-});
+test(
+  "profile stats summarize recorded matches, accepted friends and prize winnings",
+  { skip },
+  async () => {
+    const stats = await statsFor(PLAYER_A);
+    deepEqual(stats, {
+      matches_played: 3,
+      matches_won: 2,
+      friends: 2,
+      winnings: 600,
+    });
+  },
+);
 
 test("profile stats are scoped to the signed-in player", { skip }, async () => {
   const stats = await statsFor(PLAYER_B);

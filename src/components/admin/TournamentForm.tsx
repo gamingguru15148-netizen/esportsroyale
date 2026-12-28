@@ -146,7 +146,12 @@ export function TournamentForm({
   const [busy, setBusy] = useState(false);
 
   const generatedName = useMemo(
-    () => generateTournamentTitle({ team_mode: teamMode, match_type: matchType, custom_description: customDescription }),
+    () =>
+      generateTournamentTitle({
+        team_mode: teamMode,
+        match_type: matchType,
+        custom_description: customDescription,
+      }),
     [teamMode, matchType, customDescription],
   );
 
@@ -183,7 +188,9 @@ export function TournamentForm({
 
   function setPayoutPrize(rank: number, value: string) {
     setPayouts((current) =>
-      current.map((payout) => (payout.rank === rank ? { ...payout, prize: Number(value) || 0 } : payout)),
+      current.map((payout) =>
+        payout.rank === rank ? { ...payout, prize: Number(value) || 0 } : payout,
+      ),
     );
     clearError("survival_payouts");
   }
@@ -224,7 +231,11 @@ export function TournamentForm({
         if (!nextErrors[key]) nextErrors[key] = issue.message;
       }
     }
-    if (matchType === "survival" && payouts.some((p) => p.prize <= 0) && !nextErrors["survival_payouts"]) {
+    if (
+      matchType === "survival" &&
+      payouts.some((p) => p.prize <= 0) &&
+      !nextErrors["survival_payouts"]
+    ) {
       nextErrors["survival_payouts"] = "Every Survival rank needs a prize above zero.";
     }
     setErrors(nextErrors);
@@ -276,7 +287,10 @@ export function TournamentForm({
           <span className="text-[11px] font-bold tracking-[0.18em] text-primary">
             ROYAL COINS LEAGUE · ADMIN
           </span>
-          <h3 id="tournament-form-title" className="font-display text-xl font-extrabold tracking-tight text-white">
+          <h3
+            id="tournament-form-title"
+            className="font-display text-xl font-extrabold tracking-tight text-white"
+          >
             {editing ? `Edit ${initial?.title}` : "Set up a tournament"}
           </h3>
           <p className="text-sm text-muted-foreground">
@@ -287,7 +301,9 @@ export function TournamentForm({
         <div className="grid gap-5 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-6">
             <fieldset className="space-y-2">
-              <legend className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Mode</legend>
+              <legend className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Mode
+              </legend>
               <div role="radiogroup" aria-label="Mode" className="grid grid-cols-3 gap-2">
                 {MODES.map((mode) => {
                   const active = teamMode === mode.value;
@@ -312,7 +328,9 @@ export function TournamentForm({
             </fieldset>
 
             <fieldset className="space-y-2">
-              <legend className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Match type</legend>
+              <legend className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Match type
+              </legend>
               <div role="radiogroup" aria-label="Match type" className="grid grid-cols-3 gap-2">
                 {MATCH_TYPES.map((type) => {
                   const active = matchType === type.value;
@@ -339,7 +357,10 @@ export function TournamentForm({
             {matchType === "survival" && (
               <div className="step-enter space-y-3 rounded-[10px] border border-border bg-card p-3 sm:p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Label htmlFor="survival-ranks" className="flex items-center gap-2 text-sm font-bold text-white">
+                  <Label
+                    htmlFor="survival-ranks"
+                    className="flex items-center gap-2 text-sm font-bold text-white"
+                  >
                     <Shield className="h-4 w-4 text-primary" /> Top ranks paid
                   </Label>
                   <select
@@ -358,7 +379,10 @@ export function TournamentForm({
                 <div className="grid gap-2 sm:grid-cols-2">
                   {payouts.map((payout) => (
                     <div key={payout.rank} className="space-y-1">
-                      <Label htmlFor={`prize-rank-${payout.rank}`} className="text-xs text-muted-foreground">
+                      <Label
+                        htmlFor={`prize-rank-${payout.rank}`}
+                        className="text-xs text-muted-foreground"
+                      >
                         Rank #{payout.rank} prize
                       </Label>
                       <div className="relative">
@@ -404,7 +428,9 @@ export function TournamentForm({
                     aria-invalid={Boolean(errors.per_kill)}
                   />
                 </div>
-                <p className="text-xs text-muted-foreground">Royal Coins awarded for each elimination.</p>
+                <p className="text-xs text-muted-foreground">
+                  Royal Coins awarded for each elimination.
+                </p>
                 <FieldError id="per-kill-error" message={errors.per_kill} />
               </div>
             )}
@@ -427,14 +453,17 @@ export function TournamentForm({
                   className="w-full rounded-[10px] border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   aria-invalid={Boolean(errors.custom_description)}
                 />
-                <p className="text-xs text-muted-foreground">Shown on the tournament card and used to build the name.</p>
+                <p className="text-xs text-muted-foreground">
+                  Shown on the tournament card and used to build the name.
+                </p>
                 <FieldError id="custom-description-error" message={errors.custom_description} />
               </div>
             )}
 
             <div className="space-y-1.5">
               <Label htmlFor="tournament-name" className="text-sm font-bold text-white">
-                Tournament name <span className="font-normal text-muted-foreground">(optional)</span>
+                Tournament name{" "}
+                <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <Input
                 id="tournament-name"
@@ -445,7 +474,8 @@ export function TournamentForm({
                 className="h-11"
               />
               <p className="text-xs text-muted-foreground">
-                Leave empty to use <span className="font-semibold text-primary">{generatedName}</span>
+                Leave empty to use{" "}
+                <span className="font-semibold text-primary">{generatedName}</span>
               </p>
             </div>
 
@@ -474,7 +504,10 @@ export function TournamentForm({
                 <FieldError id="entry-fee-error" message={errors.entry_fee} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="total-slots" className="flex items-center gap-2 text-sm font-bold text-white">
+                <Label
+                  htmlFor="total-slots"
+                  className="flex items-center gap-2 text-sm font-bold text-white"
+                >
                   <Users className="h-4 w-4 text-primary" /> Slots
                 </Label>
                 <Input
@@ -494,7 +527,10 @@ export function TournamentForm({
                 <FieldError id="total-slots-error" message={errors.total_slots} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="start-time" className="flex items-center gap-2 text-sm font-bold text-white">
+                <Label
+                  htmlFor="start-time"
+                  className="flex items-center gap-2 text-sm font-bold text-white"
+                >
                   <CalendarClock className="h-4 w-4 text-primary" /> Start time
                 </Label>
                 <Input
@@ -511,7 +547,10 @@ export function TournamentForm({
                 <FieldError id="start-time-error" message={errors.start_time} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="close-time" className="flex items-center gap-2 text-sm font-bold text-white">
+                <Label
+                  htmlFor="close-time"
+                  className="flex items-center gap-2 text-sm font-bold text-white"
+                >
                   <Clock className="h-4 w-4 text-primary" /> Registration closes
                 </Label>
                 <Input
@@ -630,7 +669,9 @@ export function TournamentForm({
             className="h-fit space-y-4 rounded-[14px] border border-border bg-[var(--gradient-surface)] p-4 lg:sticky lg:top-4"
           >
             <div>
-              <p className="text-[10px] font-bold tracking-[0.16em] text-primary">LIVE CARD PREVIEW</p>
+              <p className="text-[10px] font-bold tracking-[0.16em] text-primary">
+                LIVE CARD PREVIEW
+              </p>
               <p className="mt-1 break-words font-display text-lg font-extrabold leading-tight text-white">
                 {name.trim() || generatedName}
               </p>
@@ -677,7 +718,10 @@ export function TournamentForm({
               <div className="space-y-1 border-t border-border pt-3 text-xs">
                 <p className="font-bold text-foreground">Top {rankCount} payouts</p>
                 {payouts.slice(0, 4).map((payout) => (
-                  <div key={payout.rank} className="flex justify-between tabular-nums text-muted-foreground">
+                  <div
+                    key={payout.rank}
+                    className="flex justify-between tabular-nums text-muted-foreground"
+                  >
                     <span>#{payout.rank}</span>
                     <span className="inline-flex items-center gap-1 text-foreground">
                       <CoinIcon className="h-3 w-3" />
@@ -685,7 +729,9 @@ export function TournamentForm({
                     </span>
                   </div>
                 ))}
-                {rankCount > 4 && <p className="text-muted-foreground">+{rankCount - 4} more ranks</p>}
+                {rankCount > 4 && (
+                  <p className="text-muted-foreground">+{rankCount - 4} more ranks</p>
+                )}
               </div>
             )}
           </aside>

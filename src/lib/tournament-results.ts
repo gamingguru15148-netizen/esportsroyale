@@ -30,9 +30,12 @@ export function calculateResultPoints(kills: number, booyah: boolean): number {
   return safeKills + (booyah ? BOOYAH_BONUS_POINTS : 0);
 }
 
-export function summarizeResults(
-  results: Array<{ kills: number; booyah: boolean }>,
-): { totalPoints: number; totalWins: number; totalKills: number; totalBooyahs: number } {
+export function summarizeResults(results: Array<{ kills: number; booyah: boolean }>): {
+  totalPoints: number;
+  totalWins: number;
+  totalKills: number;
+  totalBooyahs: number;
+} {
   return results.reduce(
     (totals, result) => {
       totals.totalKills += result.kills;

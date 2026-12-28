@@ -72,7 +72,8 @@ export const searchPlayers = createServerFn({ method: "POST" })
         .select("id,sender_id,receiver_id,status,created_at")
         .or(`sender_id.eq.${context.userId},receiver_id.eq.${context.userId}`)
         .in("status", ["pending", "accepted"]);
-      if (requestError) return { ok: false as const, error: "Could not search players. Try again." };
+      if (requestError)
+        return { ok: false as const, error: "Could not search players. Try again." };
       overview = buildFriendsOverview(context.userId, (requests ?? []) as FriendRequestRecord[]);
     }
 
@@ -100,7 +101,10 @@ export const getFriendsOverview = createServerFn({ method: "POST" })
       .or(`sender_id.eq.${context.userId},receiver_id.eq.${context.userId}`);
     if (error) return { ok: false as const, error: "Could not load your friends. Try again." };
 
-    const overview = buildFriendsOverview(context.userId, (requests ?? []) as FriendRequestRecord[]);
+    const overview = buildFriendsOverview(
+      context.userId,
+      (requests ?? []) as FriendRequestRecord[],
+    );
     const otherIds = [
       ...new Set([
         ...overview.friends.map((row) => row.userId),
@@ -120,13 +124,16 @@ export const getFriendsOverview = createServerFn({ method: "POST" })
         .from("profiles")
         .select("id,username,avatar_url,profile_ring_color")
         .in("id", otherIds);
-      if (profileError) return { ok: false as const, error: "Could not load your friends. Try again." };
-      profiles = ((data ?? []) as {
-        id: string;
-        username: string | null;
-        avatar_url: string | null;
-        profile_ring_color: string | null;
-      }[]).map((profile) => ({
+      if (profileError)
+        return { ok: false as const, error: "Could not load your friends. Try again." };
+      profiles = (
+        (data ?? []) as {
+          id: string;
+          username: string | null;
+          avatar_url: string | null;
+          profile_ring_color: string | null;
+        }[]
+      ).map((profile) => ({
         id: profile.id,
         username: profile.username ?? "Player",
         avatarUrl: profile.avatar_url,
@@ -153,7 +160,8 @@ export const sendFriendRequest = createServerFn({ method: "POST" })
     if (error) return { ok: false as const, error: "Could not send the request. Try again." };
 
     const result = (res ?? {}) as FriendRpcResult;
-    if (!result.ok) return { ok: false as const, error: result.error ?? "Could not send the request." };
+    if (!result.ok)
+      return { ok: false as const, error: result.error ?? "Could not send the request." };
     return {
       ok: true as const,
       status: result.status === "accepted" ? ("accepted" as const) : ("pending" as const),
@@ -174,7 +182,8 @@ export const respondFriendRequest = createServerFn({ method: "POST" })
     if (error) return { ok: false as const, error: "Could not update the request. Try again." };
 
     const result = (res ?? {}) as FriendRpcResult;
-    if (!result.ok) return { ok: false as const, error: result.error ?? "Could not update the request." };
+    if (!result.ok)
+      return { ok: false as const, error: result.error ?? "Could not update the request." };
     return { ok: true as const, status: result.status ?? (data.accept ? "accepted" : "declined") };
   });
 
@@ -190,7 +199,8 @@ export const removeFriend = createServerFn({ method: "POST" })
     if (error) return { ok: false as const, error: "Could not update your friends. Try again." };
 
     const result = (res ?? {}) as FriendRpcResult;
-    if (!result.ok) return { ok: false as const, error: result.error ?? "Could not update your friends." };
+    if (!result.ok)
+      return { ok: false as const, error: result.error ?? "Could not update your friends." };
     return { ok: true as const };
   });
 
@@ -211,7 +221,8 @@ export const sendFriendMessage = createServerFn({ method: "POST" })
     if (error) return { ok: false as const, error: "Could not send the message. Try again." };
 
     const result = (res ?? {}) as FriendRpcResult;
-    if (!result.ok) return { ok: false as const, error: result.error ?? "Could not send the message." };
+    if (!result.ok)
+      return { ok: false as const, error: result.error ?? "Could not send the message." };
     return { ok: true as const, message: result.message };
   });
 
