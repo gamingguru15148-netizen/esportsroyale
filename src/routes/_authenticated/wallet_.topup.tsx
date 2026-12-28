@@ -1,8 +1,17 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, Check, Copy, Sparkles, Timer } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Copy,
+  RefreshCw,
+  Sparkles,
+  Timer,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAssetUrl, useProfile, useSettings } from "@/hooks/useAuth";
 import { submitDeposit } from "@/lib/app.functions";
@@ -15,10 +24,29 @@ import {
   type TopupOffer,
 } from "@/lib/topup-offers";
 import { formatRoyalCoinRate, royalCoinsLabel, useRupeesPerCoin } from "@/lib/royal-coins";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RoyalCoinsRate } from "@/components/RoyalCoinsRate";
+import { CoinIcon } from "@/components/CoinIcon";
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+const cardClass = "rounded-lg border border-border bg-card p-4 shadow-[var(--shadow-card)]";
+
+const fieldClass = `h-11 w-full rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground placeholder:text-muted-foreground/70 transition-colors disabled:cursor-not-allowed disabled:bg-muted ${focusRing}`;
+
+const primaryButtonClass = `inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-transparent bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground ${focusRing}`;
+
+const secondaryButtonClass = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary ${focusRing}`;
+
+const labelClass = "block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground";
+
+type SubmittedTopup = {
+  amount: number;
+  baseCoins: number;
+  bonusCoins: number;
+  totalCoins: number;
+  offerLabel: string | null;
+  utr: string;
+};
 
 export const Route = createFileRoute("/_authenticated/wallet_/topup")({
   head: () => ({
@@ -42,7 +70,6 @@ function TopUpPage() {
   const { data: settings } = useSettings();
   const { data: qrUrl } = useAssetUrl(settings?.upi_qr_url);
   const rupeesPerCoin = useRupeesPerCoin();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const [amount, setAmount] = useState("");
@@ -52,6 +79,8 @@ function TopUpPage() {
   const [payMethod, setPayMethod] = useState<"upi" | "spacepay" | null>(null);
   const [appliedOfferId, setAppliedOfferId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState<SubmittedTopup | null>(null);
 
   const minDeposit = settings?.min_deposit ?? 10;
   const spacepayMinRupees = Math.max(minDeposit, 1);
@@ -61,6 +90,7 @@ function TopUpPage() {
     queryFn: () => getSpacePayStatus(),
   });
   const spacepayEnabled = Boolean(spacepayStatus.data?.enabled);
+  const paymentOptionsLoading = spacepayStatus.isPending;
   const method = payMethod ?? (spacepayEnabled ? "spacepay" : "upi");
 
   const offersQuery = useQuery({
@@ -71,9 +101,10 @@ function TopUpPage() {
         .select("id, topup_amount, bonus_coins, active")
         .eq("active", true)
         .order("topup_amount", { ascending: true });
-      if (error) return [];
+      if (error) throw new Error(error.message);
       return (data ?? []) as TopupOffer[];
     },
+    retry: 1,
   });
   const offers = offersQuery.data ?? [];
 
@@ -91,6 +122,13 @@ function TopUpPage() {
   const totalCoins = baseCoins + bonusCoins;
 
   const mobileValid = normalizeIndianMobile(mobile) !== null;
+  const balance = profile?.coins ?? 0;
+  const amountHint =
+    amount === "" || !amountValid
+      ? `Minimum ${method === "spacepay" ? "UPI top-up" : "deposit"} is ₹${minTopup}.`
+      : bonusCoins > 0
+        ? `${royalCoinsLabel(baseCoins)} + ${bonusCoins} offer bonus = ${royalCoinsLabel(totalCoins)}.`
+        : `You'll get ${royalCoinsLabel(totalCoins)}.`;
 
   useEffect(() => {
     const phone = profile?.phone?.replace(/\D/g, "").slice(-10);
@@ -109,8 +147,16 @@ function TopUpPage() {
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const ss = String(secondsLeft % 60).padStart(2, "0");
 
+  function chooseAmount(next: string) {
+    setAmount(next);
+    setErrorMessage(null);
+  }
+
   function onApplyOffer(offer: TopupOffer) {
-    if (appliedOfferId === offer.id) {
+    setErrorMessage(null);
+    const currentlyApplied =
+      appliedOfferId === offer.id && !topupOfferError(offer, amountValid ? value : 0);
+    if (currentlyApplied) {
       setAppliedOfferId(null);
       return;
     }
@@ -121,16 +167,17 @@ function TopUpPage() {
   }
 
   async function onManualDeposit() {
+    setErrorMessage(null);
     if (!amountValid) {
-      toast.error(`Minimum deposit is ${royalCoinsLabel(minTopup)}.`);
+      setErrorMessage(`Minimum deposit is ₹${minTopup}.`);
       return;
     }
     if (!utr.trim()) {
-      toast.error("Enter the UTR / reference number of your payment.");
+      setErrorMessage("Enter the UTR / reference number of your payment.");
       return;
     }
     if (secondsLeft === 0) {
-      toast.error("The payment timer expired. Go back and open top-up again.");
+      setErrorMessage("The payment timer expired. Go back and open top-up again.");
       return;
     }
     setBusy(true);
@@ -139,30 +186,33 @@ function TopUpPage() {
         data: { amount: value, utr: utr.trim(), offerId: activeOffer?.id ?? null },
       });
       if (!res.ok) {
-        toast.error(res.error);
+        setErrorMessage(res.error);
         return;
       }
-      toast.success(
-        activeOffer
-          ? `Top-up submitted — Royal Coins and +${bonusCoins} bonus coins are added after review.`
-          : "Top-up submitted — Royal Coins are added after admin approval.",
-      );
+      setSubmitted({
+        amount: value,
+        baseCoins,
+        bonusCoins,
+        totalCoins,
+        offerLabel: activeOffer ? topupOfferLabel(activeOffer) : null,
+        utr: utr.trim(),
+      });
       queryClient.invalidateQueries();
-      navigate({ to: "/wallet" });
     } catch {
-      toast.error("Enter a valid amount and UTR number.");
+      setErrorMessage("Enter a valid amount and UTR number, then try again.");
     } finally {
       setBusy(false);
     }
   }
 
   async function onSpacePayDeposit() {
+    setErrorMessage(null);
     if (!Number.isInteger(value) || value < spacepayMinRupees) {
-      toast.error(`Minimum UPI deposit is ₹${spacepayMinRupees}.`);
+      setErrorMessage(`Minimum UPI deposit is ₹${spacepayMinRupees}.`);
       return;
     }
     if (!mobileValid) {
-      toast.error("Enter a valid 10-digit Indian mobile number.");
+      setErrorMessage("Enter a valid 10-digit Indian mobile number.");
       return;
     }
     setBusy(true);
@@ -175,248 +225,573 @@ function TopUpPage() {
         },
       });
       if (!res.ok) {
-        toast.error(res.error);
+        setErrorMessage(res.error);
         return;
       }
       window.location.href = res.url;
     } catch {
-      toast.error("Could not start the UPI payment. Please try again.");
+      setErrorMessage("Could not start the UPI payment. Please try again.");
     } finally {
       setBusy(false);
     }
   }
 
+  function resetForAnother() {
+    setSubmitted(null);
+    setAmount("");
+    setUtr("");
+    setAppliedOfferId(null);
+    setErrorMessage(null);
+  }
+
+  const spacepayHint = !amountValid
+    ? `Choose an amount of ₹${minTopup} or more.`
+    : !mobileValid
+      ? "Enter your 10-digit mobile number to continue."
+      : "You'll be redirected to SpacePay's secure UPI page.";
+
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-5 pb-10">
-      <div className="flex items-center gap-3">
-        <Link
-          to="/wallet"
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-md border bg-surface px-3 py-1.5 text-xs font-bold text-foreground hover:bg-card"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Wallet
-        </Link>
-        <div>
-          <h1 className="font-display text-xl font-bold tracking-wide">Top Up</h1>
-          <p className="text-xs text-muted-foreground">Add Royal Coins over UPI</p>
-        </div>
-      </div>
+    <div className="instant-credit -mx-4 -mt-6 min-h-[75vh] rounded-b-[20px] px-4 pb-10 pt-5 sm:mx-0 sm:mt-0 sm:rounded-lg sm:border sm:border-border sm:px-6 sm:py-6">
+      <div className="mx-auto w-full max-w-lg space-y-4">
+        <header className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <Link
+              to="/wallet"
+              className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary ${focusRing}`}
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Wallet
+            </Link>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground">
+              <CoinIcon className="h-4 w-4" />
+              <span className="tabular-nums text-heading">{balance.toLocaleString("en-IN")}</span>
+              {royalCoinsLabel(1).replace("1 ", "")}
+            </span>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+              Wallet top-up
+            </p>
+            <h1 className="mt-1 text-[28px] font-bold leading-tight tracking-tight text-heading sm:text-[32px]">
+              Add coins in two taps
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Tap an instant pack or enter your own amount in rupees. Admin offers appear below —
+              apply one and your bonus coins land with the top-up.
+            </p>
+          </div>
+        </header>
 
-      <section className="glass-panel space-y-4 rounded-xl p-4">
-        <div>
-          <h2 className="font-display text-sm font-bold uppercase tracking-wider">Choose amount</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Pick an instant top-up or enter any custom amount in rupees.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2">
-          {INSTANT_TOPUP_AMOUNTS.map((preset) => {
-            const selected = amount === String(preset);
-            const coins = royalCoinsForRupees(preset, rupeesPerCoin);
-            return (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setAmount(String(preset))}
-                className={`flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-lg border px-2 py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                  selected
-                    ? "border-success bg-success/15 text-foreground ring-1 ring-success/60"
-                    : "border-black bg-surface text-foreground hover:bg-card"
-                }`}
-              >
-                <span className="font-display text-lg font-bold tabular-nums">₹{preset}</span>
-                <span className="text-[11px] text-muted-foreground">{royalCoinsLabel(coins)}</span>
+        {submitted ? (
+          <section
+            role="status"
+            aria-live="polite"
+            className={cardClass}
+            aria-labelledby="submitted-heading"
+          >
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-success/10 text-success">
+              <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-success">
+              Payment submitted
+            </p>
+            <h2 id="submitted-heading" className="mt-1 text-xl font-bold text-heading">
+              Top-up request received
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              We've received your ₹{submitted.amount} top-up (UTR {submitted.utr}). Your{" "}
+              {royalCoinsLabel(submitted.totalCoins)} will be added after the payment is reviewed.
+            </p>
+            <dl className="mt-4 space-y-2 rounded-lg bg-secondary p-3 text-sm">
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">Top-up amount</dt>
+                <dd className="font-semibold tabular-nums text-heading">₹{submitted.amount}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">Base coins</dt>
+                <dd className="font-semibold tabular-nums text-heading">
+                  {royalCoinsLabel(submitted.baseCoins)}
+                </dd>
+              </div>
+              {submitted.bonusCoins > 0 && (
+                <div className="flex justify-between gap-3 text-success">
+                  <dt>Offer bonus{submitted.offerLabel ? ` (${submitted.offerLabel})` : ""}</dt>
+                  <dd className="font-semibold tabular-nums">+{submitted.bonusCoins}</dd>
+                </div>
+              )}
+              <div className="flex justify-between gap-3 border-t border-border pt-2">
+                <dt className="font-semibold text-heading">You'll receive</dt>
+                <dd className="font-bold tabular-nums text-heading">
+                  {royalCoinsLabel(submitted.totalCoins)}
+                </dd>
+              </div>
+            </dl>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <Link to="/wallet" className={primaryButtonClass}>
+                Back to wallet
+              </Link>
+              <button type="button" onClick={resetForAnother} className={secondaryButtonClass}>
+                Add another top-up
               </button>
-            );
-          })}
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="custom-amount">Custom amount (₹)</Label>
-          <Input
-            id="custom-amount"
-            inputMode="numeric"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ""))}
-            placeholder={`${minTopup}`}
-          />
-          <p className="text-xs text-muted-foreground">
-            {amountValid
-              ? `You will get ${royalCoinsLabel(totalCoins)}${bonusCoins > 0 ? ` (${royalCoinsLabel(baseCoins)} + ${bonusCoins} bonus)` : ""}.`
-              : `Minimum ${method === "spacepay" ? "UPI top-up" : "deposit"} is ₹${minTopup}.`}
-          </p>
-        </div>
-      </section>
-
-      <section className="glass-panel space-y-3 rounded-xl p-4">
-        <div>
-          <h2 className="font-display text-sm font-bold uppercase tracking-wider">Offers</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Apply an offer to your top-up and the bonus Royal Coins are added along with it.
-          </p>
-        </div>
-        {offersQuery.isLoading ? (
-          <p className="text-xs text-muted-foreground">Loading offers…</p>
-        ) : offers.length === 0 ? (
-          <p className="rounded-lg border bg-muted/40 p-3 text-center text-xs text-muted-foreground">
-            No offers available right now. Check back soon.
-          </p>
+            </div>
+          </section>
         ) : (
-          <div className="space-y-2">
-            {offers.map((offer) => {
-              const selected = appliedOfferId === offer.id;
-              const applied = selected && !topupOfferError(offer, amountValid ? value : 0);
-              const mismatch = selected ? topupOfferError(offer, amountValid ? value : 0) : null;
-              return (
-                <div
-                  key={offer.id}
-                  className={`flex items-center justify-between gap-3 rounded-lg border p-3 ${
-                    applied ? "border-success/60 bg-success/10" : "bg-muted/40"
+          <>
+            <section aria-labelledby="amount-heading" className={cardClass}>
+              <div className="flex items-baseline justify-between gap-3">
+                <div>
+                  <h2 id="amount-heading" className="text-base font-bold text-heading">
+                    Choose amount
+                  </h2>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Tap a pack or enter any amount in rupees.
+                  </p>
+                </div>
+                <span className="shrink-0 text-xs font-medium text-muted-foreground">
+                  Min ₹{minTopup}
+                </span>
+              </div>
+
+              <div
+                className="mt-3 grid grid-cols-3 gap-2"
+                role="group"
+                aria-label="Instant top-up packs"
+              >
+                {INSTANT_TOPUP_AMOUNTS.map((preset) => {
+                  const selected = amount === String(preset);
+                  const coins = royalCoinsForRupees(preset, rupeesPerCoin);
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => chooseAmount(String(preset))}
+                      className={`relative flex min-h-[74px] flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-heading transition-colors ${focusRing} ${
+                        selected
+                          ? "border-primary bg-primary/10 ring-1 ring-primary"
+                          : "border-border bg-card hover:border-primary/50 hover:bg-secondary"
+                      }`}
+                    >
+                      {selected && (
+                        <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                          <Check className="h-2.5 w-2.5" aria-hidden="true" />
+                        </span>
+                      )}
+                      <span className="text-xl font-bold tabular-nums">₹{preset}</span>
+                      <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                        <CoinIcon className="h-3 w-3" /> {coins}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 space-y-1.5">
+                <label htmlFor="custom-amount" className={labelClass}>
+                  Custom amount in ₹
+                </label>
+                <div className="relative">
+                  <span
+                    className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-base font-semibold text-muted-foreground"
+                    aria-hidden="true"
+                  >
+                    ₹
+                  </span>
+                  <input
+                    id="custom-amount"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={amount}
+                    onChange={(e) => chooseAmount(e.target.value.replace(/[^0-9]/g, ""))}
+                    placeholder={String(minTopup)}
+                    aria-invalid={amount !== "" && !amountValid}
+                    aria-describedby="amount-help"
+                    className={`${fieldClass} pl-8 text-base font-semibold tabular-nums`}
+                  />
+                </div>
+                <p
+                  id="amount-help"
+                  className={`text-xs ${
+                    amount !== "" && !amountValid ? "text-destructive" : "text-muted-foreground"
                   }`}
                 >
-                  <div className="flex min-w-0 items-start gap-2">
-                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                    <div className="min-w-0">
-                      <p className="font-display text-sm font-bold">{topupOfferLabel(offer)}</p>
-                      {mismatch && (
-                        <p className="mt-0.5 text-[11px] text-destructive">{mismatch}</p>
-                      )}
-                    </div>
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={applied ? "success" : "outline"}
-                    onClick={() => onApplyOffer(offer)}
-                    className="shrink-0"
-                  >
-                    {applied ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" /> Applied
-                      </>
-                    ) : (
-                      "Apply"
+                  {amountHint}
+                </p>
+              </div>
+
+              {amountValid && (
+                <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-secondary px-3 py-2.5">
+                  <span className="text-xs font-medium text-muted-foreground">You'll get</span>
+                  <span className="flex flex-wrap items-center justify-end gap-1.5 text-sm font-bold tabular-nums text-heading">
+                    <CoinIcon className="h-4 w-4" />
+                    {royalCoinsLabel(totalCoins)}
+                    {bonusCoins > 0 && (
+                      <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
+                        +{bonusCoins} bonus
+                      </span>
                     )}
-                  </Button>
+                  </span>
                 </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+              )}
+            </section>
 
-      <section className="glass-panel space-y-4 rounded-xl p-4">
-        <div>
-          <h2 className="font-display text-sm font-bold uppercase tracking-wider">Payment</h2>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {method === "spacepay"
-              ? `Pay via UPI through SpacePay. Minimum UPI top-up is ₹${spacepayMinRupees}. Royal Coins are credited automatically once the payment is confirmed.`
-              : `Pay to the UPI below, then submit your UTR number. Royal Coins are credited after review. ${formatRoyalCoinRate(rupeesPerCoin)}.`}
-          </p>
-        </div>
+            <section aria-labelledby="offers-heading" className={cardClass}>
+              <div>
+                <h2 id="offers-heading" className="text-base font-bold text-heading">
+                  Offers
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Apply one before you pay and bonus coins land with your top-up.
+                </p>
+              </div>
 
-        <RoyalCoinsRate />
+              <div className="mt-3">
+                {offersQuery.isLoading ? (
+                  <div role="status" className="space-y-2">
+                    <div className="h-[66px] rounded-lg bg-muted motion-safe:animate-pulse" />
+                    <div className="h-[66px] rounded-lg bg-muted motion-safe:animate-pulse" />
+                    <span className="sr-only">Loading offers…</span>
+                  </div>
+                ) : offersQuery.isError ? (
+                  <div
+                    role="alert"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3"
+                  >
+                    <div className="flex min-w-0 items-start gap-2">
+                      <AlertCircle
+                        className="mt-0.5 h-4 w-4 shrink-0 text-destructive"
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-destructive">
+                          Couldn't load offers.
+                        </p>
+                        <p className="mt-0.5 text-xs text-foreground/80">
+                          Your top-up still works without an offer.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => offersQuery.refetch()}
+                      disabled={offersQuery.isFetching}
+                      className={`${secondaryButtonClass} min-h-10 shrink-0 px-3 text-xs`}
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${offersQuery.isFetching ? "motion-safe:animate-spin" : ""}`}
+                        aria-hidden="true"
+                      />
+                      Retry
+                    </button>
+                  </div>
+                ) : offers.length === 0 ? (
+                  <p className="rounded-lg border border-dashed border-border bg-secondary/40 p-4 text-center text-xs text-muted-foreground">
+                    No offers available right now. Check back soon.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {offers.map((offer) => {
+                      const selected = appliedOfferId === offer.id;
+                      const mismatch = selected
+                        ? topupOfferError(offer, amountValid ? value : 0)
+                        : null;
+                      const applied = selected && !mismatch;
+                      return (
+                        <div
+                          key={offer.id}
+                          className={`flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors ${
+                            applied ? "border-success/40 bg-success/10" : "border-border bg-card"
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-start gap-2.5">
+                            <span
+                              className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
+                                applied
+                                  ? "bg-success/10 text-success"
+                                  : "bg-primary/10 text-primary"
+                              }`}
+                            >
+                              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold leading-snug text-heading">
+                                {topupOfferLabel(offer)}
+                              </p>
+                              {applied ? (
+                                <p className="mt-0.5 text-xs font-medium text-success">
+                                  Applied — +{offer.bonus_coins} coins with this top-up
+                                </p>
+                              ) : mismatch ? (
+                                <p className="mt-0.5 text-xs text-destructive">{mismatch}</p>
+                              ) : (
+                                <p className="mt-0.5 text-xs text-muted-foreground">
+                                  Bonus lands with your top-up
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            aria-pressed={applied}
+                            onClick={() => onApplyOffer(offer)}
+                            className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3.5 text-xs font-semibold transition-colors ${focusRing} ${
+                              applied
+                                ? "border-success/40 bg-success/10 text-success hover:bg-success/15"
+                                : "border-transparent bg-primary text-primary-foreground hover:bg-primary/90"
+                            }`}
+                          >
+                            {applied ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" aria-hidden="true" /> Applied
+                              </>
+                            ) : (
+                              "Apply"
+                            )}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </section>
 
-        {spacepayEnabled && (
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant={method === "spacepay" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setPayMethod("spacepay")}
-            >
-              UPI — instant
-            </Button>
-            <Button
-              type="button"
-              variant={method === "upi" ? "default" : "outline"}
-              size="sm"
-              onClick={() => setPayMethod("upi")}
-            >
-              UPI — manual
-            </Button>
-          </div>
-        )}
+            <section aria-labelledby="payment-heading" className={cardClass}>
+              <div>
+                <h2 id="payment-heading" className="text-base font-bold text-heading">
+                  Payment
+                </h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  {paymentOptionsLoading
+                    ? "Checking available UPI options…"
+                    : method === "spacepay"
+                      ? `Pay via UPI through SpacePay. Minimum UPI top-up is ₹${spacepayMinRupees}. Royal Coins are credited automatically once the payment is confirmed.`
+                      : "Pay to the UPI below, then submit your UTR number. Royal Coins are credited after review."}
+                </p>
+              </div>
 
-        {method === "spacepay" ? (
-          <>
-            <div className="space-y-2">
-              <Label htmlFor="mobile-spacepay">Mobile number (for UPI payment)</Label>
-              <Input
-                id="mobile-spacepay"
-                inputMode="tel"
-                autoComplete="tel-national"
-                value={mobile}
-                onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
-                placeholder="9876543210"
-              />
-            </div>
-            <Button
-              variant="success"
-              className="w-full"
-              disabled={busy || !amountValid || !mobileValid}
-              onClick={onSpacePayDeposit}
-            >
-              {busy ? "Opening SpacePay…" : `Pay ₹${amountValid ? value : 0} via UPI`}
-            </Button>
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground">
+                <CoinIcon className="h-3.5 w-3.5" />
+                <span className="tabular-nums">{formatRoyalCoinRate(rupeesPerCoin)}</span>
+              </span>
+
+              {amountValid ? (
+                <dl className="mt-3 space-y-1.5 rounded-lg border border-border bg-secondary/60 p-3 text-sm">
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted-foreground">Top-up amount</dt>
+                    <dd className="font-semibold tabular-nums text-heading">₹{value}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-muted-foreground">Base coins</dt>
+                    <dd className="font-semibold tabular-nums text-heading">
+                      {royalCoinsLabel(baseCoins)}
+                    </dd>
+                  </div>
+                  {bonusCoins > 0 && (
+                    <div className="flex justify-between gap-3 text-success">
+                      <dt>Offer bonus</dt>
+                      <dd className="font-semibold tabular-nums">+{royalCoinsLabel(bonusCoins)}</dd>
+                    </div>
+                  )}
+                  <div className="flex justify-between gap-3 border-t border-border pt-2">
+                    <dt className="font-semibold text-heading">You'll receive</dt>
+                    <dd className="font-bold tabular-nums text-heading">
+                      {royalCoinsLabel(totalCoins)}
+                    </dd>
+                  </div>
+                </dl>
+              ) : (
+                <p className="mt-3 rounded-lg border border-dashed border-border bg-secondary/40 p-3 text-xs text-muted-foreground">
+                  Pick a pack or enter an amount above to see how many Royal Coins you'll get.
+                </p>
+              )}
+
+              {spacepayStatus.isError && (
+                <p className="mt-3 flex items-start gap-2 rounded-lg border border-border bg-warning/10 p-3 text-xs text-foreground">
+                  <AlertCircle
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning"
+                    aria-hidden="true"
+                  />
+                  Instant UPI isn't available right now, so manual UPI is open below.
+                </p>
+              )}
+
+              {spacepayEnabled && !paymentOptionsLoading && (
+                <div
+                  className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-secondary p-1"
+                  role="group"
+                  aria-label="UPI payment method"
+                >
+                  {(
+                    [
+                      { id: "spacepay", label: "UPI — instant" },
+                      { id: "upi", label: "UPI — manual" },
+                    ] as const
+                  ).map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={method === option.id}
+                      onClick={() => {
+                        setPayMethod(option.id);
+                        setErrorMessage(null);
+                      }}
+                      className={`min-h-10 rounded-md px-2 text-xs font-semibold transition-colors ${focusRing} ${
+                        method === option.id
+                          ? "bg-card text-heading shadow-[var(--shadow-button)] ring-1 ring-border"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {paymentOptionsLoading ? (
+                <div role="status" className="mt-4 space-y-3">
+                  <div className="h-11 rounded-lg bg-muted motion-safe:animate-pulse" />
+                  <div className="h-12 rounded-lg bg-muted motion-safe:animate-pulse" />
+                  <span className="sr-only">Checking UPI options…</span>
+                </div>
+              ) : method === "spacepay" ? (
+                <div className="mt-4 space-y-3">
+                  <div className="space-y-1.5">
+                    <label htmlFor="mobile-spacepay" className={labelClass}>
+                      Mobile number for UPI
+                    </label>
+                    <input
+                      id="mobile-spacepay"
+                      inputMode="tel"
+                      autoComplete="tel-national"
+                      value={mobile}
+                      onChange={(e) => {
+                        setMobile(e.target.value.replace(/\D/g, "").slice(0, 10));
+                        setErrorMessage(null);
+                      }}
+                      placeholder="9876543210"
+                      aria-invalid={mobile !== "" && !mobileValid}
+                      aria-describedby="spacepay-help"
+                      className={`${fieldClass} tabular-nums`}
+                    />
+                  </div>
+
+                  {errorMessage && <ErrorAlert message={errorMessage} />}
+
+                  <button
+                    type="button"
+                    disabled={busy || !amountValid || !mobileValid}
+                    aria-describedby="spacepay-help"
+                    onClick={onSpacePayDeposit}
+                    className={primaryButtonClass}
+                  >
+                    <span>{busy ? "Opening UPI…" : "Continue to UPI"}</span>
+                    {!busy && (
+                      <span className="rounded bg-primary-foreground/15 px-1.5 py-0.5 text-xs font-bold tabular-nums">
+                        ₹{amountValid ? value : 0}
+                      </span>
+                    )}
+                  </button>
+                  <p id="spacepay-help" className="text-center text-xs text-muted-foreground">
+                    {spacepayHint}
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-secondary px-3 py-2.5">
+                    <span className="flex items-center gap-2 text-sm font-semibold text-heading">
+                      <Timer className="h-4 w-4 text-primary" aria-hidden="true" /> Pay within
+                    </span>
+                    <span
+                      className={`text-lg font-bold tabular-nums ${
+                        secondsLeft <= 60 ? "text-destructive" : "text-heading"
+                      }`}
+                    >
+                      {mm}:{ss}
+                    </span>
+                  </div>
+
+                  {qrUrl ? (
+                    <img
+                      src={qrUrl}
+                      alt="Admin UPI QR code for deposits"
+                      className="mx-auto h-56 w-56 rounded-lg border border-border bg-card object-contain p-2"
+                    />
+                  ) : (
+                    <p className="rounded-lg border border-dashed border-border bg-secondary/40 p-4 text-center text-xs text-muted-foreground">
+                      QR code not set up yet — use the UPI ID below.
+                    </p>
+                  )}
+
+                  {settings?.upi_id && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(settings.upi_id!);
+                        toast.success("UPI ID copied");
+                      }}
+                      className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2 text-sm font-semibold text-heading transition-colors hover:bg-muted ${focusRing}`}
+                    >
+                      <span className="truncate">{settings.upi_id}</span>
+                      <Copy
+                        className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <span className="sr-only">Copy UPI ID</span>
+                    </button>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="utr" className={labelClass}>
+                      UTR / reference number
+                    </label>
+                    <input
+                      id="utr"
+                      autoComplete="off"
+                      value={utr}
+                      onChange={(e) => {
+                        setUtr(e.target.value.replace(/[^a-zA-Z0-9]/g, ""));
+                        setErrorMessage(null);
+                      }}
+                      placeholder="123456789012"
+                      className={`${fieldClass} tabular-nums`}
+                    />
+                  </div>
+
+                  {errorMessage && <ErrorAlert message={errorMessage} />}
+
+                  <button
+                    type="button"
+                    disabled={busy || secondsLeft === 0}
+                    onClick={onManualDeposit}
+                    className={primaryButtonClass}
+                  >
+                    {secondsLeft === 0
+                      ? "Timer expired — go back and retry"
+                      : busy
+                        ? "Submitting…"
+                        : "Submit UTR"}
+                  </button>
+                  <p className="text-center text-xs text-muted-foreground">
+                    {formatRoyalCoinRate(rupeesPerCoin)}. Coins are added after review.
+                  </p>
+                </div>
+              )}
+            </section>
           </>
-        ) : (
-          <>
-            <div className="flex items-center justify-center gap-2 rounded-lg border border-black bg-muted py-2 font-display text-lg font-bold tracking-widest text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 tabular-nums">
-              <Timer className="h-4 w-4" />
-              {mm}:{ss}
-            </div>
-
-            {qrUrl ? (
-              <img
-                src={qrUrl}
-                alt="Admin UPI QR code for deposits"
-                className="mx-auto h-56 w-56 rounded-lg border border-black bg-card object-contain p-2 shadow-[var(--shadow-card)] ring-1 ring-inset ring-[#65AFFF]/25"
-              />
-            ) : (
-              <p className="rounded-lg border border-black bg-muted p-4 text-center text-xs text-muted-foreground ring-1 ring-inset ring-[#65AFFF]/25">
-                QR code not set up yet — use the UPI ID below.
-              </p>
-            )}
-
-            {settings?.upi_id && (
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText(settings.upi_id!);
-                  toast.success("UPI ID copied");
-                }}
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-black bg-muted px-3 py-2 font-display text-sm font-bold shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                {settings.upi_id} <Copy className="h-3.5 w-3.5" />
-              </button>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="utr">UTR / reference number</Label>
-              <Input
-                id="utr"
-                value={utr}
-                onChange={(e) => setUtr(e.target.value.replace(/[^a-zA-Z0-9]/g, ""))}
-                placeholder="123456789012"
-              />
-            </div>
-
-            <Button
-              variant="success"
-              className="w-full"
-              disabled={busy || secondsLeft === 0}
-              onClick={onManualDeposit}
-            >
-              {secondsLeft === 0
-                ? "Timer expired — go back and retry"
-                : busy
-                  ? "Submitting…"
-                  : "Submit UTR"}
-            </Button>
-          </>
         )}
-      </section>
+      </div>
     </div>
+  );
+}
+
+function ErrorAlert({ message }: { message: string }) {
+  return (
+    <p
+      role="alert"
+      className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs font-medium text-destructive"
+    >
+      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span>{message}</span>
+    </p>
   );
 }

@@ -47,6 +47,7 @@
   --font-sans: "Commissioner", ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -91,6 +92,7 @@
 
   --background: #0088ff;
   --foreground: #ffffff;
+  --heading: #ffffff;
 
   --surface: #005596;
   --card: #00497e;
@@ -171,6 +173,64 @@
 
 .dark {
   color-scheme: dark;
+}
+
+/* Instant Credit: scoped light dashboard palette for the wallet top-up page. */
+.instant-credit {
+  --radius: 10px;
+
+  --background: #f6f7f9;
+  --foreground: #141821;
+  --heading: #0a0e16;
+
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card-foreground: #141821;
+  --popover: #ffffff;
+  --popover-foreground: #141821;
+
+  --primary: #2358d6;
+  --primary-foreground: #ffffff;
+  --accent: #2358d6;
+  --accent-foreground: #ffffff;
+  --gold: #8a5a00;
+
+  --secondary: #eef2f8;
+  --secondary-foreground: #141821;
+  --muted: #eef1f6;
+  --muted-foreground: #566073;
+
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --success: #157347;
+  --success-foreground: #ffffff;
+  --warning: #8a5a00;
+  --warning-foreground: #ffffff;
+
+  --border: #dce2ea;
+  --input: #ffffff;
+  --ring: #2358d6;
+
+  --gradient-surface: none;
+  --gradient-panel: none;
+  --shadow-card: 0 1px 2px rgba(10, 14, 22, 0.05), 0 16px 40px rgba(10, 14, 22, 0.08);
+  --shadow-button: 0 1px 2px rgba(10, 14, 22, 0.08);
+  --rim-highlight: inset 0 0 0 1px rgba(10, 14, 22, 0.05);
+  --text-shadow-crisp: none;
+
+  font-family: var(--font-sans);
+  color-scheme: light;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.instant-credit :is(h1, h2, h3, h4, .font-display, button) {
+  font-family: var(--font-sans);
+  text-shadow: none;
+}
+
+.instant-credit :is(h1, h2, h3, h4) {
+  color: var(--heading);
 }
 
 /* Midnight Lobby: scoped stage palette for the admin tournament creation form. */
