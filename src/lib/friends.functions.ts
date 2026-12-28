@@ -89,6 +89,54 @@ export const searchPlayers = createServerFn({ method: "POST" })
     };
   });
 
+export const getFriendsOverview = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: requests, error } = await supabaseAdmin
+      .from("friend_requests")
+      .select("id,sender_id,receiver_id,status,created_at")
+      .or(`sender_id.eq.${context.userId},receiver_id.eq.${context.userId}`);
+    if (error) return { ok: false as const, error: "Could not load your friends. Try again." };
+
+    const overview = buildFriendsOverview(context.userId, (requests ?? []) as FriendRequestRecord[]);
+    const otherIds = [
+      ...new Set([
+        ...overview.friends.map((row) => row.userId),
+        ...overview.incoming.map((row) => row.userId),
+        ...overview.outgoing.map((row) => row.userId),
+      ]),
+    ];
+
+    let profiles: {
+      id: string;
+      username: string;
+      avatarUrl: string | null;
+      ringColor: string | null;
+    }[] = [];
+    if (otherIds.length > 0) {
+      const { data, error: profileError } = await supabaseAdmin
+        .from("profiles")
+        .select("id,username,avatar_url,profile_ring_color")
+        .in("id", otherIds);
+      if (profileError) return { ok: false as const, error: "Could not load your friends. Try again." };
+      profiles = ((data ?? []) as {
+        id: string;
+        username: string | null;
+        avatar_url: string | null;
+        profile_ring_color: string | null;
+      }[]).map((profile) => ({
+        id: profile.id,
+        username: profile.username ?? "Player",
+        avatarUrl: profile.avatar_url,
+        ringColor: profile.profile_ring_color ?? null,
+      }));
+    }
+
+    return { ok: true as const, overview, profiles };
+  });
+
 export const sendFriendRequest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => friendRequestSchema.parse(d))

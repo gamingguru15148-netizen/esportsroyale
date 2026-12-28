@@ -1,12 +1,8 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  buildFriendsOverview,
-  countUnreadBySender,
-  type FriendRequestRecord,
-  type FriendsOverview,
-} from "@/lib/friends";
+import { countUnreadBySender, type FriendsOverview } from "@/lib/friends";
+import { getFriendsOverview } from "@/lib/friends.functions";
 
 export type FriendProfile = {
   id: string;
@@ -31,38 +27,16 @@ export function useFriendsData(userId: string | null) {
     queryKey: ["friends", userId],
     enabled: Boolean(userId),
     queryFn: async () => {
-      const { data: requests, error } = await supabase
-        .from("friend_requests")
-        .select("id,sender_id,receiver_id,status,created_at")
-        .or(`sender_id.eq.${userId},receiver_id.eq.${userId}`);
-      if (error) throw error;
-
-      const overview = buildFriendsOverview(userId!, (requests ?? []) as FriendRequestRecord[]);
-      const otherIds = [
-        ...new Set([
-          ...overview.friends.map((row) => row.userId),
-          ...overview.incoming.map((row) => row.userId),
-          ...overview.outgoing.map((row) => row.userId),
-        ]),
-      ];
+      const res = await getFriendsOverview();
+      if (!res.ok) throw new Error(res.error);
       const profiles = new Map<string, FriendProfile>();
-      if (otherIds.length > 0) {
-        const { data, error: profileError } = await supabase
-          .from("profiles")
-          .select("id,username,avatar_url,profile_ring_color")
-          .in("id", otherIds);
-        if (profileError) throw profileError;
-        for (const profile of data ?? []) {
-          profiles.set(profile.id, {
-            id: profile.id,
-            username: profile.username ?? "Player",
-            avatarUrl: profile.avatar_url,
-            ringColor: profile.profile_ring_color ?? null,
-          });
-        }
+      for (const profile of res.profiles) {
+        profiles.set(profile.id, profile);
       }
-
-      return { overview, profiles } as { overview: FriendsOverview; profiles: Map<string, FriendProfile> };
+      return { overview: res.overview, profiles } as {
+        overview: FriendsOverview;
+        profiles: Map<string, FriendProfile>;
+      };
     },
     refetchInterval: 15_000,
   });

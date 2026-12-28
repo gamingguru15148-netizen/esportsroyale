@@ -17,7 +17,7 @@ import { GameIdentityForm } from "@/components/GameIdentityForm";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { CoinAmount } from "@/components/CoinIcon";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
-import { FileText, LifeBuoy, LogOut, KeyRound, Cookie, Pencil, Share2, Users, ChevronRight } from "lucide-react";
+import { FileText, LifeBuoy, LogOut, KeyRound, Cookie, Pencil, Share2 } from "lucide-react";
 import { ConnectWithUsSheet } from "@/components/ConnectWithUsSheet";
 import { clearCookieConsent } from "@/lib/cookie-consent";
 import { formatDateOnly } from "@/lib/format";
@@ -32,7 +32,6 @@ function ProfilePage() {
   const { userId } = useSession();
   const friendsQuery = useFriendsData(userId ?? null);
   const friendCount = friendsQuery.data?.overview.friends.length ?? 0;
-  const requestCount = friendsQuery.data?.overview.incoming.length ?? 0;
   const queryClient = useQueryClient(); const navigate = useNavigate();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -97,23 +96,12 @@ function ProfilePage() {
       </div>
     </section>}
     <section className="glass-panel rounded-xl p-4" aria-labelledby="profile-friends-heading">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id="profile-friends-heading" className="font-display text-base font-bold uppercase tracking-wider">Friends</h2>
-          <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
-            {friendsQuery.isLoading
-              ? 'Loading your friends…'
-              : `${formatStatNumber(friendCount)} ${friendCount === 1 ? 'friend' : 'friends'}${requestCount > 0 ? ` · ${formatStatNumber(requestCount)} ${requestCount === 1 ? 'request' : 'requests'}` : ''}`}
-          </p>
-        </div>
-        <Button asChild className="min-h-11 w-full sm:w-auto">
-          <Link to="/friends">
-            <Users aria-hidden="true" />
-            Open Friends
-            <ChevronRight aria-hidden="true" />
-          </Link>
-        </Button>
-      </div>
+      <h2 id="profile-friends-heading" className="font-display text-base font-bold uppercase tracking-wider">Friends</h2>
+      <p className="mt-1 text-sm text-muted-foreground" aria-live="polite">
+        {friendsQuery.isLoading
+          ? 'Loading your friends…'
+          : `${formatStatNumber(friendCount)} ${friendCount === 1 ? 'friend' : 'friends'}`}
+      </p>
     </section>
     <section className="glass-panel rounded-xl p-4" aria-labelledby="career-stats-heading">
       <div className="mb-3 flex items-center justify-between gap-3">
