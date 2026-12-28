@@ -29,15 +29,13 @@ export const Route = createFileRoute("/api/spacepay/webhook")({
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-          let deposit:
-            | {
-                id: string;
-                method: string;
-                status: string;
-                spacepay_payment_id: string | null;
-                spacepay_amount_paise: number | null;
-              }
-            | null = null;
+          let deposit: {
+            id: string;
+            method: string;
+            status: string;
+            spacepay_payment_id: string | null;
+            spacepay_amount_paise: number | null;
+          } | null = null;
           let spacepayOrderId: string | null = null;
 
           for (const orderId of orderIds) {
@@ -60,7 +58,8 @@ export const Route = createFileRoute("/api/spacepay/webhook")({
                 .maybeSingle();
               if (byId.data) {
                 deposit = byId.data;
-                spacepayOrderId = byId.data.spacepay_payment_id ?? (orderId === byId.data.id ? null : orderId);
+                spacepayOrderId =
+                  byId.data.spacepay_payment_id ?? (orderId === byId.data.id ? null : orderId);
                 break;
               }
             }

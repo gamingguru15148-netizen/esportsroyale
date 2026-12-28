@@ -103,10 +103,7 @@ export function parseOrderStatusResponse(body: unknown): SpacePayOrderResult {
   const message = pickString(root, ["message", "MSG", "error"]);
   if (root.status !== true) return { found: false, message, order: null };
   const details =
-    asRecord(root.order_details) ??
-    asRecord(root.orderDetails) ??
-    asRecord(root.result) ??
-    root;
+    asRecord(root.order_details) ?? asRecord(root.orderDetails) ?? asRecord(root.result) ?? root;
   const orderId = pickString(details, ["ORDERID", "orderId", "order_id"]);
   const status = pickString(details, ["STATUS", "status"]);
   if (!orderId || !status) return { found: false, message, order: null };
@@ -168,13 +165,7 @@ export function extractSpacePayOrderIds(rawBody: string): string[] {
     if (depth > 4) return;
     const record = asRecord(value);
     if (!record) return;
-    for (const key of [
-      "order_id",
-      "orderId",
-      "ORDERID",
-      "merchant_order_id",
-      "merchantOrderId",
-    ]) {
+    for (const key of ["order_id", "orderId", "ORDERID", "merchant_order_id", "merchantOrderId"]) {
       const candidate = pickString(record, [key]);
       if (candidate) ids.add(candidate);
     }

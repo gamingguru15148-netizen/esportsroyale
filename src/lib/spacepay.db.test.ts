@@ -92,8 +92,12 @@ async function setupDatabase() {
     returns text language sql as $$ select 'none'::text $$;
   `);
 
-  await db.unsafe(readFileSync(resolve("supabase/migrations/20261231120000_spacepay_payments.sql"), "utf8"));
-  await db.unsafe(readFileSync(resolve("supabase/migrations/20261231130000_spacepay_upi_inr.sql"), "utf8"));
+  await db.unsafe(
+    readFileSync(resolve("supabase/migrations/20261231120000_spacepay_payments.sql"), "utf8"),
+  );
+  await db.unsafe(
+    readFileSync(resolve("supabase/migrations/20261231130000_spacepay_upi_inr.sql"), "utf8"),
+  );
 
   await db`
     insert into auth.users (id) values (${PLAYER_A}::uuid), (${PLAYER_B}::uuid)
@@ -125,7 +129,9 @@ async function insertSpacePayDeposit(amount: number, paise: number, paymentId: s
 
 async function confirm(depositId: string, paymentId: string, paidPaise: number | null) {
   if (!db) throw new Error("test database not ready");
-  const [row] = await db<{ res: { ok: boolean; error?: string; status?: string; coins?: number; already?: boolean } }[]>`
+  const [row] = await db<
+    { res: { ok: boolean; error?: string; status?: string; coins?: number; already?: boolean } }[]
+  >`
     select public.confirm_spacepay_deposit(${depositId}::uuid, ${paymentId}, ${paidPaise}::integer) as res
   `;
   return row.res;
@@ -172,52 +178,62 @@ test("migration moves deposits to INR paise and enforces minimums", { skip }, as
   ok(minOk.id, "₹1 SpacePay deposit is accepted");
 });
 
-test("confirming a SpacePay deposit credits coins once and records an audit row", { skip }, async () => {
-  const depositId = await insertSpacePayDeposit(400, 40000, "pay_ok");
-  if (!db) throw new Error("test database not ready");
+test(
+  "confirming a SpacePay deposit credits coins once and records an audit row",
+  { skip },
+  async () => {
+    const depositId = await insertSpacePayDeposit(400, 40000, "pay_ok");
+    if (!db) throw new Error("test database not ready");
 
-  const wrongPayment = await confirm(depositId, "pay_other", 40000);
-  equal(wrongPayment.ok, false);
+    const wrongPayment = await confirm(depositId, "pay_other", 40000);
+    equal(wrongPayment.ok, false);
 
-  const underpaid = await confirm(depositId, "pay_ok", 39999);
-  equal(underpaid.ok, false);
+    const underpaid = await confirm(depositId, "pay_ok", 39999);
+    equal(underpaid.ok, false);
 
-  const first = await confirm(depositId, "pay_ok", 40000);
-  equal(first.ok, true);
-  equal(first.status, "approved");
-  equal(first.coins, 200);
+    const first = await confirm(depositId, "pay_ok", 40000);
+    equal(first.ok, true);
+    equal(first.status, "approved");
+    equal(first.coins, 200);
 
-  const again = await confirm(depositId, "pay_ok", 40000);
-  equal(again.ok, true);
-  equal(again.already, true);
-  equal(again.coins, 0);
+    const again = await confirm(depositId, "pay_ok", 40000);
+    equal(again.ok, true);
+    equal(again.already, true);
+    equal(again.coins, 0);
 
-  const [deposit] = await db<{ status: string; amount: number }[]>`
+    const [deposit] = await db<{ status: string; amount: number }[]>`
     select status, amount from public.deposits where id = ${depositId}::uuid
   `;
-  equal(deposit.status, "approved");
+    equal(deposit.status, "approved");
 
-  const [profile] = await db<{ has_deposited: boolean }[]>`
+    const [profile] = await db<{ has_deposited: boolean }[]>`
     select has_deposited from public.profiles where id = ${PLAYER_A}::uuid
   `;
-  equal(profile.has_deposited, true);
+    equal(profile.has_deposited, true);
 
-  const txns = await db<{ amount: bigint; type: string }[]>`
+    const txns = await db<{ amount: bigint; type: string }[]>`
     select amount, type from public.wallet_transactions where user_id = ${PLAYER_A}::uuid
   `;
-  equal(txns.length, 1);
-  equal(Number(txns[0].amount), 200);
-  equal(txns[0].type, "deposit");
+    equal(txns.length, 1);
+    equal(Number(txns[0].amount), 200);
+    equal(txns[0].type, "deposit");
 
-  const audit = await db<{ admin_id: string | null; action: string; details: { gateway: string; payment_id: string } }[]>`
+    const audit = await db<
+      {
+        admin_id: string | null;
+        action: string;
+        details: { gateway: string; payment_id: string };
+      }[]
+    >`
     select admin_id, action, details from public.admin_audit_log where target_id = ${depositId}
   `;
-  equal(audit.length, 1);
-  equal(audit[0].admin_id, null);
-  equal(audit[0].action, "deposit_approved");
-  equal(audit[0].details.gateway, "spacepay");
-  equal(audit[0].details.payment_id, "pay_ok");
-});
+    equal(audit.length, 1);
+    equal(audit[0].admin_id, null);
+    equal(audit[0].action, "deposit_approved");
+    equal(audit[0].details.gateway, "spacepay");
+    equal(audit[0].details.payment_id, "pay_ok");
+  },
+);
 
 test("failed SpacePay payments mark the deposit rejected without crediting", { skip }, async () => {
   const depositId = await insertSpacePayDeposit(400, 40000, "pay_fail");

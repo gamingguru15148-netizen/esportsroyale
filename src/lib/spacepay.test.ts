@@ -84,7 +84,10 @@ test("createSpacePayPayment posts to /pay and returns the redirect URL", async (
     return jsonResponse({
       status: true,
       message: "Order created successfully",
-      result: { orderId: "ORD_1768753123456", payment_url: "https://spacepay.in/pay/ORD_1768753123456" },
+      result: {
+        orderId: "ORD_1768753123456",
+        payment_url: "https://spacepay.in/pay/ORD_1768753123456",
+      },
     });
   }) as typeof fetch;
 
@@ -120,7 +123,8 @@ test("createSpacePayPayment handles API errors, bad payloads and network failure
     orderId: "order-1",
     redirectUrl: "https://example.com/wallet",
     customerMobile: "9876543210",
-    fetchImpl: (async () => jsonResponse({ status: false, message: "Invalid API credentials" }, 401)) as typeof fetch,
+    fetchImpl: (async () =>
+      jsonResponse({ status: false, message: "Invalid API credentials" }, 401)) as typeof fetch,
   });
   deepEqual(apiError, { ok: false, error: "Invalid API credentials" });
 
@@ -129,7 +133,8 @@ test("createSpacePayPayment handles API errors, bad payloads and network failure
     orderId: "order-1",
     redirectUrl: "https://example.com/wallet",
     customerMobile: "9876543210",
-    fetchImpl: (async () => jsonResponse({ status: true, result: { orderId: "ORD_1" } })) as typeof fetch,
+    fetchImpl: (async () =>
+      jsonResponse({ status: true, result: { orderId: "ORD_1" } })) as typeof fetch,
   });
   equal(badPayload.ok, false);
 
@@ -204,20 +209,13 @@ test("getSpacePayOrder queries order-status and parses order_details", async () 
     },
   });
 
-  const denied = await getSpacePayOrder(
-    config,
-    "ORD_1",
-    (async () => jsonResponse({ status: false, message: "Invalid API credentials" }, 401)) as typeof fetch,
-  );
+  const denied = await getSpacePayOrder(config, "ORD_1", (async () =>
+    jsonResponse({ status: false, message: "Invalid API credentials" }, 401)) as typeof fetch);
   deepEqual(denied, { found: false, message: "Invalid API credentials", order: null });
 
-  const offline = await getSpacePayOrder(
-    config,
-    "ORD_1",
-    (async () => {
-      throw new Error("offline");
-    }) as typeof fetch,
-  );
+  const offline = await getSpacePayOrder(config, "ORD_1", (async () => {
+    throw new Error("offline");
+  }) as typeof fetch);
   deepEqual(offline, { found: false, message: null, order: null });
 });
 
@@ -228,7 +226,10 @@ test("parseOrderStatusResponse requires status true and an order id", () => {
     order: null,
   });
   deepEqual(parseOrderStatusResponse(null), { found: false, message: null, order: null });
-  equal(parseOrderStatusResponse({ status: true, order_details: { ORDERID: "ORD_1" } }).found, false);
+  equal(
+    parseOrderStatusResponse({ status: true, order_details: { ORDERID: "ORD_1" } }).found,
+    false,
+  );
   const pending = parseOrderStatusResponse({
     status: true,
     order_details: { ORDERID: "ORD_1", STATUS: "PENDING", AMOUNT: "100.50" },
@@ -241,7 +242,15 @@ test("decideSpacePayAction maps SpacePay statuses to confirm, fail or ignore", (
   for (const status of ["success", "SUCCESS", "TXN_SUCCESS", "completed", "PAID"]) {
     equal(decideSpacePayAction(status), "confirm", status);
   }
-  for (const status of ["failed", "TXN_FAILURE", "failure", "expired", "cancelled", "CANCELLED", "rejected"]) {
+  for (const status of [
+    "failed",
+    "TXN_FAILURE",
+    "failure",
+    "expired",
+    "cancelled",
+    "CANCELLED",
+    "rejected",
+  ]) {
     equal(decideSpacePayAction(status), "fail", status);
   }
   for (const status of ["pending", "PENDING", "processing", "", null, undefined]) {
@@ -252,10 +261,9 @@ test("decideSpacePayAction maps SpacePay statuses to confirm, fail or ignore", (
 test("extractSpacePayOrderIds reads order ids from common webhook payload shapes", () => {
   deepEqual(extractSpacePayOrderIds('{"order_id":"ORD_1"}'), ["ORD_1"]);
   deepEqual(extractSpacePayOrderIds('{"data":{"orderId":"ORD_2"}}'), ["ORD_2"]);
-  deepEqual(
-    extractSpacePayOrderIds('{"ORDERID":"ORD_3","order_details":{"ORDERID":"ORD_3"}}'),
-    ["ORD_3"],
-  );
+  deepEqual(extractSpacePayOrderIds('{"ORDERID":"ORD_3","order_details":{"ORDERID":"ORD_3"}}'), [
+    "ORD_3",
+  ]);
   deepEqual(extractSpacePayOrderIds('{"merchant_order_id":"uuid-1","order_id":"ORD_4"}'), [
     "ORD_4",
     "uuid-1",

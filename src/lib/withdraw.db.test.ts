@@ -65,7 +65,9 @@ async function setupDatabase() {
     $$;
   `);
 
-  await db.unsafe(readFileSync(resolve("drizzle/migrations/0026_withdraw_winnings_only.sql"), "utf8"));
+  await db.unsafe(
+    readFileSync(resolve("drizzle/migrations/0026_withdraw_winnings_only.sql"), "utf8"),
+  );
 
   await db`
     insert into public.profiles (id, coins)
@@ -152,19 +154,23 @@ test("minimum withdrawal is still enforced", { skip }, async () => {
   ok(res.error?.includes("Minimum withdrawal is 30"), `unexpected error: ${res.error}`);
 });
 
-test("my_winnings_balance counts prizes, refunds and holds, per signed-in user", { skip }, async () => {
-  equal(await winningsBalance(PLAYER_A), 0);
-  equal(await winningsBalance(PLAYER_B), 350);
+test(
+  "my_winnings_balance counts prizes, refunds and holds, per signed-in user",
+  { skip },
+  async () => {
+    equal(await winningsBalance(PLAYER_A), 0);
+    equal(await winningsBalance(PLAYER_B), 350);
 
-  if (!db) throw new Error("test database not ready");
-  let denied = false;
-  try {
-    await db.begin(async (tx) => {
-      await tx`set local role anon`;
-      await tx`select public.my_winnings_balance()`;
-    });
-  } catch {
-    denied = true;
-  }
-  equal(denied, true, "my_winnings_balance is closed to anon");
-});
+    if (!db) throw new Error("test database not ready");
+    let denied = false;
+    try {
+      await db.begin(async (tx) => {
+        await tx`set local role anon`;
+        await tx`select public.my_winnings_balance()`;
+      });
+    } catch {
+      denied = true;
+    }
+    equal(denied, true, "my_winnings_balance is closed to anon");
+  },
+);
