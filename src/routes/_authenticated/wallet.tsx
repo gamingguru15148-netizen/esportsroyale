@@ -387,7 +387,9 @@ function WalletPage() {
                   ? `Deposit · UPI (SpacePay)${
                       d.spacepay_amount_paise ? ` (₹${d.spacepay_amount_paise / 100})` : ""
                     }`
-                  : `Deposit · UTR ${d.utr}`
+                  : d.screenshot_path
+                    ? "Deposit · UPI payment"
+                    : `Deposit · UTR ${d.utr}`
               }
               date={d.created_at}
               amount={d.amount}

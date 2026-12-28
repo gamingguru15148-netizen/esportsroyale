@@ -3,7 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { reviewDeposit } from "@/lib/admin.functions";
 import { AdminPage, type AdminOverview } from "@/components/admin/AdminShell";
-import { Empty, Row } from "@/components/admin/admin-ui";
+import { Empty, ProofPreview, Row } from "@/components/admin/admin-ui";
+import { TopupOffersManager } from "@/components/admin/TopupOffersManager";
 import { CoinAmount } from "@/components/CoinIcon";
 import { formatDateTime } from "@/lib/format";
 
@@ -40,7 +41,19 @@ function DepositsList({ d, refresh }: { d: AdminOverview; refresh: () => void })
               ? `UPI (SpacePay) ₹${((dep.spacepay_amount_paise ?? 0) / 100).toFixed(2)}${
                   dep.spacepay_payment_id ? ` · ${dep.spacepay_payment_id}` : ""
                 } · ${formatDateTime(dep.created_at)}`
-              : `UTR ${dep.utr} · ${formatDateTime(dep.created_at)}`
+              : dep.screenshot_path
+                ? `UPI payment · screenshot attached · ${formatDateTime(dep.created_at)}`
+                : `UTR ${dep.utr} · ${formatDateTime(dep.created_at)}`
+          }
+          extra={
+            dep.screenshot_path ? (
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Payment screenshot
+                </span>
+                <ProofPreview path={dep.screenshot_path} bucket="deposit-screenshots" />
+              </div>
+            ) : null
           }
           status={dep.status}
           onApprove={async () => {
@@ -63,8 +76,17 @@ function DepositsList({ d, refresh }: { d: AdminOverview; refresh: () => void })
 
 function DepositsPage() {
   return (
-    <AdminPage title="Deposits" description="Review and approve Royal Coin deposits.">
-      {(d, refresh) => <DepositsList d={d} refresh={refresh} />}
+    <AdminPage title="Deposits" description="Review Royal Coin deposits and manage top-up offers.">
+      {(d, refresh) => (
+        <div className="space-y-6">
+          <DepositsList d={d} refresh={refresh} />
+          <TopupOffersManager
+            offers={d.topup_offers ?? []}
+            ready={d.topupOffersReady !== false}
+            onDone={refresh}
+          />
+        </div>
+      )}
     </AdminPage>
   );
 }

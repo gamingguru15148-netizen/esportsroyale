@@ -4,6 +4,7 @@ import { gameIdentitySchema } from "./account-validation";
 import { z } from "zod";
 import { passwordSchema } from "@/lib/password";
 import { resolveTopupOffer, type TopupOffer } from "./topup-offers";
+import { DEPOSIT_SCREENSHOT_BUCKET, isValidDepositScreenshotPath } from "./deposit-screenshots";
 
 type Admin = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 
@@ -268,12 +269,15 @@ export const submitDeposit = createServerFn({ method: "POST" })
     z
       .object({
         amount: z.number().int().min(10, "Minimum deposit is 10 Royal Coins").max(100000),
-        utr: z
+        screenshotPath: z
           .string()
           .trim()
-          .min(6, "Enter a valid UTR number")
-          .max(30)
-          .regex(/^[a-zA-Z0-9]+$/, "UTR must be letters and numbers only"),
+          .min(3, "Attach a screenshot of your payment")
+          .max(300)
+          .regex(
+            /^[0-9a-f-]{36}\/[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)$/i,
+            "Invalid payment screenshot",
+          ),
         offerId: z.string().uuid().nullable().optional(),
       })
       .parse(d),
@@ -284,12 +288,27 @@ export const submitDeposit = createServerFn({ method: "POST" })
     if (!(await allow(supabaseAdmin, context.userId, "deposit", 5, 60)))
       return { ok: false as const, error: "Too many add-money requests. Try again in an hour." };
 
+    if (!isValidDepositScreenshotPath(data.screenshotPath, context.userId)) {
+      return { ok: false as const, error: "Upload a payment screenshot and try again." };
+    }
+
+    const slash = data.screenshotPath.indexOf("/");
+    const folder = data.screenshotPath.slice(0, slash);
+    const filename = data.screenshotPath.slice(slash + 1);
+    const { data: files, error: listError } = await supabaseAdmin.storage
+      .from(DEPOSIT_SCREENSHOT_BUCKET)
+      .list(folder, { search: filename, limit: 1 });
+    if (listError || !files?.some((f) => f.name === filename)) {
+      return { ok: false as const, error: "Upload a payment screenshot and try again." };
+    }
+
     const { data: dupe } = await supabaseAdmin
       .from("deposits")
       .select("id")
-      .eq("utr", data.utr)
+      .eq("screenshot_path", data.screenshotPath)
       .maybeSingle();
-    if (dupe) return { ok: false as const, error: "That UTR number was already submitted." };
+    if (dupe)
+      return { ok: false as const, error: "That payment screenshot was already submitted." };
 
     const offerResult = await resolveTopupOffer(
       async (id) => {
@@ -309,7 +328,7 @@ export const submitDeposit = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin.from("deposits").insert({
       user_id: context.userId,
       amount: data.amount,
-      utr: data.utr,
+      screenshot_path: data.screenshotPath,
       topup_offer_id: offer?.id ?? null,
       bonus_coins: offer?.bonus_coins ?? 0,
     });

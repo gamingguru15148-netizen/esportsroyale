@@ -60,9 +60,9 @@ Violations may result in a warning, forfeiture of Royal Coins earned through the
 6. ROYAL COINS, WALLET & PAYMENTS
 - Royal Coins are the App's in-app currency, used for tournament entry, task rewards, and referral rewards.
 - The conversion rate is shown above and on the Wallet, Redeem and Refer pages.
-- Adding Royal Coins: Deposits are made via the QR code shown in the Wallet section. After payment, you must submit the correct UTR (transaction reference) number within the displayed time window. Deposits are confirmed manually and may take up to 24 hours. We are not responsible for delays or failures caused by entering an incorrect UTR number or paying to the wrong QR/account.
+- Adding Royal Coins: Deposits are made via the QR code or UPI shown in the Wallet section. After payment, you must upload a clear screenshot of the payment confirmation within the displayed time window. Deposits are confirmed manually and may take up to 24 hours. We are not responsible for delays or failures caused by an unclear screenshot or paying to the wrong QR/account.
 - Withdrawals: The minimum withdrawal amount is 30 Royal Coins. You must provide a valid UPI ID in your own name. Withdrawal requests are processed within 24-48 hours. We may decline or delay a withdrawal for verification purposes if fraud is suspected.
-- Failed or disputed transactions: If a deposit is not confirmed within a reasonable time after UTR submission, contact support with proof of payment. Refunds for accidental or duplicate payments will be reviewed on a case-by-case basis.
+- Failed or disputed transactions: If a deposit is not confirmed within a reasonable time after submitting your payment screenshot, contact support with proof of payment. Refunds for accidental or duplicate payments will be reviewed on a case-by-case basis.
 - Royal Coins have no cash value except through the withdrawal mechanism described above, and cannot be transferred between accounts outside of that mechanism.
 - We reserve the right to reverse Royal Coin balances obtained through fraud, payment reversal (e.g. chargebacks), or violation of these Terms.
 
@@ -96,7 +96,7 @@ We aim to provide reliable service but do not guarantee uninterrupted availabili
 We reserve the right to suspend or permanently terminate accounts that violate these Terms, including forfeiture of Royal Coin balances obtained through the violation, at our discretion.
 
 15. LIMITATION OF LIABILITY
-To the fullest extent permitted by law, ESPORTS ROYALE is not responsible for indirect losses, data loss, or damages resulting from use of, or inability to use, the App, including losses arising from payment errors caused by user mistake (e.g. incorrect UTR or UPI details).
+To the fullest extent permitted by law, ESPORTS ROYALE is not responsible for indirect losses, data loss, or damages resulting from use of, or inability to use, the App, including losses arising from payment errors caused by user mistake (e.g. incorrect UPI details or an unclear payment screenshot).
 
 16. PRIVACY
 Our collection and use of your personal and payment-related information is described in our Privacy Policy. By using the App, you consent to that collection and use.

@@ -9,7 +9,7 @@ export const SUPPORT_FAQ: SupportFaqItem[] = [
     id: "add-coins",
     question: "How do I add Royal Coins?",
     answer:
-      "Open Wallet and tap Add Coins. Pick an instant top-up of ₹10, ₹30 or ₹50, enter any custom amount, and apply an active offer for bonus coins — for example, top up ₹50 and get 5 extra Royal Coins. Pay over UPI through SpacePay and your Royal Coins, plus any offer bonus, are credited automatically once the payment is confirmed. You can also pay to the manual UPI QR and submit your UTR; those top-ups are added after an admin review.",
+      "Open Wallet and tap Add Coins. Pick an instant top-up of ₹10, ₹30 or ₹50, enter any custom amount, and apply an active offer for bonus coins — for example, top up ₹50 and get 5 extra Royal Coins. Pay over UPI through SpacePay and your Royal Coins, plus any offer bonus, are credited automatically once the payment is confirmed. You can also pay to the manual UPI QR and upload a screenshot of the payment; those top-ups are added after an admin review.",
   },
   {
     id: "withdraw-coins",
@@ -63,7 +63,7 @@ export const SUPPORT_FAQ: SupportFaqItem[] = [
     id: "topup-pending",
     question: "What if my top-up hasn't arrived yet?",
     answer:
-      "SpacePay UPI top-ups are credited automatically once the payment is confirmed. Manual UPI payments are verified by an admin and can take a little longer. If your coins still haven't arrived, message support with your UTR number and the amount you paid.",
+      "SpacePay UPI top-ups are credited automatically once the payment is confirmed. Manual UPI payments are verified by an admin and can take a little longer. If your coins still haven't arrived, message support with your payment screenshot and the amount you paid.",
   },
   {
     id: "withdrawal-rejected",

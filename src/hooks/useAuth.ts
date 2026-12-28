@@ -144,3 +144,18 @@ export function useTaskProofUrl(path: string | null | undefined) {
     },
   });
 }
+
+export function useDepositScreenshotUrl(path: string | null | undefined) {
+  return useQuery({
+    queryKey: ["deposit-screenshot", path],
+    enabled: Boolean(path),
+    staleTime: 1000 * 60 * 30,
+    queryFn: async () => {
+      if (!path) return null;
+      const { data } = await supabase.storage
+        .from("deposit-screenshots")
+        .createSignedUrl(path, 60 * 60);
+      return data?.signedUrl ?? null;
+    },
+  });
+}

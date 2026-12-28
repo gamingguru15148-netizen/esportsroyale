@@ -8,13 +8,21 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  ImagePlus,
   RefreshCw,
   Sparkles,
   Timer,
+  X,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAssetUrl, useProfile, useSettings } from "@/hooks/useAuth";
+import { useAssetUrl, useProfile, useSession, useSettings } from "@/hooks/useAuth";
 import { submitDeposit } from "@/lib/app.functions";
+import {
+  DEPOSIT_SCREENSHOT_BUCKET,
+  depositScreenshotError,
+  depositScreenshotPath,
+  MAX_DEPOSIT_SCREENSHOT_BYTES,
+} from "@/lib/deposit-screenshots";
 import { createSpacePayDeposit, getSpacePayStatus } from "@/lib/spacepay.functions";
 import { normalizeIndianMobile, royalCoinsForRupees } from "@/lib/spacepay";
 import {
@@ -45,7 +53,6 @@ type SubmittedTopup = {
   bonusCoins: number;
   totalCoins: number;
   offerLabel: string | null;
-  utr: string;
 };
 
 export const Route = createFileRoute("/_authenticated/wallet_/topup")({
@@ -72,9 +79,12 @@ function TopUpPage() {
   const rupeesPerCoin = useRupeesPerCoin();
   const queryClient = useQueryClient();
 
+  const { userId } = useSession();
   const [amount, setAmount] = useState("");
   const [mobile, setMobile] = useState("");
-  const [utr, setUtr] = useState("");
+  const [screenshot, setScreenshot] = useState<File | null>(null);
+  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
+  const [fileInputKey, setFileInputKey] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(300);
   const [payMethod, setPayMethod] = useState<"upi" | "spacepay" | null>(null);
   const [appliedOfferId, setAppliedOfferId] = useState<string | null>(null);
@@ -166,14 +176,47 @@ function TopUpPage() {
     }
   }
 
+  useEffect(() => {
+    if (!screenshot) {
+      setScreenshotPreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(screenshot);
+    setScreenshotPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [screenshot]);
+
+  function onPickScreenshot(file: File | null) {
+    setErrorMessage(null);
+    if (!file) return;
+    const invalid = depositScreenshotError(file);
+    if (invalid) {
+      setScreenshot(null);
+      setErrorMessage(invalid);
+      setFileInputKey((k) => k + 1);
+      return;
+    }
+    setScreenshot(file);
+  }
+
+  function clearScreenshot() {
+    setScreenshot(null);
+    setFileInputKey((k) => k + 1);
+    setErrorMessage(null);
+  }
+
   async function onManualDeposit() {
     setErrorMessage(null);
     if (!amountValid) {
       setErrorMessage(`Minimum deposit is ₹${minTopup}.`);
       return;
     }
-    if (!utr.trim()) {
-      setErrorMessage("Enter the UTR / reference number of your payment.");
+    if (!screenshot) {
+      setErrorMessage("Attach a screenshot of your UPI payment.");
+      return;
+    }
+    if (!userId) {
+      setErrorMessage("Sign in again to submit your payment.");
       return;
     }
     if (secondsLeft === 0) {
@@ -181,11 +224,22 @@ function TopUpPage() {
       return;
     }
     setBusy(true);
+    let uploadedPath: string | null = null;
     try {
+      const path = depositScreenshotPath(userId, screenshot);
+      const { error: uploadError } = await supabase.storage
+        .from(DEPOSIT_SCREENSHOT_BUCKET)
+        .upload(path, screenshot, { contentType: screenshot.type, upsert: false });
+      if (uploadError) {
+        setErrorMessage("Could not upload the screenshot. Check the file and try again.");
+        return;
+      }
+      uploadedPath = path;
       const res = await submitDeposit({
-        data: { amount: value, utr: utr.trim(), offerId: activeOffer?.id ?? null },
+        data: { amount: value, screenshotPath: path, offerId: activeOffer?.id ?? null },
       });
       if (!res.ok) {
+        await supabase.storage.from(DEPOSIT_SCREENSHOT_BUCKET).remove([path]);
         setErrorMessage(res.error);
         return;
       }
@@ -195,11 +249,15 @@ function TopUpPage() {
         bonusCoins,
         totalCoins,
         offerLabel: activeOffer ? topupOfferLabel(activeOffer) : null,
-        utr: utr.trim(),
       });
+      setScreenshot(null);
+      setFileInputKey((k) => k + 1);
       queryClient.invalidateQueries();
     } catch {
-      setErrorMessage("Enter a valid amount and UTR number, then try again.");
+      if (uploadedPath) {
+        await supabase.storage.from(DEPOSIT_SCREENSHOT_BUCKET).remove([uploadedPath]);
+      }
+      setErrorMessage("Enter a valid amount and payment screenshot, then try again.");
     } finally {
       setBusy(false);
     }
@@ -239,7 +297,8 @@ function TopUpPage() {
   function resetForAnother() {
     setSubmitted(null);
     setAmount("");
-    setUtr("");
+    setScreenshot(null);
+    setFileInputKey((k) => k + 1);
     setAppliedOfferId(null);
     setErrorMessage(null);
   }
@@ -298,8 +357,9 @@ function TopUpPage() {
               Top-up request received
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              We've received your ₹{submitted.amount} top-up (UTR {submitted.utr}). Your{" "}
-              {royalCoinsLabel(submitted.totalCoins)} will be added after the payment is reviewed.
+              We've received your ₹{submitted.amount} top-up and payment screenshot. Your{" "}
+              {royalCoinsLabel(submitted.totalCoins)} will be added once our team verifies the
+              payment.
             </p>
             <dl className="mt-4 space-y-2 rounded-lg bg-secondary p-3 text-sm">
               <div className="flex justify-between gap-3">
@@ -565,7 +625,7 @@ function TopUpPage() {
                     ? "Checking available UPI options…"
                     : method === "spacepay"
                       ? `Pay via UPI through SpacePay. Minimum UPI top-up is ₹${spacepayMinRupees}. Royal Coins are credited automatically once the payment is confirmed.`
-                      : "Pay to the UPI below, then submit your UTR number. Royal Coins are credited after review."}
+                      : "Pay to the UPI below, then upload a screenshot of the payment. Royal Coins are credited after review."}
                 </p>
               </div>
 
@@ -736,20 +796,66 @@ function TopUpPage() {
                   )}
 
                   <div className="space-y-1.5">
-                    <label htmlFor="utr" className={labelClass}>
-                      UTR / reference number
+                    <label htmlFor="payment-screenshot" className={labelClass}>
+                      Payment screenshot
                     </label>
-                    <input
-                      id="utr"
-                      autoComplete="off"
-                      value={utr}
-                      onChange={(e) => {
-                        setUtr(e.target.value.replace(/[^a-zA-Z0-9]/g, ""));
-                        setErrorMessage(null);
-                      }}
-                      placeholder="123456789012"
-                      className={`${fieldClass} tabular-nums`}
-                    />
+                    <div className="rounded-lg has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-background">
+                      {screenshotPreview ? (
+                        <div className="overflow-hidden rounded-lg border border-border bg-secondary">
+                          <img
+                            src={screenshotPreview}
+                            alt="Selected payment screenshot"
+                            className="max-h-56 w-full bg-card object-contain"
+                          />
+                          <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
+                            <span className="truncate text-xs text-muted-foreground">
+                              {screenshot?.name}
+                            </span>
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              <label
+                                htmlFor="payment-screenshot"
+                                className="inline-flex min-h-9 cursor-pointer items-center rounded-md border border-border bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
+                              >
+                                Replace
+                              </label>
+                              <button
+                                type="button"
+                                onClick={clearScreenshot}
+                                aria-label="Remove payment screenshot"
+                                className={`inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground ${focusRing}`}
+                              >
+                                <X className="h-4 w-4" aria-hidden="true" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <label
+                          htmlFor="payment-screenshot"
+                          className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-secondary/40 px-4 py-5 text-center transition-colors hover:border-primary/60 hover:bg-secondary"
+                        >
+                          <ImagePlus className="h-6 w-6 text-primary" aria-hidden="true" />
+                          <span className="text-sm font-semibold text-heading">
+                            Upload payment screenshot
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            PNG, JPG or WEBP · up to {MAX_DEPOSIT_SCREENSHOT_BYTES / (1024 * 1024)}{" "}
+                            MB
+                          </span>
+                        </label>
+                      )}
+                      <input
+                        key={fileInputKey}
+                        id="payment-screenshot"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="sr-only"
+                        onChange={(e) => {
+                          onPickScreenshot(e.target.files?.[0] ?? null);
+                          e.target.value = "";
+                        }}
+                      />
+                    </div>
                   </div>
 
                   {errorMessage && <ErrorAlert message={errorMessage} />}
@@ -763,8 +869,8 @@ function TopUpPage() {
                     {secondsLeft === 0
                       ? "Timer expired — go back and retry"
                       : busy
-                        ? "Submitting…"
-                        : "Submit UTR"}
+                        ? "Uploading screenshot…"
+                        : "Submit payment screenshot"}
                   </button>
                   <p className="text-center text-xs text-muted-foreground">
                     {formatRoyalCoinRate(rupeesPerCoin)}. Coins are added after review.

@@ -368,6 +368,7 @@ export type Database = {
           id: string;
           method: string;
           reviewed_at: string | null;
+          screenshot_path: string | null;
           spacepay_amount_paise: number | null;
           spacepay_checkout_url: string | null;
           spacepay_payment_id: string | null;
@@ -384,6 +385,7 @@ export type Database = {
           id?: string;
           method?: string;
           reviewed_at?: string | null;
+          screenshot_path?: string | null;
           spacepay_amount_paise?: number | null;
           spacepay_checkout_url?: string | null;
           spacepay_payment_id?: string | null;
@@ -399,6 +401,7 @@ export type Database = {
           id?: string;
           method?: string;
           reviewed_at?: string | null;
+          screenshot_path?: string | null;
           spacepay_amount_paise?: number | null;
           spacepay_checkout_url?: string | null;
           spacepay_payment_id?: string | null;

@@ -30,7 +30,7 @@ This Privacy Policy explains how ESPORTS ROYALE ("we," "us," "the App") collects
 
 1. INFORMATION WE COLLECT
 Account information: username, email address, phone number (if collected), and password (stored securely, never in plain text).
-Payment & transaction information: UPI ID, UTR (transaction reference) numbers you submit, deposit and withdrawal amounts, and transaction timestamps. We do not collect or store your full bank account number, card details, or UPI PIN — payments happen directly between you and your UPI app.
+Payment & transaction information: UPI ID, payment screenshots and UTR (transaction reference) numbers you submit, deposit and withdrawal amounts, and transaction timestamps. We do not collect or store your full bank account number, card details, or UPI PIN — payments happen directly between you and your UPI app.
 Profile information: profile picture, if you choose to upload one.
 Device & usage information: IP address, device type, app version, and general usage activity (pages visited, tournaments joined, tasks completed). This helps us secure accounts and detect fraud, such as multiple accounts run by the same person to abuse referrals or bonuses.
 Communications: messages you send through Customer Support, and any correspondence related to disputes.

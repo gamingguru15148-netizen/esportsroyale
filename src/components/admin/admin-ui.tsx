@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useTaskProofUrl } from "@/hooks/useAuth";
+import { useDepositScreenshotUrl, useTaskProofUrl } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,12 +29,14 @@ export function Row({
   status,
   onApprove,
   onReject,
+  extra,
 }: {
   title: ReactNode;
   subtitle: ReactNode;
   status: string;
   onApprove: () => void;
   onReject: () => void;
+  extra?: ReactNode;
 }) {
   return (
     <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-xl p-3">
@@ -62,18 +64,29 @@ export function Row({
           {status}
         </span>
       )}
+      {extra ? <div className="basis-full">{extra}</div> : null}
     </div>
   );
 }
 
-export function ProofPreview({ path }: { path: string }) {
-  const { data: url } = useTaskProofUrl(path);
+export function ProofPreview({
+  path,
+  bucket = "task-proofs",
+}: {
+  path: string;
+  bucket?: "task-proofs" | "deposit-screenshots";
+}) {
+  const { data: taskUrl } = useTaskProofUrl(bucket === "task-proofs" ? path : null);
+  const { data: depositUrl } = useDepositScreenshotUrl(
+    bucket === "deposit-screenshots" ? path : null,
+  );
+  const url = bucket === "deposit-screenshots" ? depositUrl : taskUrl;
   if (!url) return null;
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className="ml-1 inline-block">
       <img
         src={url}
-        alt="Submitted proof screenshot"
+        alt={bucket === "deposit-screenshots" ? "Payment screenshot" : "Submitted proof screenshot"}
         className="h-20 w-20 rounded-md object-cover"
       />
     </a>
