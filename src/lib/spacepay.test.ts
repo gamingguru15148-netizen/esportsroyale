@@ -1,210 +1,265 @@
 import { test } from "node:test";
-import { deepEqual, equal, ok } from "node:assert/strict";
+import { deepEqual, equal } from "node:assert/strict";
 import {
-  SPACEPAY_MIN_AMOUNT_CENTS,
+  SPACEPAY_DEFAULT_API_URL,
+  SPACEPAY_MIN_AMOUNT_PAISE,
   createSpacePayPayment,
   decideSpacePayAction,
-  getSpacePayPayment,
-  hmacSha256Hex,
-  minimumRoyalCoinsForSpacePay,
-  parseCreatePaymentResponse,
-  parseInrPerUsd,
-  parsePaymentDetails,
-  parseSpacePayWebhook,
+  extractSpacePayOrderIds,
+  formatPaiseAsRupees,
+  getSpacePayOrder,
+  normalizeIndianMobile,
+  parseOrderStatusResponse,
   readSpacePayConfig,
-  usdCentsForRoyalCoins,
-  verifySpacePaySignature,
+  royalCoinsForRupees,
+  rupeesToPaise,
 } from "./spacepay";
 
 const config = {
-  secretKey: "sk_test_123",
-  webhookSecret: "whsec_test_123",
-  apiUrl: "https://api-testnet.spacepay.co.uk",
+  publicKey: "pk_test_123",
+  secretKey: "sk_test_456",
+  apiUrl: "https://spacepay.in/api/payment/v1",
 };
 
-test("config requires both secret key and webhook secret", () => {
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+test("readSpacePayConfig requires both keys and defaults to spacepay.in", () => {
   equal(readSpacePayConfig({}), null);
+  equal(readSpacePayConfig({ SPACEPAY_PUBLIC_KEY: "pk" }), null);
   equal(readSpacePayConfig({ SPACEPAY_SECRET_KEY: "sk" }), null);
-  const parsed = readSpacePayConfig({
-    SPACEPAY_SECRET_KEY: " sk ",
-    SPACEPAY_WEBHOOK_SECRET: "whs",
-    SPACEPAY_API_URL: "https://api-testnet.spacepay.co.uk/",
-  });
-  deepEqual(parsed, {
+  deepEqual(readSpacePayConfig({ SPACEPAY_PUBLIC_KEY: " pk ", SPACEPAY_SECRET_KEY: " sk " }), {
+    publicKey: "pk",
     secretKey: "sk",
-    webhookSecret: "whs",
-    apiUrl: "https://api-testnet.spacepay.co.uk",
+    apiUrl: SPACEPAY_DEFAULT_API_URL,
   });
-  equal(readSpacePayConfig({ SPACEPAY_SECRET_KEY: "sk", SPACEPAY_WEBHOOK_SECRET: "w" })?.apiUrl, "https://api.spacepay.co.uk");
-});
-
-test("amount conversion prices Royal Coins in USD cents and enforces the $4 minimum", () => {
-  equal(usdCentsForRoyalCoins(850, 85), 1000);
-  equal(usdCentsForRoyalCoins(340, 85), SPACEPAY_MIN_AMOUNT_CENTS);
-  equal(usdCentsForRoyalCoins(1, 85), 2);
-  equal(usdCentsForRoyalCoins(100, 0), 118);
-  equal(minimumRoyalCoinsForSpacePay(85), 340);
-  equal(minimumRoyalCoinsForSpacePay(83.5), 334);
-  equal(parseInrPerUsd(null), 85);
-  equal(parseInrPerUsd(-5), 85);
-  equal(parseInrPerUsd("90"), 90);
-});
-
-test("create payment response parser accepts camelCase and snake_case fields", () => {
+  equal(SPACEPAY_DEFAULT_API_URL, "https://spacepay.in/api/payment/v1");
   deepEqual(
-    parseCreatePaymentResponse({ paymentUrl: "https://pay.example/1", paymentId: "pay_1" }),
-    { paymentId: "pay_1", paymentUrl: "https://pay.example/1" },
-  );
-  deepEqual(
-    parseCreatePaymentResponse({ checkout_url: "https://pay.example/2", payment_id: "pay_2" }),
-    { paymentId: "pay_2", paymentUrl: "https://pay.example/2" },
-  );
-  deepEqual(parseCreatePaymentResponse({ payment: { id: "pay_3", url: "https://pay.example/3" } }), {
-    paymentId: "pay_3",
-    paymentUrl: "https://pay.example/3",
-  });
-  equal(parseCreatePaymentResponse({ paymentUrl: "https://pay.example/x" }), null);
-  equal(parseCreatePaymentResponse(null), null);
-});
-
-test("webhook and status payloads map to confirm, fail or ignore", () => {
-  const completed = parseSpacePayWebhook(
-    JSON.stringify({
-      event: "payment.updated",
-      data: { id: "pay_1", status: "completed", orderId: "order-1", amountInCents: 500 },
+    readSpacePayConfig({
+      SPACEPAY_PUBLIC_KEY: "pk",
+      SPACEPAY_SECRET_KEY: "sk",
+      SPACEPAY_API_URL: "https://api.spacepay.in/v1/",
     }),
+    { publicKey: "pk", secretKey: "sk", apiUrl: "https://api.spacepay.in/v1" },
   );
-  deepEqual(completed, {
-    event: "payment.updated",
-    payment: {
-      paymentId: "pay_1",
-      status: "completed",
-      orderId: "order-1",
-      amountCents: 500,
-      paymentUrl: null,
-    },
-  });
-  equal(decideSpacePayAction(completed), "confirm");
-
-  for (const status of ["failed", "expired", "cancelled", "canceled"]) {
-    const event = parseSpacePayWebhook(JSON.stringify({ event: "payment.updated", data: { id: "pay_2", status } }));
-    equal(decideSpacePayAction(event), "fail");
-  }
-  for (const status of ["pending", "processing", "funds_received_underpaid"]) {
-    const event = parseSpacePayWebhook(JSON.stringify({ event: "payment.updated", data: { id: "pay_3", status } }));
-    equal(decideSpacePayAction(event), "ignore");
-  }
-  equal(decideSpacePayAction(parseSpacePayWebhook(JSON.stringify({ event: "withdrawal.updated", data: { id: "w1", status: "completed" } }))), "confirm");
-  equal(decideSpacePayAction(parseSpacePayWebhook(JSON.stringify({ event: "payment.updated", data: {} }))), "ignore");
-  equal(parseSpacePayWebhook("not json"), null);
-
-  const details = parsePaymentDetails({
-    data: { payment_id: "pay_9", status: "completed", amount_in_cents: "900", order_id: "o9" },
-  });
-  ok(details);
-  equal(details.paymentId, "pay_9");
-  equal(details.amountCents, 900);
-  equal(details.orderId, "o9");
-  equal(decideSpacePayAction({ event: "sync", payment: details }), "confirm");
 });
 
-test("signature verification uses HMAC-SHA256 of timestamp and raw body", async () => {
-  equal(
-    await hmacSha256Hex("Jefe", "what do ya want for nothing?"),
-    "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843",
-  );
-  const rawBody = JSON.stringify({ event: "payment.updated", data: { id: "pay_1", status: "completed" } });
-  const timestamp = "1767225600";
-  const signature = await hmacSha256Hex(config.webhookSecret, `${timestamp}.${rawBody}`);
-  equal(
-    await verifySpacePaySignature({ secret: config.webhookSecret, timestamp, rawBody, signature }),
-    true,
-  );
-  equal(
-    await verifySpacePaySignature({ secret: config.webhookSecret, timestamp, rawBody, signature: signature.toUpperCase() }),
-    true,
-  );
-  equal(
-    await verifySpacePaySignature({ secret: config.webhookSecret, timestamp: "1767225601", rawBody, signature }),
-    false,
-  );
-  equal(
-    await verifySpacePaySignature({ secret: config.webhookSecret, timestamp, rawBody: rawBody + " ", signature }),
-    false,
-  );
-  equal(await verifySpacePaySignature({ secret: config.webhookSecret, timestamp: null, rawBody, signature }), false);
-  equal(await verifySpacePaySignature({ secret: config.webhookSecret, timestamp, rawBody, signature: "abc" }), false);
+test("normalizeIndianMobile accepts common Indian formats and rejects invalid numbers", () => {
+  equal(normalizeIndianMobile("9876543210"), "9876543210");
+  equal(normalizeIndianMobile("+91 98765 43210"), "9876543210");
+  equal(normalizeIndianMobile("09876543210"), "9876543210");
+  equal(normalizeIndianMobile("919876543210"), "9876543210");
+  equal(normalizeIndianMobile("1234567890"), null);
+  equal(normalizeIndianMobile("987654321"), null);
+  equal(normalizeIndianMobile(""), null);
+  equal(normalizeIndianMobile(null), null);
 });
 
-test("createSpacePayPayment sends the expected request and handles failures", async () => {
+test("amount helpers convert rupees and paise without rounding drift", () => {
+  equal(rupeesToPaise(100), 10000);
+  equal(rupeesToPaise("100"), 10000);
+  equal(rupeesToPaise("99.99"), 9999);
+  equal(rupeesToPaise("10.5"), 1050);
+  equal(rupeesToPaise("-5"), null);
+  equal(rupeesToPaise("abc"), null);
+  equal(rupeesToPaise("1.999"), null);
+  equal(formatPaiseAsRupees(10000), "100.00");
+  equal(formatPaiseAsRupees(1999), "19.99");
+  equal(SPACEPAY_MIN_AMOUNT_PAISE, 100);
+  equal(royalCoinsForRupees(400, 2), 200);
+  equal(royalCoinsForRupees(15, 2), 7);
+  equal(royalCoinsForRupees(100, 0), 100);
+});
+
+test("createSpacePayPayment posts to /pay and returns the redirect URL", async () => {
   let seenUrl = "";
-  let seenInit: RequestInit | undefined;
-  const fakeFetch: typeof fetch = async (input, init) => {
-    seenUrl = String(input);
-    seenInit = init;
-    return new Response(JSON.stringify({ paymentId: "pay_123", paymentUrl: "https://pay.example/123" }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
+  let seenBody: Record<string, unknown> = {};
+  const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
+    seenUrl = String(url);
+    seenBody = JSON.parse(String(init?.body ?? "{}"));
+    return jsonResponse({
+      status: true,
+      message: "Order created successfully",
+      result: { orderId: "ORD_1768753123456", payment_url: "https://spacepay.in/pay/ORD_1768753123456" },
     });
-  };
-  const created = await createSpacePayPayment(config, {
-    amountCents: 500,
-    orderId: "deposit-1",
-    redirectUrl: "https://app.example/wallet?spacepay=return&deposit=deposit-1",
-    customerRefId: "user-1",
-    fetchImpl: fakeFetch,
-  });
-  deepEqual(created, { ok: true, paymentId: "pay_123", paymentUrl: "https://pay.example/123" });
-  equal(seenUrl, "https://api-testnet.spacepay.co.uk/v1/external/secretkey-auth/payments");
-  equal(seenInit?.method, "POST");
-  const headers = seenInit?.headers as Record<string, string>;
-  equal(headers["X-SpacePay-Secret-Key"], "sk_test_123");
-  equal(headers["Idempotency-Key"], "deposit-1");
-  const body = JSON.parse(String(seenInit?.body));
-  equal(body.amount, 500);
-  equal(body.currency, "USD");
-  equal(body.orderId, "deposit-1");
-  deepEqual(body.customMetadata, { depositId: "deposit-1" });
+  }) as typeof fetch;
 
-  const apiError = await createSpacePayPayment(config, {
-    amountCents: 500,
-    orderId: "deposit-2",
-    redirectUrl: "https://app.example/wallet",
-    fetchImpl: async () =>
-      new Response(JSON.stringify({ message: "Amount is below minimum" }), { status: 400 }),
+  const result = await createSpacePayPayment(config, {
+    amountPaise: 40000,
+    orderId: "11111111-1111-4111-8111-111111111111",
+    redirectUrl: "https://example.com/wallet?spacepay=return&deposit=1",
+    customerMobile: "+91 9876543210",
+    note: "Royal Coins deposit ₹400",
+    fetchImpl,
   });
-  deepEqual(apiError, { ok: false, error: "Amount is below minimum" });
 
-  const networkError = await createSpacePayPayment(config, {
-    amountCents: 500,
-    orderId: "deposit-3",
-    redirectUrl: "https://app.example/wallet",
-    fetchImpl: async () => {
-      throw new Error("network down");
-    },
+  equal(seenUrl, "https://spacepay.in/api/payment/v1/pay");
+  deepEqual(seenBody, {
+    public_key: "pk_test_123",
+    secret_key: "sk_test_456",
+    customer_mobile: "9876543210",
+    amount: "400.00",
+    order_id: "11111111-1111-4111-8111-111111111111",
+    redirect_url: "https://example.com/wallet?spacepay=return&deposit=1",
+    note: "Royal Coins deposit ₹400",
   });
-  equal(networkError.ok, false);
+  deepEqual(result, {
+    ok: true,
+    orderId: "ORD_1768753123456",
+    paymentUrl: "https://spacepay.in/pay/ORD_1768753123456",
+  });
 });
 
-test("getSpacePayPayment fetches by id with the secret key header", async () => {
-  let seenUrl = "";
-  let seenHeaders: Record<string, string> = {};
-  const fakeFetch: typeof fetch = async (input, init) => {
-    seenUrl = String(input);
-    seenHeaders = (init?.headers ?? {}) as Record<string, string>;
-    return new Response(
-      JSON.stringify({ payment: { id: "pay/1", status: "Completed", amountInCents: 500 } }),
-      { status: 200 },
-    );
-  };
-  const payment = await getSpacePayPayment(config, "pay/1", fakeFetch);
-  ok(payment);
-  equal(seenUrl, "https://api-testnet.spacepay.co.uk/v1/external/secretkey-auth/payments/pay%2F1");
-  equal(seenHeaders["X-SpacePay-Secret-Key"], "sk_test_123");
-  equal(payment.paymentId, "pay/1");
-  equal(payment.status, "completed");
-  equal(payment.amountCents, 500);
+test("createSpacePayPayment handles API errors, bad payloads and network failures", async () => {
+  const apiError = await createSpacePayPayment(config, {
+    amountPaise: 40000,
+    orderId: "order-1",
+    redirectUrl: "https://example.com/wallet",
+    customerMobile: "9876543210",
+    fetchImpl: (async () => jsonResponse({ status: false, message: "Invalid API credentials" }, 401)) as typeof fetch,
+  });
+  deepEqual(apiError, { ok: false, error: "Invalid API credentials" });
 
-  const missing = await getSpacePayPayment(config, "pay_2", async () => new Response("", { status: 404 }));
-  equal(missing, null);
+  const badPayload = await createSpacePayPayment(config, {
+    amountPaise: 40000,
+    orderId: "order-1",
+    redirectUrl: "https://example.com/wallet",
+    customerMobile: "9876543210",
+    fetchImpl: (async () => jsonResponse({ status: true, result: { orderId: "ORD_1" } })) as typeof fetch,
+  });
+  equal(badPayload.ok, false);
+
+  const network = await createSpacePayPayment(config, {
+    amountPaise: 40000,
+    orderId: "order-1",
+    redirectUrl: "https://example.com/wallet",
+    customerMobile: "9876543210",
+    fetchImpl: (async () => {
+      throw new Error("offline");
+    }) as typeof fetch,
+  });
+  equal(network.ok, false);
+  if (!network.ok) equal(network.error, "Could not reach SpacePay. Please try again.");
+
+  const badMobile = await createSpacePayPayment(config, {
+    amountPaise: 40000,
+    orderId: "order-1",
+    redirectUrl: "https://example.com/wallet",
+    customerMobile: "12345",
+    fetchImpl: (async () => {
+      throw new Error("should not be called");
+    }) as typeof fetch,
+  });
+  equal(badMobile.ok, false);
+
+  const tooSmall = await createSpacePayPayment(config, {
+    amountPaise: 99,
+    orderId: "order-1",
+    redirectUrl: "https://example.com/wallet",
+    customerMobile: "9876543210",
+    fetchImpl: (async () => {
+      throw new Error("should not be called");
+    }) as typeof fetch,
+  });
+  equal(tooSmall.ok, false);
+});
+
+test("getSpacePayOrder queries order-status and parses order_details", async () => {
+  let seenUrl = "";
+  let seenBody: Record<string, unknown> = {};
+  const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
+    seenUrl = String(url);
+    seenBody = JSON.parse(String(init?.body ?? "{}"));
+    return jsonResponse({
+      status: true,
+      order_details: {
+        ORDERID: "ORD_1768753123456",
+        STATUS: "TXN_SUCCESS",
+        BANKTXNID: "402912345678",
+        AMOUNT: "400.00",
+        CUSTOMER_MOBILE: "9876543210",
+      },
+    });
+  }) as typeof fetch;
+
+  const result = await getSpacePayOrder(config, "ORD_1768753123456", fetchImpl);
+  equal(seenUrl, "https://spacepay.in/api/payment/v1/order-status");
+  deepEqual(seenBody, {
+    public_key: "pk_test_123",
+    secret_key: "sk_test_456",
+    order_id: "ORD_1768753123456",
+  });
+  deepEqual(result, {
+    found: true,
+    message: null,
+    order: {
+      orderId: "ORD_1768753123456",
+      status: "TXN_SUCCESS",
+      bankTxnId: "402912345678",
+      amountPaise: 40000,
+    },
+  });
+
+  const denied = await getSpacePayOrder(
+    config,
+    "ORD_1",
+    (async () => jsonResponse({ status: false, message: "Invalid API credentials" }, 401)) as typeof fetch,
+  );
+  deepEqual(denied, { found: false, message: "Invalid API credentials", order: null });
+
+  const offline = await getSpacePayOrder(
+    config,
+    "ORD_1",
+    (async () => {
+      throw new Error("offline");
+    }) as typeof fetch,
+  );
+  deepEqual(offline, { found: false, message: null, order: null });
+});
+
+test("parseOrderStatusResponse requires status true and an order id", () => {
+  deepEqual(parseOrderStatusResponse({ status: false, message: "Transaction not found" }), {
+    found: false,
+    message: "Transaction not found",
+    order: null,
+  });
+  deepEqual(parseOrderStatusResponse(null), { found: false, message: null, order: null });
+  equal(parseOrderStatusResponse({ status: true, order_details: { ORDERID: "ORD_1" } }).found, false);
+  const pending = parseOrderStatusResponse({
+    status: true,
+    order_details: { ORDERID: "ORD_1", STATUS: "PENDING", AMOUNT: "100.50" },
+  });
+  equal(pending.found, true);
+  equal(pending.order?.amountPaise, 10050);
+});
+
+test("decideSpacePayAction maps SpacePay statuses to confirm, fail or ignore", () => {
+  for (const status of ["success", "SUCCESS", "TXN_SUCCESS", "completed", "PAID"]) {
+    equal(decideSpacePayAction(status), "confirm", status);
+  }
+  for (const status of ["failed", "TXN_FAILURE", "failure", "expired", "cancelled", "CANCELLED", "rejected"]) {
+    equal(decideSpacePayAction(status), "fail", status);
+  }
+  for (const status of ["pending", "PENDING", "processing", "", null, undefined]) {
+    equal(decideSpacePayAction(status), "ignore", String(status));
+  }
+});
+
+test("extractSpacePayOrderIds reads order ids from common webhook payload shapes", () => {
+  deepEqual(extractSpacePayOrderIds('{"order_id":"ORD_1"}'), ["ORD_1"]);
+  deepEqual(extractSpacePayOrderIds('{"data":{"orderId":"ORD_2"}}'), ["ORD_2"]);
+  deepEqual(
+    extractSpacePayOrderIds('{"ORDERID":"ORD_3","order_details":{"ORDERID":"ORD_3"}}'),
+    ["ORD_3"],
+  );
+  deepEqual(extractSpacePayOrderIds('{"merchant_order_id":"uuid-1","order_id":"ORD_4"}'), [
+    "ORD_4",
+    "uuid-1",
+  ]);
+  deepEqual(extractSpacePayOrderIds("not json"), []);
+  deepEqual(extractSpacePayOrderIds('{"event":"ping"}'), []);
 });

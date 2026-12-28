@@ -1,226 +1,223 @@
-export const SPACEPAY_MIN_AMOUNT_CENTS = 400;
-export const SPACEPAY_DEFAULT_API_URL = "https://api.spacepay.co.uk";
-export const SPACEPAY_TESTNET_API_URL = "https://api-testnet.spacepay.co.uk";
-export const DEFAULT_INR_PER_USD = 85;
+export const SPACEPAY_MIN_AMOUNT_PAISE = 100;
+export const SPACEPAY_DEFAULT_API_URL = "https://spacepay.in/api/payment/v1";
+export const SPACEPAY_TIMEOUT_MS = 15_000;
 
 export type SpacePayEnv = Record<string, string | undefined>;
 
 export type SpacePayConfig = {
+  publicKey: string;
   secretKey: string;
-  webhookSecret: string;
   apiUrl: string;
 };
 
-export type SpacePayPayment = {
-  paymentId: string;
+export type SpacePayOrder = {
+  orderId: string;
   status: string;
-  orderId: string | null;
-  amountCents: number | null;
-  paymentUrl: string | null;
+  bankTxnId: string | null;
+  amountPaise: number | null;
+};
+
+export type SpacePayOrderResult = {
+  found: boolean;
+  message: string | null;
+  order: SpacePayOrder | null;
 };
 
 export function readSpacePayConfig(env?: SpacePayEnv): SpacePayConfig | null {
   const source: SpacePayEnv =
     env ?? (typeof process !== "undefined" && process.env ? process.env : {});
+  const publicKey = source.SPACEPAY_PUBLIC_KEY?.trim();
   const secretKey = source.SPACEPAY_SECRET_KEY?.trim();
-  const webhookSecret = source.SPACEPAY_WEBHOOK_SECRET?.trim();
-  if (!secretKey || !webhookSecret) return null;
+  if (!publicKey || !secretKey) return null;
   const apiUrl = (source.SPACEPAY_API_URL?.trim() || SPACEPAY_DEFAULT_API_URL).replace(/\/+$/, "");
-  return { secretKey, webhookSecret, apiUrl };
+  return { publicKey, secretKey, apiUrl };
 }
 
-export function parseInrPerUsd(value: unknown): number {
-  const rate = Number(value);
-  return Number.isFinite(rate) && rate > 0 ? rate : DEFAULT_INR_PER_USD;
+export function normalizeIndianMobile(value: unknown): string | null {
+  const digits = String(value ?? "").replace(/\D/g, "");
+  const local =
+    digits.length === 12 && digits.startsWith("91")
+      ? digits.slice(2)
+      : digits.length === 11 && digits.startsWith("0")
+        ? digits.slice(1)
+        : digits;
+  return /^[6-9]\d{9}$/.test(local) ? local : null;
 }
 
-export function usdCentsForRoyalCoins(amount: number, inrPerUsd: number): number {
-  const rate = Number.isFinite(inrPerUsd) && inrPerUsd > 0 ? inrPerUsd : DEFAULT_INR_PER_USD;
-  return Math.max(0, Math.ceil((amount / rate) * 100));
+export function rupeesToPaise(value: unknown): number | null {
+  if (typeof value === "number") {
+    if (!Number.isFinite(value) || value < 0) return null;
+    return Math.round(value * 100);
+  }
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) return null;
+  const [whole, fraction = ""] = trimmed.split(".");
+  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
 }
 
-export function minimumRoyalCoinsForSpacePay(inrPerUsd: number): number {
-  const rate = Number.isFinite(inrPerUsd) && inrPerUsd > 0 ? inrPerUsd : DEFAULT_INR_PER_USD;
-  return Math.ceil((SPACEPAY_MIN_AMOUNT_CENTS / 100) * rate);
+export function formatPaiseAsRupees(paise: number): string {
+  return (Math.max(0, Math.round(paise)) / 100).toFixed(2);
 }
 
-export function buildSpacePayPaymentUrl(apiUrl: string, paymentId: string): string {
-  return `${apiUrl.replace(/\/+$/, "")}/v1/external/secretkey-auth/payments/${encodeURIComponent(paymentId)}`;
+export function royalCoinsForRupees(rupees: number, rupeesPerCoin: number): number {
+  const rate = Number.isFinite(rupeesPerCoin) && rupeesPerCoin > 0 ? rupeesPerCoin : 1;
+  return Math.max(0, Math.floor(rupees / rate));
 }
 
-function pickString(source: Record<string, unknown> | null | undefined, keys: string[]): string | null {
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function pickString(
+  source: Record<string, unknown> | null | undefined,
+  keys: string[],
+): string | null {
   if (!source) return null;
   for (const key of keys) {
     const value = source[key];
     if (typeof value === "string" && value.trim()) return value.trim();
+    if (typeof value === "number" && Number.isFinite(value)) return String(value);
   }
   return null;
 }
 
-function pickNumber(source: Record<string, unknown> | null | undefined, keys: string[]): number | null {
-  if (!source) return null;
-  for (const key of keys) {
-    const value = source[key];
-    if (typeof value === "number" && Number.isFinite(value)) return Math.round(value);
-    if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Math.round(Number(value));
-  }
-  return null;
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-}
-
-export function parseCreatePaymentResponse(body: unknown): {
-  paymentId: string;
-  paymentUrl: string | null;
+export function parseCreateOrderResponse(body: unknown): {
+  orderId: string;
+  paymentUrl: string;
 } | null {
   const root = asRecord(body);
-  if (!root) return null;
-  const nested = asRecord(root.payment) ?? asRecord(root.data) ?? root;
-  const paymentId = pickString(nested, ["paymentId", "payment_id", "id"]) ?? pickString(root, ["paymentId", "payment_id", "id"]);
-  if (!paymentId) return null;
-  const paymentUrl =
-    pickString(nested, ["paymentUrl", "payment_url", "checkoutUrl", "checkout_url", "url"]) ??
-    pickString(root, ["paymentUrl", "payment_url", "checkoutUrl", "checkout_url", "url"]);
-  return { paymentId, paymentUrl };
+  if (!root || root.status !== true) return null;
+  const result = asRecord(root.result) ?? root;
+  const orderId = pickString(result, ["orderId", "order_id", "ORDERID"]);
+  const paymentUrl = pickString(result, ["payment_url", "paymentUrl", "url"]);
+  if (!orderId || !paymentUrl) return null;
+  return { orderId, paymentUrl };
 }
 
-export function parsePaymentDetails(body: unknown): SpacePayPayment | null {
+export function parseOrderStatusResponse(body: unknown): SpacePayOrderResult {
   const root = asRecord(body);
-  if (!root) return null;
-  const payment = asRecord(root.payment) ?? asRecord(root.data) ?? root;
-  const paymentId = pickString(payment, ["paymentId", "payment_id", "id"]) ?? pickString(root, ["paymentId", "payment_id", "id"]);
-  const status = (pickString(payment, ["status"]) ?? pickString(root, ["status"]) ?? "").toLowerCase();
-  if (!paymentId || !status) return null;
+  if (!root) return { found: false, message: null, order: null };
+  const message = pickString(root, ["message", "MSG", "error"]);
+  if (root.status !== true) return { found: false, message, order: null };
+  const details =
+    asRecord(root.order_details) ??
+    asRecord(root.orderDetails) ??
+    asRecord(root.result) ??
+    root;
+  const orderId = pickString(details, ["ORDERID", "orderId", "order_id"]);
+  const status = pickString(details, ["STATUS", "status"]);
+  if (!orderId || !status) return { found: false, message, order: null };
   return {
-    paymentId,
-    status,
-    orderId: pickString(payment, ["orderId", "order_id", "merchantOrderId"]) ?? pickString(root, ["orderId", "order_id"]),
-    amountCents:
-      pickNumber(payment, ["amountInCents", "amount_in_cents", "amountCents", "amount_cents", "amount"]) ??
-      pickNumber(root, ["amountInCents", "amount_in_cents", "amountCents", "amount_cents", "amount"]),
-    paymentUrl:
-      pickString(payment, ["paymentUrl", "payment_url", "checkoutUrl", "checkout_url"]) ??
-      pickString(root, ["paymentUrl", "payment_url", "checkoutUrl", "checkout_url"]),
-  };
-}
-
-export type SpacePayWebhookEvent = {
-  event: string | null;
-  payment: SpacePayPayment | null;
-};
-
-export function parseSpacePayWebhook(rawBody: string): SpacePayWebhookEvent | null {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(rawBody);
-  } catch {
-    return null;
-  }
-  const root = asRecord(parsed);
-  if (!root) return null;
-  const event = pickString(root, ["event", "type"]);
-  const data = asRecord(root.data) ?? root;
-  const paymentId = pickString(data, ["paymentId", "payment_id", "id"]);
-  const status = (pickString(data, ["status"]) ?? "").toLowerCase();
-  if (!paymentId) return null;
-  return {
-    event,
-    payment: {
-      paymentId,
+    found: true,
+    message,
+    order: {
+      orderId,
       status,
-      orderId: pickString(data, ["orderId", "order_id", "merchantOrderId"]),
-      amountCents: pickNumber(data, ["amountInCents", "amount_in_cents", "amountCents", "amount_cents", "amount"]),
-      paymentUrl: pickString(data, ["paymentUrl", "payment_url", "checkoutUrl", "checkout_url"]),
+      bankTxnId: pickString(details, [
+        "BANKTXNID",
+        "BANKTXNID ",
+        "bankTxnId",
+        "bank_txn_id",
+        "txn_id",
+      ]),
+      amountPaise: rupeesToPaise(pickString(details, ["AMOUNT", "amount"])),
     },
   };
 }
 
+const SUCCESS_STATUSES = new Set([
+  "success",
+  "successful",
+  "completed",
+  "complete",
+  "paid",
+  "captured",
+  "txn_success",
+]);
+const FAILED_STATUSES = new Set([
+  "failed",
+  "failure",
+  "expired",
+  "cancelled",
+  "canceled",
+  "rejected",
+  "txn_failure",
+]);
+
 export type SpacePayAction = "confirm" | "fail" | "ignore";
 
-const FAILED_STATUSES = new Set(["failed", "expired", "cancelled", "canceled"]);
-
-export function decideSpacePayAction(event: SpacePayWebhookEvent | null): SpacePayAction {
-  if (!event?.payment?.paymentId) return "ignore";
-  const status = event.payment.status.toLowerCase();
-  if (status === "completed") return "confirm";
-  if (FAILED_STATUSES.has(status)) return "fail";
+export function decideSpacePayAction(status: string | null | undefined): SpacePayAction {
+  const normalized = (status ?? "").trim().toLowerCase();
+  if (SUCCESS_STATUSES.has(normalized)) return "confirm";
+  if (FAILED_STATUSES.has(normalized)) return "fail";
   return "ignore";
 }
 
-function bytesToHex(bytes: Uint8Array): string {
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-export async function hmacSha256Hex(secret: string, message: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    encoder.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(message));
-  return bytesToHex(new Uint8Array(signature));
-}
-
-export function timingSafeEqualHex(a: string, b: string): boolean {
-  const left = a.trim().toLowerCase();
-  const right = b.trim().toLowerCase();
-  if (!left || !right || left.length !== right.length) return false;
-  let diff = 0;
-  for (let i = 0; i < left.length; i += 1) diff |= left.charCodeAt(i) ^ right.charCodeAt(i);
-  return diff === 0;
-}
-
-export async function verifySpacePaySignature({
-  secret,
-  timestamp,
-  rawBody,
-  signature,
-}: {
-  secret: string;
-  timestamp: string | null;
-  rawBody: string;
-  signature: string | null;
-}): Promise<boolean> {
-  if (!secret || !timestamp || !signature) return false;
-  const expected = await hmacSha256Hex(secret, `${timestamp}.${rawBody}`);
-  return timingSafeEqualHex(expected, signature);
+export function extractSpacePayOrderIds(rawBody: string): string[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawBody);
+  } catch {
+    return [];
+  }
+  const ids = new Set<string>();
+  const visit = (value: unknown, depth: number) => {
+    if (depth > 4) return;
+    const record = asRecord(value);
+    if (!record) return;
+    for (const key of [
+      "order_id",
+      "orderId",
+      "ORDERID",
+      "merchant_order_id",
+      "merchantOrderId",
+    ]) {
+      const candidate = pickString(record, [key]);
+      if (candidate) ids.add(candidate);
+    }
+    for (const nested of ["data", "order_details", "orderDetails", "result", "order", "payload"]) {
+      visit(record[nested], depth + 1);
+    }
+  };
+  visit(parsed, 0);
+  return Array.from(ids);
 }
 
 export async function createSpacePayPayment(
   config: SpacePayConfig,
   input: {
-    amountCents: number;
+    amountPaise: number;
     orderId: string;
     redirectUrl: string;
-    customerRefId?: string;
-    description?: string;
+    customerMobile: string;
+    note?: string;
     fetchImpl?: typeof fetch;
+    timeoutMs?: number;
   },
-): Promise<{ ok: true; paymentId: string; paymentUrl: string | null } | { ok: false; error: string }> {
+): Promise<{ ok: true; orderId: string; paymentUrl: string } | { ok: false; error: string }> {
+  const mobile = normalizeIndianMobile(input.customerMobile);
+  if (!mobile) return { ok: false, error: "Enter a valid 10-digit Indian mobile number." };
+  if (!Number.isInteger(input.amountPaise) || input.amountPaise < SPACEPAY_MIN_AMOUNT_PAISE) {
+    return { ok: false, error: "Amount is too small for a UPI payment." };
+  }
   const doFetch = input.fetchImpl ?? fetch;
   try {
-    const response = await doFetch(`${config.apiUrl}/v1/external/secretkey-auth/payments`, {
+    const response = await doFetch(`${config.apiUrl}/pay`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-SpacePay-Secret-Key": config.secretKey,
-        "Idempotency-Key": input.orderId,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        type: "payment",
-        amount: input.amountCents,
-        currency: "USD",
-        orderId: input.orderId,
-        redirectUrl: input.redirectUrl,
-        ...(input.customerRefId ? { customerRefId: input.customerRefId } : {}),
-        ...(input.description ? { description: input.description } : {}),
-        customMetadata: { depositId: input.orderId },
+        public_key: config.publicKey,
+        secret_key: config.secretKey,
+        customer_mobile: mobile,
+        amount: formatPaiseAsRupees(input.amountPaise),
+        order_id: input.orderId,
+        redirect_url: input.redirectUrl,
+        note: input.note ?? "Royal Coins deposit",
       }),
+      signal: AbortSignal.timeout(input.timeoutMs ?? SPACEPAY_TIMEOUT_MS),
     });
     const body = await response.json().catch(() => null);
     if (!response.ok) {
@@ -229,32 +226,46 @@ export async function createSpacePayPayment(
         `SpacePay returned ${response.status}.`;
       return { ok: false, error: message };
     }
-    const parsed = parseCreatePaymentResponse(body);
-    if (!parsed) return { ok: false, error: "SpacePay returned an unexpected response." };
-    return { ok: true, ...parsed };
+    const parsed = parseCreateOrderResponse(body);
+    if (!parsed) {
+      const message = pickString(asRecord(body), ["message", "error", "detail"]);
+      return { ok: false, error: message ?? "SpacePay returned an unexpected response." };
+    }
+    return { ok: true, orderId: parsed.orderId, paymentUrl: parsed.paymentUrl };
   } catch (error) {
     console.error("[SpacePay] create payment failed", error);
     return { ok: false, error: "Could not reach SpacePay. Please try again." };
   }
 }
 
-export async function getSpacePayPayment(
+export async function getSpacePayOrder(
   config: SpacePayConfig,
-  paymentId: string,
+  orderId: string,
   fetchImpl: typeof fetch = fetch,
-): Promise<SpacePayPayment | null> {
+  timeoutMs: number = SPACEPAY_TIMEOUT_MS,
+): Promise<SpacePayOrderResult> {
   try {
-    const response = await fetchImpl(buildSpacePayPaymentUrl(config.apiUrl, paymentId), {
-      method: "GET",
-      headers: { "X-SpacePay-Secret-Key": config.secretKey },
+    const response = await fetchImpl(`${config.apiUrl}/order-status`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        public_key: config.publicKey,
+        secret_key: config.secretKey,
+        order_id: orderId,
+      }),
+      signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!response.ok) return null;
     const body = await response.json().catch(() => null);
-    const parsed = parsePaymentDetails(body);
-    if (!parsed) return null;
-    return { ...parsed, paymentId: parsed.paymentId || paymentId };
+    if (!response.ok) {
+      return {
+        found: false,
+        message: pickString(asRecord(body), ["message", "error", "detail"]),
+        order: null,
+      };
+    }
+    return parseOrderStatusResponse(body);
   } catch (error) {
-    console.error("[SpacePay] fetch payment failed", error);
-    return null;
+    console.error("[SpacePay] order status failed", error);
+    return { found: false, message: null, order: null };
   }
 }

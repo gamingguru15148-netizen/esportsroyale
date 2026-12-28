@@ -11,9 +11,9 @@ import {
   syncSpacePayDeposit,
 } from "@/lib/spacepay.functions";
 import {
-  minimumRoyalCoinsForSpacePay,
-  parseInrPerUsd,
-  usdCentsForRoyalCoins,
+  SPACEPAY_MIN_AMOUNT_PAISE,
+  normalizeIndianMobile,
+  royalCoinsForRupees,
 } from "@/lib/spacepay";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,18 +80,22 @@ function WalletPage() {
   const minWithdraw = settings?.min_withdraw ?? 30;
   const minDeposit = settings?.min_deposit ?? 10;
   const rupeesPerCoin = useRupeesPerCoin();
-  const inrPerUsd = parseInrPerUsd(settings?.inr_per_usd);
-  const spacepayMinCoins = Math.max(minDeposit, minimumRoyalCoinsForSpacePay(inrPerUsd));
-  const spacepayCents =
-    Number.isInteger(Number(amount)) && Number(amount) >= spacepayMinCoins
-      ? usdCentsForRoyalCoins(Number(amount), inrPerUsd)
-      : 0;
+  const [mobile, setMobile] = useState("");
+  const spacepayMinRupees = Math.max(minDeposit, Math.ceil(SPACEPAY_MIN_AMOUNT_PAISE / 100));
+  const spacepayAmount = Number(amount);
+  const spacepayValid = Number.isInteger(spacepayAmount) && spacepayAmount >= spacepayMinRupees;
+  const spacepayCoins = spacepayValid ? royalCoinsForRupees(spacepayAmount, rupeesPerCoin) : 0;
+  const spacepayMobileValid = normalizeIndianMobile(mobile) !== null;
 
   const spacepayStatus = useQuery({
     queryKey: ["spacepay_status"],
     queryFn: () => getSpacePayStatus(),
   });
   const spacepayEnabled = Boolean(spacepayStatus.data?.enabled);
+
+  useEffect(() => {
+    if (profile?.phone && !mobile) setMobile(profile.phone.replace(/\D/g, "").slice(-10));
+  }, [profile?.phone]);
 
   useEffect(() => {
     if (!depositOpen) return;
@@ -139,6 +143,17 @@ function WalletPage() {
       return data;
     },
   });
+
+  const winnings = useQuery({
+    queryKey: ["winnings_balance", userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("my_winnings_balance");
+      if (error) throw error;
+      return Number(data ?? 0);
+    },
+  });
+  const winningsAvailable = winnings.data ?? 0;
 
   const requests = useQuery({
     queryKey: ["wallet_requests", userId],
@@ -206,13 +221,19 @@ function WalletPage() {
 
   async function onSpacePayDeposit() {
     const value = Number(amount);
-    if (!Number.isInteger(value) || value < spacepayMinCoins) {
-      toast.error(`Minimum UPI deposit is ${royalCoinsLabel(spacepayMinCoins)}.`);
+    if (!Number.isInteger(value) || value < spacepayMinRupees) {
+      toast.error(`Minimum UPI deposit is ₹${spacepayMinRupees}.`);
+      return;
+    }
+    if (!spacepayMobileValid) {
+      toast.error("Enter a valid 10-digit Indian mobile number.");
       return;
     }
     setBusy(true);
     try {
-      const res = await createSpacePayDeposit({ data: { amount: value } });
+      const res = await createSpacePayDeposit({
+        data: { amount: value, mobile: normalizeIndianMobile(mobile) ?? mobile },
+      });
       if (!res.ok) {
         toast.error(res.error);
         return;
@@ -255,6 +276,10 @@ function WalletPage() {
       toast.error(`Minimum withdrawal is ${royalCoinsLabel(minWithdraw)}.`);
       return;
     }
+    if (value > winningsAvailable) {
+      toast.error(`You can only withdraw your winnings — ${royalCoinsLabel(winningsAvailable)} available.`);
+      return;
+    }
     setBusy(true);
     try {
       const res = await requestWithdraw({ data: { amount: value, upiId: upiId.trim() } });
@@ -262,7 +287,7 @@ function WalletPage() {
         toast.error(res.error);
         return;
       }
-      toast.success("Withdrawal requested — payout after admin approval.");
+      toast.success("Withdrawal requested — you'll receive it in your UPI within 24 hours.");
       setWAmount("");
       setUpiId("");
       queryClient.invalidateQueries();
@@ -291,7 +316,7 @@ function WalletPage() {
           <RoyalCoinsRate />
         </div>
         <p className="mt-2 text-[11px] text-muted-foreground tabular-nums">
-          Minimum deposit {royalCoinsLabel(minDeposit)} · Minimum withdrawal {royalCoinsLabel(minWithdraw)}
+          Minimum deposit {royalCoinsLabel(minDeposit)} · Withdrawals of winnings only, received within 24 hours
         </p>
         <div className="mt-5 grid grid-cols-3 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-[#65AFFF]/25">
           <Button
@@ -350,7 +375,18 @@ function WalletPage() {
       {panel === "withdraw" && (
       <section id="withdraw" className="glass-panel space-y-3 rounded-xl p-4">
         <h2 className="font-display text-sm font-bold uppercase tracking-wider">Withdraw</h2>
-        <p className="text-xs text-muted-foreground">Minimum {royalCoinsLabel(minWithdraw)}. Paid to your UPI ID after review.</p>
+        <p className="text-xs text-muted-foreground">
+          Only your winnings can be withdrawn — deposited coins stay in your wallet. Minimum{" "}
+          {royalCoinsLabel(minWithdraw)}. Received in your UPI within 24 hours.
+        </p>
+        <div className="flex items-center justify-between rounded-lg border bg-muted/40 px-3 py-2">
+          <span className="text-xs text-muted-foreground">Winnings available</span>
+          {winnings.isLoading ? (
+            <Skeleton className="h-4 w-16" />
+          ) : (
+            <CoinAmount value={winningsAvailable} className="text-sm" />
+          )}
+        </div>
         <div className="space-y-2">
           <Label htmlFor="wamount">Amount</Label>
           <Input
@@ -432,7 +468,7 @@ function WalletPage() {
               title={
                 d.method === "spacepay"
                   ? `Deposit · UPI (SpacePay)${
-                      d.spacepay_amount_cents ? ` ($${(d.spacepay_amount_cents / 100).toFixed(2)})` : ""
+                      d.spacepay_amount_paise ? ` (₹${d.spacepay_amount_paise / 100})` : ""
                     }`
                   : `Deposit · UTR ${d.utr}`
               }
@@ -486,7 +522,7 @@ function WalletPage() {
             <DialogTitle>Add Royal Coins</DialogTitle>
             <DialogDescription>
               {payMethod === "spacepay"
-                ? `Pay via UPI through SpacePay. Minimum UPI deposit is ${royalCoinsLabel(spacepayMinCoins)}. Royal Coins are credited automatically once the payment is confirmed.`
+                ? `Pay via UPI through SpacePay. Minimum UPI deposit is ₹${spacepayMinRupees}. Royal Coins are credited automatically once the payment is confirmed.`
                 : `Minimum deposit is ${royalCoinsLabel(minDeposit)}. Pay to the UPI below, then submit your UTR number. Royal Coins are credited after review. ${formatRoyalCoinRate(rupeesPerCoin)}.`}
             </DialogDescription>
           </DialogHeader>
@@ -515,27 +551,38 @@ function WalletPage() {
           {payMethod === "spacepay" ? (
             <>
               <div className="space-y-2">
-                <Label htmlFor="amount-spacepay">Amount (Royal Coins)</Label>
+                <Label htmlFor="amount-spacepay">Amount to pay (₹)</Label>
                 <Input
                   id="amount-spacepay"
                   inputMode="numeric"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ""))}
-                  placeholder={String(spacepayMinCoins)}
+                  placeholder={String(spacepayMinRupees)}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {spacepayCents > 0
-                    ? `You will pay $${(spacepayCents / 100).toFixed(2)} via UPI on SpacePay.`
-                    : `Minimum UPI deposit is ${royalCoinsLabel(spacepayMinCoins)} ($4.00).`}
+                  {spacepayValid
+                    ? `You will pay ₹${spacepayAmount} via UPI on SpacePay and receive ${royalCoinsLabel(spacepayCoins)}.`
+                    : `Minimum UPI deposit is ₹${spacepayMinRupees}.`}
                 </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="mobile-spacepay">Mobile number (for UPI payment)</Label>
+                <Input
+                  id="mobile-spacepay"
+                  inputMode="tel"
+                  autoComplete="tel-national"
+                  value={mobile}
+                  onChange={(e) => setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                  placeholder="9876543210"
+                />
               </div>
               <Button
                 variant="success"
                 className="w-full"
-                disabled={busy || spacepayCents < 400}
+                disabled={busy || !spacepayValid || !spacepayMobileValid}
                 onClick={onSpacePayDeposit}
               >
-                {busy ? "Opening SpacePay…" : `Pay $${(spacepayCents / 100).toFixed(2)} via UPI`}
+                {busy ? "Opening SpacePay…" : `Pay ₹${spacepayValid ? spacepayAmount : 0} via UPI`}
               </Button>
             </>
           ) : (

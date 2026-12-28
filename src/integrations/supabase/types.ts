@@ -65,7 +65,6 @@ export type Database = {
         Row: {
           announcement: string | null;
           id: number;
-          inr_per_usd: number;
           live_stream_active: boolean;
           live_stream_url: string | null;
           min_deposit: number;
@@ -83,7 +82,6 @@ export type Database = {
         Insert: {
           announcement?: string | null;
           id?: number;
-          inr_per_usd?: number;
           live_stream_active?: boolean;
           live_stream_url?: string | null;
           min_deposit?: number;
@@ -100,7 +98,6 @@ export type Database = {
         Update: {
           announcement?: string | null;
           id?: number;
-          inr_per_usd?: number;
           live_stream_active?: boolean;
           live_stream_url?: string | null;
           min_deposit?: number;
@@ -370,7 +367,7 @@ export type Database = {
           id: string;
           method: string;
           reviewed_at: string | null;
-          spacepay_amount_cents: number | null;
+          spacepay_amount_paise: number | null;
           spacepay_checkout_url: string | null;
           spacepay_payment_id: string | null;
           status: string;
@@ -384,7 +381,7 @@ export type Database = {
           id?: string;
           method?: string;
           reviewed_at?: string | null;
-          spacepay_amount_cents?: number | null;
+          spacepay_amount_paise?: number | null;
           spacepay_checkout_url?: string | null;
           spacepay_payment_id?: string | null;
           status?: string;
@@ -397,7 +394,7 @@ export type Database = {
           id?: string;
           method?: string;
           reviewed_at?: string | null;
-          spacepay_amount_cents?: number | null;
+          spacepay_amount_paise?: number | null;
           spacepay_checkout_url?: string | null;
           spacepay_payment_id?: string | null;
           status?: string;
@@ -1261,6 +1258,10 @@ export type Database = {
         };
         Returns: number;
       };
+      my_winnings_balance: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       create_challenge_atomic: {
         Args: {
           _entry_fee: number;
@@ -1442,7 +1443,7 @@ export type Database = {
         Returns: undefined;
       };
       confirm_spacepay_deposit: {
-        Args: { _deposit_id: string; _paid_cents?: number | null; _payment_id: string };
+        Args: { _deposit_id: string; _paid_paise?: number | null; _payment_id: string };
         Returns: Json;
       };
       fail_spacepay_deposit: {

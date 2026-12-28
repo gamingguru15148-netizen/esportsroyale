@@ -93,6 +93,7 @@ async function setupDatabase() {
   `);
 
   await db.unsafe(readFileSync(resolve("supabase/migrations/20261231120000_spacepay_payments.sql"), "utf8"));
+  await db.unsafe(readFileSync(resolve("supabase/migrations/20261231130000_spacepay_upi_inr.sql"), "utf8"));
 
   await db`
     insert into auth.users (id) values (${PLAYER_A}::uuid), (${PLAYER_B}::uuid)
@@ -112,26 +113,34 @@ after(async () => {
   }
 });
 
-async function insertSpacePayDeposit(amount: number, cents: number, paymentId: string | null) {
+async function insertSpacePayDeposit(amount: number, paise: number, paymentId: string | null) {
   if (!db) throw new Error("test database not ready");
   const [row] = await db<{ id: string }[]>`
-    insert into public.deposits (user_id, amount, utr, method, spacepay_amount_cents, spacepay_payment_id)
-    values (${PLAYER_A}::uuid, ${amount}, null, 'spacepay', ${cents}, ${paymentId})
+    insert into public.deposits (user_id, amount, utr, method, spacepay_amount_paise, spacepay_payment_id)
+    values (${PLAYER_A}::uuid, ${amount}, null, 'spacepay', ${paise}, ${paymentId})
     returning id
   `;
   return row.id;
 }
 
-async function confirm(depositId: string, paymentId: string, paidCents: number | null) {
+async function confirm(depositId: string, paymentId: string, paidPaise: number | null) {
   if (!db) throw new Error("test database not ready");
   const [row] = await db<{ res: { ok: boolean; error?: string; status?: string; coins?: number; already?: boolean } }[]>`
-    select public.confirm_spacepay_deposit(${depositId}::uuid, ${paymentId}, ${paidCents}::integer) as res
+    select public.confirm_spacepay_deposit(${depositId}::uuid, ${paymentId}, ${paidPaise}::integer) as res
   `;
   return row.res;
 }
 
-test("deposit check constraints distinguish UPI and SpacePay rows", { skip }, async () => {
+test("migration moves deposits to INR paise and enforces minimums", { skip }, async () => {
   if (!db) throw new Error("test database not ready");
+  const columns = await db<{ column_name: string }[]>`
+    select column_name from information_schema.columns
+    where table_schema = 'public' and table_name = 'deposits'
+  `;
+  const names = columns.map((c) => c.column_name);
+  ok(names.includes("spacepay_amount_paise"), "deposits tracks spacepay paise");
+  equal(names.includes("spacepay_amount_cents"), false, "old USD cents column is dropped");
+
   let rejected = false;
   try {
     await db`
@@ -142,36 +151,43 @@ test("deposit check constraints distinguish UPI and SpacePay rows", { skip }, as
   }
   equal(rejected, true, "UPI deposit still requires UTR");
 
-  for (const cents of [null, 399]) {
+  for (const paise of [null, 99]) {
     let failed = false;
     try {
       await db`
-        insert into public.deposits (user_id, amount, utr, method, spacepay_amount_cents)
-        values (${PLAYER_A}::uuid, 100, null, 'spacepay', ${cents})
+        insert into public.deposits (user_id, amount, utr, method, spacepay_amount_paise)
+        values (${PLAYER_A}::uuid, 100, null, 'spacepay', ${paise})
       `;
     } catch {
       failed = true;
     }
-    equal(failed, true, `SpacePay deposit with ${cents} cents should be rejected`);
+    equal(failed, true, `SpacePay deposit with ${paise} paise should be rejected`);
   }
+
+  const [minOk] = await db<{ id: string }[]>`
+    insert into public.deposits (user_id, amount, utr, method, spacepay_amount_paise)
+    values (${PLAYER_A}::uuid, 1, null, 'spacepay', 100)
+    returning id
+  `;
+  ok(minOk.id, "₹1 SpacePay deposit is accepted");
 });
 
 test("confirming a SpacePay deposit credits coins once and records an audit row", { skip }, async () => {
-  const depositId = await insertSpacePayDeposit(400, 400, "pay_ok");
+  const depositId = await insertSpacePayDeposit(400, 40000, "pay_ok");
   if (!db) throw new Error("test database not ready");
 
-  const wrongPayment = await confirm(depositId, "pay_other", 400);
+  const wrongPayment = await confirm(depositId, "pay_other", 40000);
   equal(wrongPayment.ok, false);
 
-  const underpaid = await confirm(depositId, "pay_ok", 399);
+  const underpaid = await confirm(depositId, "pay_ok", 39999);
   equal(underpaid.ok, false);
 
-  const first = await confirm(depositId, "pay_ok", 400);
+  const first = await confirm(depositId, "pay_ok", 40000);
   equal(first.ok, true);
   equal(first.status, "approved");
   equal(first.coins, 200);
 
-  const again = await confirm(depositId, "pay_ok", 400);
+  const again = await confirm(depositId, "pay_ok", 40000);
   equal(again.ok, true);
   equal(again.already, true);
   equal(again.coins, 0);
@@ -204,16 +220,16 @@ test("confirming a SpacePay deposit credits coins once and records an audit row"
 });
 
 test("failed SpacePay payments mark the deposit rejected without crediting", { skip }, async () => {
-  const depositId = await insertSpacePayDeposit(400, 400, "pay_fail");
+  const depositId = await insertSpacePayDeposit(400, 40000, "pay_fail");
   if (!db) throw new Error("test database not ready");
 
   const [failed] = await db<{ res: { ok: boolean; status?: string } }[]>`
-    select public.fail_spacepay_deposit(${depositId}::uuid, 'pay_fail', 'expired') as res
+    select public.fail_spacepay_deposit(${depositId}::uuid, 'pay_fail', 'TXN_FAILURE') as res
   `;
   equal(failed.res.ok, true);
   equal(failed.res.status, "rejected");
 
-  const late = await confirm(depositId, "pay_fail", 400);
+  const late = await confirm(depositId, "pay_fail", 40000);
   equal(late.ok, true);
   equal(late.already, true);
   equal(late.coins, 0);
@@ -230,17 +246,17 @@ test("failed SpacePay payments mark the deposit rejected without crediting", { s
 test("RPCs reject UPI deposits and are not executable by signed-in users", { skip }, async () => {
   if (!db) throw new Error("test database not ready");
   const [upi] = await db<{ id: string }[]>`
-    insert into public.deposits (user_id, amount, utr) values (${PLAYER_A}::uuid, 100, '123456789012')
+    insert into public.deposits (user_id, amount, utr, method) values (${PLAYER_A}::uuid, 100, '123456789012', 'upi')
     returning id
   `;
-  const result = await confirm(upi.id, "pay_x", 400);
+  const result = await confirm(upi.id, "pay_x", 40000);
   equal(result.ok, false);
 
   let denied = false;
   try {
     await db.begin(async (tx) => {
       await tx`set local role authenticated`;
-      await tx`select public.confirm_spacepay_deposit(${upi.id}::uuid, 'pay_x', 400)`;
+      await tx`select public.confirm_spacepay_deposit(${upi.id}::uuid, 'pay_x', 40000)`;
     });
   } catch {
     denied = true;

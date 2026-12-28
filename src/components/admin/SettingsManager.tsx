@@ -23,7 +23,6 @@ export function SettingsManager({
     min_withdraw: number;
     min_deposit: number;
     referral_bonus: number;
-    inr_per_usd?: number | null;
   } | null;
   rewards: Array<{ id: string; board: string; rank: number; reward_coins: number }>;
   onDone: () => void;
@@ -35,7 +34,6 @@ export function SettingsManager({
     min_withdraw: settings?.min_withdraw ?? 30,
     min_deposit: settings?.min_deposit ?? 10,
     referral_bonus: settings?.referral_bonus ?? 5,
-    inr_per_usd: settings?.inr_per_usd ?? 85,
   });
   const [reward, setReward] = useState({ board: "players", rank: 1, reward_coins: 100 });
 
@@ -91,11 +89,6 @@ export function SettingsManager({
             value={String(form.referral_bonus)}
             onChange={(v) => setForm({ ...form, referral_bonus: Number(v || 0) })}
           />
-          <Field
-            label="INR per USD (SpacePay rate)"
-            value={String(form.inr_per_usd)}
-            onChange={(v) => setForm({ ...form, inr_per_usd: Number(v || 0) })}
-          />
         </div>
         <div className="space-y-2">
           <Label>Terms &amp; conditions</Label>
@@ -117,7 +110,6 @@ export function SettingsManager({
                 min_withdraw: Number(form.min_withdraw),
                 min_deposit: Number(form.min_deposit),
                 referral_bonus: Number(form.referral_bonus),
-                inr_per_usd: Number(form.inr_per_usd),
               },
             });
             if (res.ok) toast.success("Settings saved");
