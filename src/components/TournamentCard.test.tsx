@@ -187,4 +187,6 @@ test("admin tournament form edits an existing tournament inside the admin tokens
     ok(html.includes(text), `missing ${text}`);
   }
   ok(!html.includes("midnight-lobby"), "form no longer uses the isolated dark palette");
+  ok(!html.includes("Registration closes"), "registration close time field is removed");
+  ok(!html.includes('id="close-time"'), "registration close time input is removed");
 });

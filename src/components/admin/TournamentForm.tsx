@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { CalendarClock, Clock, Shield, Users } from "lucide-react";
+import { CalendarClock, Shield, Users } from "lucide-react";
 import { CoinIcon } from "@/components/CoinIcon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,7 +33,6 @@ export type AdminTournament = {
   room_password: string | null;
   release_at: string | null;
   status: string;
-  registration_closes_at?: string | null;
   rules?: string | null;
 };
 
@@ -158,11 +157,6 @@ export function TournamentForm({
   const [entryFee, setEntryFee] = useState(String(initial?.entry_fee ?? ""));
   const [slots, setSlots] = useState(String(initial?.total_slots ?? ""));
   const [startTime, setStartTime] = useState(() => toLocalInput(initial?.start_time));
-  const [closeTime, setCloseTime] = useState(() => {
-    if (initial?.registration_closes_at) return toLocalInput(initial.registration_closes_at);
-    return offsetLocalInput(toLocalInput(initial?.start_time), RELEASE_OFFSET_MINUTES);
-  });
-  const [closeTouched, setCloseTouched] = useState(Boolean(initial?.registration_closes_at));
   const [releaseTime, setReleaseTime] = useState(() => {
     if (initial?.release_at) return toLocalInput(initial.release_at);
     return offsetLocalInput(toLocalInput(initial?.start_time), RELEASE_OFFSET_MINUTES);
@@ -198,7 +192,6 @@ export function TournamentForm({
 
   function handleStartChange(value: string) {
     setStartTime(value);
-    if (!closeTouched) setCloseTime(offsetLocalInput(value, RELEASE_OFFSET_MINUTES));
     if (!releaseTouched) setReleaseTime(offsetLocalInput(value, RELEASE_OFFSET_MINUTES));
   }
 
@@ -227,7 +220,6 @@ export function TournamentForm({
 
   async function submit() {
     const startIso = fromLocalInput(startTime);
-    const closeIso = fromLocalInput(closeTime);
     const releaseIso = fromLocalInput(releaseTime);
 
     const candidate = {
@@ -244,7 +236,6 @@ export function TournamentForm({
       per_kill: matchType === "per_kill" ? Number(perKill) : 0,
       total_slots: Number(slots),
       start_time: startIso ?? "",
-      registration_closes_at: closeIso,
       room_id: roomId.trim() || null,
       room_password: roomPassword.trim() || null,
       release_at: releaseIso,
@@ -288,8 +279,6 @@ export function TournamentForm({
         setEntryFee("");
         setSlots("");
         setStartTime("");
-        setCloseTime("");
-        setCloseTouched(false);
         setReleaseTime("");
         setReleaseTouched(false);
         setRoomId("");
@@ -584,27 +573,6 @@ export function TournamentForm({
                 <FieldError id="start-time-error" message={errors.start_time} />
               </div>
               <div className="space-y-1.5">
-                <Label
-                  htmlFor="close-time"
-                  className="flex items-center gap-2 text-xs font-bold text-foreground"
-                >
-                  <Clock className="h-4 w-4 text-primary" /> Registration closes
-                </Label>
-                <Input
-                  id="close-time"
-                  type="datetime-local"
-                  value={closeTime}
-                  onChange={(e) => {
-                    setCloseTime(e.target.value);
-                    setCloseTouched(true);
-                    clearError("registration_closes_at");
-                  }}
-                  className="h-11 tabular-nums"
-                  aria-invalid={Boolean(errors.registration_closes_at)}
-                />
-                <FieldError id="close-time-error" message={errors.registration_closes_at} />
-              </div>
-              <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="room-release" className="text-xs font-bold text-foreground">
                   Room details release time
                 </Label>
@@ -616,7 +584,7 @@ export function TournamentForm({
                     setReleaseTime(e.target.value);
                     setReleaseTouched(true);
                   }}
-                  className="h-11 tabular-nums sm:max-w-xs"
+                  className="h-11 tabular-nums"
                   aria-invalid={Boolean(errors.release_at)}
                 />
                 <p className="text-xs text-muted-foreground">
