@@ -363,6 +363,7 @@ export type Database = {
       deposits: {
         Row: {
           amount: number;
+          bonus_coins: number;
           created_at: string;
           id: string;
           method: string;
@@ -371,12 +372,14 @@ export type Database = {
           spacepay_checkout_url: string | null;
           spacepay_payment_id: string | null;
           status: string;
+          topup_offer_id: string | null;
           user_id: string;
           utr: string | null;
         };
         ComputedFields: never;
         Insert: {
           amount: number;
+          bonus_coins?: number;
           created_at?: string;
           id?: string;
           method?: string;
@@ -385,11 +388,13 @@ export type Database = {
           spacepay_checkout_url?: string | null;
           spacepay_payment_id?: string | null;
           status?: string;
+          topup_offer_id?: string | null;
           user_id: string;
           utr?: string | null;
         };
         Update: {
           amount?: number;
+          bonus_coins?: number;
           created_at?: string;
           id?: string;
           method?: string;
@@ -398,6 +403,7 @@ export type Database = {
           spacepay_checkout_url?: string | null;
           spacepay_payment_id?: string | null;
           status?: string;
+          topup_offer_id?: string | null;
           user_id?: string;
           utr?: string | null;
         };
@@ -962,6 +968,31 @@ export type Database = {
           reward_coins?: number;
           steps?: string | null;
           title?: string;
+        };
+        Relationships: [];
+      };
+      topup_offers: {
+        Row: {
+          active: boolean;
+          bonus_coins: number;
+          created_at: string;
+          id: string;
+          topup_amount: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          bonus_coins: number;
+          created_at?: string;
+          id?: string;
+          topup_amount: number;
+        };
+        Update: {
+          active?: boolean;
+          bonus_coins?: number;
+          created_at?: string;
+          id?: string;
+          topup_amount?: number;
         };
         Relationships: [];
       };

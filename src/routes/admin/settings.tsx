@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AdminPage } from "@/components/admin/AdminShell";
 import { SettingsManager } from "@/components/admin/SettingsManager";
+import { TopupOffersManager } from "@/components/admin/TopupOffersManager";
 
 export const Route = createFileRoute("/admin/settings")({
   ssr: false,
@@ -12,9 +13,19 @@ export const Route = createFileRoute("/admin/settings")({
 
 function SettingsPage() {
   return (
-    <AdminPage title="Settings" description="Payments, support, terms and leaderboard rewards.">
+    <AdminPage
+      title="Settings"
+      description="Payments, support, terms, top-up offers and leaderboard rewards."
+    >
       {(d, refresh) => (
-        <SettingsManager settings={d.settings} rewards={d.rewards} onDone={refresh} />
+        <div className="space-y-4">
+          <SettingsManager settings={d.settings} rewards={d.rewards} onDone={refresh} />
+          <TopupOffersManager
+            offers={d.topup_offers ?? []}
+            ready={d.topupOffersReady !== false}
+            onDone={refresh}
+          />
+        </div>
       )}
     </AdminPage>
   );

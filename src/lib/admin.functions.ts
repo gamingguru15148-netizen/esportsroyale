@@ -671,6 +671,7 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       leagues,
       leagueTournaments,
       socialLinks,
+      topupOffers,
     ] = await Promise.all([
       supabaseAdmin
         .from("profiles")
@@ -741,6 +742,11 @@ export const getAdminOverview = createServerFn({ method: "GET" })
         .order("display_order", { ascending: true })
         .order("created_at", { ascending: true })
         .limit(100),
+      supabaseAdmin
+        .from("topup_offers")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200),
     ]);
 
     const failed = [
@@ -785,6 +791,8 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       leaguesReady: !leagues.error && !leagueTournaments.error,
       social_links: socialLinks.error ? [] : (socialLinks.data ?? []),
       socialLinksReady: !socialLinks.error,
+      topup_offers: topupOffers.error ? [] : (topupOffers.data ?? []),
+      topupOffersReady: !topupOffers.error,
     };
   });
 
@@ -844,6 +852,57 @@ export const deleteRedeemCode = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await supabaseAdmin.from("redeem_codes").delete().eq("id", data.id);
     await audit(context.userId, "code_deleted", "redeem_code", data.id);
+    return { ok: true as const };
+  });
+
+export const saveTopupOffer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        id: z.string().uuid().optional().nullable(),
+        topup_amount: z.number().int().min(1).max(1000000),
+        bonus_coins: z.number().int().min(1).max(1000000),
+        active: z.boolean(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const payload = {
+      topup_amount: data.topup_amount,
+      bonus_coins: data.bonus_coins,
+      active: data.active,
+    };
+    const { data: saved, error } = data.id
+      ? await supabaseAdmin
+          .from("topup_offers")
+          .update(payload)
+          .eq("id", data.id)
+          .select("id")
+          .single()
+      : await supabaseAdmin.from("topup_offers").insert(payload).select("id").single();
+    if (error) return { ok: false as const, error: "Could not save the offer. Try again." };
+    await audit(
+      context.userId,
+      !data.id ? "topup_offer_created" : "topup_offer_edited",
+      "topup_offer",
+      saved?.id ?? data.id ?? null,
+      payload,
+    );
+    return { ok: true as const };
+  });
+
+export const deleteTopupOffer = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("topup_offers").delete().eq("id", data.id);
+    if (error) return { ok: false as const, error: "Could not delete this offer. Try again." };
+    await audit(context.userId, "topup_offer_deleted", "topup_offer", data.id);
     return { ok: true as const };
   });
 

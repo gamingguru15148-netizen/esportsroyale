@@ -11,6 +11,7 @@ import {
   readSpacePayConfig,
   royalCoinsForRupees,
 } from "./spacepay";
+import { resolveTopupOffer, type TopupOffer } from "./topup-offers";
 
 type Admin = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 
@@ -35,12 +36,14 @@ export const createSpacePayDeposit = createServerFn({ method: "POST" })
       .object({
         amount: z.number().int().min(1).max(1000000),
         mobile: z.string().trim().min(10).max(15),
+        offerId: z.string().uuid().nullable().optional(),
       })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
     const config = readSpacePayConfig();
-    if (!config) return { ok: false as const, error: "UPI payments via SpacePay are not set up yet." };
+    if (!config)
+      return { ok: false as const, error: "UPI payments via SpacePay are not set up yet." };
     const mobile = normalizeIndianMobile(data.mobile);
     if (!mobile) {
       return { ok: false as const, error: "Enter a valid 10-digit Indian mobile number." };
@@ -73,6 +76,21 @@ export const createSpacePayDeposit = createServerFn({ method: "POST" })
       return { ok: false as const, error: "Amount is too small to credit any Royal Coins." };
     }
 
+    const offerResult = await resolveTopupOffer(
+      async (id) => {
+        const { data: offer } = await supabaseAdmin
+          .from("topup_offers")
+          .select("id, topup_amount, bonus_coins, active")
+          .eq("id", id)
+          .maybeSingle();
+        return (offer as TopupOffer | null) ?? null;
+      },
+      data.offerId,
+      data.amount,
+    );
+    if (!offerResult.ok) return { ok: false as const, error: offerResult.error };
+    const offer = offerResult.offer;
+
     const { data: deposit, error: insertError } = await supabaseAdmin
       .from("deposits")
       .insert({
@@ -82,6 +100,8 @@ export const createSpacePayDeposit = createServerFn({ method: "POST" })
         method: "spacepay",
         spacepay_amount_paise: amountPaise,
         status: "pending",
+        topup_offer_id: offer?.id ?? null,
+        bonus_coins: offer?.bonus_coins ?? 0,
       })
       .select("id")
       .single();
@@ -121,6 +141,7 @@ export const createSpacePayDeposit = createServerFn({ method: "POST" })
       url: created.paymentUrl,
       amountPaise,
       coins,
+      bonus: offer?.bonus_coins ?? 0,
     };
   });
 

@@ -3,21 +3,28 @@ import { requireAppSession as requireSupabaseAuth } from "./session.functions";
 import { gameIdentitySchema } from "./account-validation";
 import { z } from "zod";
 import { passwordSchema } from "@/lib/password";
+import { resolveTopupOffer, type TopupOffer } from "./topup-offers";
 
 type Admin = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 
 async function allow(admin: Admin, userId: string, action: string, max: number, minutes: number) {
   const { data, error } = await admin.rpc("hit_rate_limit", {
-    _user_id: userId, _action: action, _max: max, _window_minutes: minutes,
+    _user_id: userId,
+    _action: action,
+    _max: max,
+    _window_minutes: minutes,
   });
   return !error && data === true;
 }
 
 function rpcResult(data: unknown): { ok: boolean; error?: string; amount?: number } {
   const r = (data ?? {}) as { ok?: boolean; error?: string; amount?: number };
-  return { ok: Boolean(r.ok), ...(r.error ? { error: r.error } : {}), ...(typeof r.amount === "number" ? { amount: r.amount } : {}) };
+  return {
+    ok: Boolean(r.ok),
+    ...(r.error ? { error: r.error } : {}),
+    ...(typeof r.amount === "number" ? { amount: r.amount } : {}),
+  };
 }
-
 
 export const saveGameIdentity = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -37,13 +44,21 @@ export const saveGameIdentity = createServerFn({ method: "POST" })
       .select("id")
       .eq("game_uid", data.gameUid)
       .maybeSingle();
-    if (taken && taken.id !== context.userId) return { ok: false as const, error: "This UID is already linked to an account." };
+    if (taken && taken.id !== context.userId)
+      return { ok: false as const, error: "This UID is already linked to an account." };
 
     const { error } = await supabaseAdmin
       .from("profiles")
       .update({ game_uid: data.gameUid, game_name: data.gameName })
       .eq("id", context.userId);
-    if (error) return { ok: false as const, error: error.code === "23505" ? "This UID is already linked to an account." : "Could not save. Try again." };
+    if (error)
+      return {
+        ok: false as const,
+        error:
+          error.code === "23505"
+            ? "This UID is already linked to an account."
+            : "Could not save. Try again.",
+      };
     return { ok: true as const };
   });
 
@@ -57,11 +72,14 @@ export const joinTournament = createServerFn({ method: "POST" })
       _tournament_id: data.tournamentId,
     });
     if (error) {
-      if (error.code === "23505") return { ok: false as const, error: "You already joined this tournament." };
+      if (error.code === "23505")
+        return { ok: false as const, error: "You already joined this tournament." };
       return { ok: false as const, error: "Could not join. Try again." };
     }
     const r = rpcResult(res);
-    return r.ok ? { ok: true as const } : { ok: false as const, error: r.error ?? "Could not join." };
+    return r.ok
+      ? { ok: true as const }
+      : { ok: false as const, error: r.error ?? "Could not join." };
   });
 
 const createChallengeSchema = z
@@ -93,7 +111,10 @@ export const createChallenge = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     if (!(await allow(supabaseAdmin, context.userId, "challenge_create", 30, 60)))
-      return { ok: false as const, error: "Too many challenge requests. Please try again in an hour." };
+      return {
+        ok: false as const,
+        error: "Too many challenge requests. Please try again in an hour.",
+      };
 
     const { data: res, error } = await supabaseAdmin.rpc("create_challenge_atomic", {
       _user_id: context.userId,
@@ -204,7 +225,10 @@ export const cancelChallenge = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     if (!(await allow(supabaseAdmin, context.userId, "challenge_cancel", 20, 60)))
-      return { ok: false as const, error: "Too many cancel requests. Please try again in an hour." };
+      return {
+        ok: false as const,
+        error: "Too many cancel requests. Please try again in an hour.",
+      };
 
     const { data: res, error } = await supabaseAdmin.rpc("cancel_challenge_atomic", {
       _challenge_id: data.challengeId,
@@ -250,6 +274,7 @@ export const submitDeposit = createServerFn({ method: "POST" })
           .min(6, "Enter a valid UTR number")
           .max(30)
           .regex(/^[a-zA-Z0-9]+$/, "UTR must be letters and numbers only"),
+        offerId: z.string().uuid().nullable().optional(),
       })
       .parse(d),
   )
@@ -266,10 +291,27 @@ export const submitDeposit = createServerFn({ method: "POST" })
       .maybeSingle();
     if (dupe) return { ok: false as const, error: "That UTR number was already submitted." };
 
+    const offerResult = await resolveTopupOffer(
+      async (id) => {
+        const { data: offer } = await supabaseAdmin
+          .from("topup_offers")
+          .select("id, topup_amount, bonus_coins, active")
+          .eq("id", id)
+          .maybeSingle();
+        return (offer as TopupOffer | null) ?? null;
+      },
+      data.offerId,
+      data.amount,
+    );
+    if (!offerResult.ok) return { ok: false as const, error: offerResult.error };
+    const offer = offerResult.offer;
+
     const { error } = await supabaseAdmin.from("deposits").insert({
       user_id: context.userId,
       amount: data.amount,
       utr: data.utr,
+      topup_offer_id: offer?.id ?? null,
+      bonus_coins: offer?.bonus_coins ?? 0,
     });
     if (error) return { ok: false as const, error: "Could not submit. Try again." };
     return { ok: true as const };
@@ -286,7 +328,7 @@ export const requestWithdraw = createServerFn({ method: "POST" })
           .trim()
           .min(5, "Enter a valid UPI ID")
           .max(60)
-          .regex(/^[\w.\-]{2,}@[a-zA-Z]{2,}$/, "Enter a valid UPI ID like name@bank"),
+          .regex(/^[\w.-]{2,}@[a-zA-Z]{2,}$/, "Enter a valid UPI ID like name@bank"),
       })
       .parse(d),
   )
@@ -301,7 +343,9 @@ export const requestWithdraw = createServerFn({ method: "POST" })
     });
     if (error) return { ok: false as const, error: "Could not submit. Try again." };
     const r = rpcResult(res);
-    return r.ok ? { ok: true as const } : { ok: false as const, error: r.error ?? "Could not submit." };
+    return r.ok
+      ? { ok: true as const }
+      : { ok: false as const, error: r.error ?? "Could not submit." };
   });
 
 export const submitTask = createServerFn({ method: "POST" })
@@ -326,7 +370,8 @@ export const submitTask = createServerFn({ method: "POST" })
       .select("id, active")
       .eq("id", data.taskId)
       .maybeSingle();
-    if (!task || !task.active) return { ok: false as const, error: "This task is no longer active." };
+    if (!task || !task.active)
+      return { ok: false as const, error: "This task is no longer active." };
 
     if (!(await allow(supabaseAdmin, context.userId, "task_submit", 10, 60)))
       return { ok: false as const, error: "Too many submissions. Try again in an hour." };
@@ -338,12 +383,12 @@ export const submitTask = createServerFn({ method: "POST" })
       proof_image_path: data.proofImagePath || null,
     });
     if (error) {
-      if (error.code === "23505") return { ok: false as const, error: "You already submitted this task." };
+      if (error.code === "23505")
+        return { ok: false as const, error: "You already submitted this task." };
       return { ok: false as const, error: "Could not submit. Try again." };
     }
     return { ok: true as const };
   });
-
 
 export const changePassword = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -383,7 +428,9 @@ export const changePassword = createServerFn({ method: "POST" })
       password: data.currentPassword,
     });
     if (check.error) {
-      await supabaseAdmin.from("action_attempts").insert({ user_id: context.userId, action: "password_fail" });
+      await supabaseAdmin
+        .from("action_attempts")
+        .insert({ user_id: context.userId, action: "password_fail" });
       return { ok: false as const, error: "Current password is incorrect." };
     }
 
@@ -408,7 +455,8 @@ export const redeemCode = createServerFn({ method: "POST" })
       _code: data.code,
     });
     if (error) {
-      if (error.code === "23505") return { ok: false as const, error: "You already used this code." };
+      if (error.code === "23505")
+        return { ok: false as const, error: "You already used this code." };
       return { ok: false as const, error: "Could not redeem. Try again." };
     }
     const r = rpcResult(res);

@@ -42,6 +42,7 @@ import { Route as AuthenticatedLeaderboardRouteImport } from './routes/_authenti
 import { Route as AuthenticatedFriendsRouteImport } from './routes/_authenticated/friends'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as ApiSpacepayWebhookRouteImport } from './routes/api/spacepay/webhook'
+import { Route as AuthenticatedWalletTopupRouteImport } from './routes/_authenticated/wallet_.topup'
 import { Route as AuthenticatedPlayTournamentsRouteImport } from './routes/_authenticated/play_.tournaments'
 import { Route as AuthenticatedPlayLeagueRouteImport } from './routes/_authenticated/play_.league'
 import { Route as AuthenticatedPlayChallengesRouteImport } from './routes/_authenticated/play_.challenges'
@@ -213,6 +214,12 @@ const ApiSpacepayWebhookRoute = ApiSpacepayWebhookRouteImport.update({
   path: '/api/spacepay/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedWalletTopupRoute =
+  AuthenticatedWalletTopupRouteImport.update({
+    id: '/wallet_/topup',
+    path: '/wallet/topup',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPlayTournamentsRoute =
   AuthenticatedPlayTournamentsRouteImport.update({
     id: '/play_/tournaments',
@@ -272,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/play/challenges': typeof AuthenticatedPlayChallengesRoute
   '/play/league': typeof AuthenticatedPlayLeagueRoute
   '/play/tournaments': typeof AuthenticatedPlayTournamentsRoute
+  '/wallet/topup': typeof AuthenticatedWalletTopupRoute
   '/api/spacepay/webhook': typeof ApiSpacepayWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -310,6 +318,7 @@ export interface FileRoutesByTo {
   '/play/challenges': typeof AuthenticatedPlayChallengesRoute
   '/play/league': typeof AuthenticatedPlayLeagueRoute
   '/play/tournaments': typeof AuthenticatedPlayTournamentsRoute
+  '/wallet/topup': typeof AuthenticatedWalletTopupRoute
   '/api/spacepay/webhook': typeof ApiSpacepayWebhookRoute
 }
 export interface FileRoutesById {
@@ -350,6 +359,7 @@ export interface FileRoutesById {
   '/_authenticated/play_/challenges': typeof AuthenticatedPlayChallengesRoute
   '/_authenticated/play_/league': typeof AuthenticatedPlayLeagueRoute
   '/_authenticated/play_/tournaments': typeof AuthenticatedPlayTournamentsRoute
+  '/_authenticated/wallet_/topup': typeof AuthenticatedWalletTopupRoute
   '/api/spacepay/webhook': typeof ApiSpacepayWebhookRoute
 }
 export interface FileRouteTypes {
@@ -390,6 +400,7 @@ export interface FileRouteTypes {
     | '/play/challenges'
     | '/play/league'
     | '/play/tournaments'
+    | '/wallet/topup'
     | '/api/spacepay/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -428,6 +439,7 @@ export interface FileRouteTypes {
     | '/play/challenges'
     | '/play/league'
     | '/play/tournaments'
+    | '/wallet/topup'
     | '/api/spacepay/webhook'
   id:
     | '__root__'
@@ -467,6 +479,7 @@ export interface FileRouteTypes {
     | '/_authenticated/play_/challenges'
     | '/_authenticated/play_/league'
     | '/_authenticated/play_/tournaments'
+    | '/_authenticated/wallet_/topup'
     | '/api/spacepay/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -730,6 +743,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSpacepayWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/wallet_/topup': {
+      id: '/_authenticated/wallet_/topup'
+      path: '/wallet/topup'
+      fullPath: '/wallet/topup'
+      preLoaderRoute: typeof AuthenticatedWalletTopupRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/play_/tournaments': {
       id: '/_authenticated/play_/tournaments'
       path: '/play/tournaments'
@@ -775,6 +795,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPlayChallengesRoute: typeof AuthenticatedPlayChallengesRoute
   AuthenticatedPlayLeagueRoute: typeof AuthenticatedPlayLeagueRoute
   AuthenticatedPlayTournamentsRoute: typeof AuthenticatedPlayTournamentsRoute
+  AuthenticatedWalletTopupRoute: typeof AuthenticatedWalletTopupRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -791,6 +812,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPlayChallengesRoute: AuthenticatedPlayChallengesRoute,
   AuthenticatedPlayLeagueRoute: AuthenticatedPlayLeagueRoute,
   AuthenticatedPlayTournamentsRoute: AuthenticatedPlayTournamentsRoute,
+  AuthenticatedWalletTopupRoute: AuthenticatedWalletTopupRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
