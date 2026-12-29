@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, MessageCircle, Search, UserMinus, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
@@ -254,25 +254,32 @@ function FriendsPage() {
                     key={friend.requestId}
                     className="glass-panel flex items-center gap-3 rounded-xl px-3 py-3"
                   >
-                    <PlayerAvatar
-                      avatarUrl={profile?.avatarUrl}
-                      name={username}
-                      ringColor={profile?.ringColor}
-                      className="ring-2"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-display text-sm font-bold tracking-wide">
-                        {username}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Friends since{" "}
-                        {new Date(friend.since).toLocaleDateString([], {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </p>
-                    </div>
+                    <Link
+                      to="/players/$userId"
+                      params={{ userId: friend.userId }}
+                      className="-m-1 flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 transition-colors hover:bg-surface/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      aria-label={`View ${username}'s player card`}
+                    >
+                      <PlayerAvatar
+                        avatarUrl={profile?.avatarUrl}
+                        name={username}
+                        ringColor={profile?.ringColor}
+                        className="ring-2"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-display text-sm font-bold tracking-wide">
+                          {username}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Friends since{" "}
+                          {new Date(friend.since).toLocaleDateString([], {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                          })}
+                        </p>
+                      </div>
+                    </Link>
                     <Button
                       size="sm"
                       onClick={() => {
@@ -469,20 +476,29 @@ function FriendsPage() {
                     key={player.id}
                     className="glass-panel flex items-center gap-3 rounded-xl px-3 py-3"
                   >
-                    <PlayerAvatar
-                      avatarUrl={player.avatarUrl}
-                      name={player.username}
-                      ringColor={player.ringColor}
-                      className="ring-2"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-display text-sm font-bold tracking-wide">
-                        {player.username}
-                      </p>
-                      {player.gameName ? (
-                        <p className="truncate text-xs text-muted-foreground">{player.gameName}</p>
-                      ) : null}
-                    </div>
+                    <Link
+                      to="/players/$userId"
+                      params={{ userId: player.id }}
+                      className="-m-1 flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 transition-colors hover:bg-surface/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      aria-label={`View ${player.username}'s player card`}
+                    >
+                      <PlayerAvatar
+                        avatarUrl={player.avatarUrl}
+                        name={player.username}
+                        ringColor={player.ringColor}
+                        className="ring-2"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-display text-sm font-bold tracking-wide">
+                          {player.username}
+                        </p>
+                        {player.gameName ? (
+                          <p className="truncate text-xs text-muted-foreground">
+                            {player.gameName}
+                          </p>
+                        ) : null}
+                      </div>
+                    </Link>
                     {player.relation === "friend" ? (
                       <Badge variant="success">Friends</Badge>
                     ) : player.relation === "outgoing" ? (
