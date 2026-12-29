@@ -150,6 +150,24 @@ test("buildPublicFriends preserves order, strips private fields and sets viewer 
   equal(selfView[0].incomingRequestId, null);
 });
 
+test("buildPublicFriends flags the viewer's own card so it never offers a self request", () => {
+  const viewerOverview: FriendsOverview = { friends: [], incoming: [], outgoing: [] };
+  const friends = buildPublicFriends({
+    friendIds: ["viewer-1", "other-2"],
+    profileRows: [
+      { id: "viewer-1", username: "Me", created_at: "2026-01-01T00:00:00.000Z" },
+      { id: "other-2", username: "Other", created_at: "2026-01-02T00:00:00.000Z" },
+    ],
+    viewerOverview,
+    isSelf: false,
+    viewerId: "viewer-1",
+  });
+
+  equal(friends[0].isViewer, true);
+  equal(friends[0].relation, "none");
+  equal(friends[1].isViewer, false);
+});
+
 test("relationDetails returns the pending request id only for incoming requests", () => {
   const overview: FriendsOverview = {
     friends: [],

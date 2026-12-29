@@ -9,7 +9,6 @@ import {
   Loader2,
   Pencil,
   RefreshCw,
-  ShieldCheck,
   Swords,
   Trophy,
   UserPlus,
@@ -88,11 +87,6 @@ export function PublicPlayerProfileView({
                 </span>
               ) : null}
             </div>
-            <p className="mt-3 flex max-w-lg items-start gap-2 text-xs leading-5 text-muted-foreground">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-              Only public player details are shown. Contact information and wallet activity stay
-              private.
-            </p>
           </div>
 
           <div className="w-full shrink-0 sm:w-48">
@@ -109,18 +103,12 @@ export function PublicPlayerProfileView({
         </div>
       </section>
 
-      <section className="glass-panel rounded-2xl p-5" aria-labelledby="public-career-stats">
+      <section className="glass-panel rounded-2xl p-5" aria-label="Career stats">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="font-display text-[11px] font-bold uppercase tracking-[0.25em] text-accent">
               Career stats
             </p>
-            <h2
-              id="public-career-stats"
-              className="mt-0.5 font-display text-xl font-black tracking-tight"
-            >
-              Tournament record
-            </h2>
           </div>
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-black bg-card text-accent shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25">
             <Trophy className="h-5 w-5" aria-hidden="true" />
@@ -204,9 +192,6 @@ export function PublicPlayerProfileView({
             >
               Friends
             </h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Visit a friend&apos;s card or send them a friend request.
-            </p>
           </div>
           <span className="inline-flex min-h-8 shrink-0 items-center rounded-full border border-black/70 bg-card px-3 font-display text-xs font-bold tabular-nums text-accent ring-1 ring-inset ring-[#65AFFF]/25">
             {stats.friends.toLocaleString("en-IN")}
@@ -376,7 +361,7 @@ function FriendRow({
         </div>
       </Link>
 
-      {isSelf ? (
+      {isSelf || friend.isViewer ? (
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       ) : busy ? (
         <Button size="sm" className="h-11 min-w-18 px-3" disabled>

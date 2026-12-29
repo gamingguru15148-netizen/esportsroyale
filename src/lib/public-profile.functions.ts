@@ -100,6 +100,7 @@ export const getPublicProfile = createServerFn({ method: "POST" })
       profileRows: friendRows,
       viewerOverview,
       isSelf,
+      viewerId,
     });
 
     const entries = (entriesResult.data ?? []) as Array<{ booyah?: boolean | null }>;

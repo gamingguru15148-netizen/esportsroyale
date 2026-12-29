@@ -32,6 +32,7 @@ export interface PublicCareerStats {
 export interface PublicFriend extends PublicProfile {
   relation: PlayerRelation;
   incomingRequestId: string | null;
+  isViewer: boolean;
 }
 
 export interface PublicProfilePayload {
@@ -102,6 +103,7 @@ export function buildPublicFriends(input: {
   profileRows: Record<string, unknown>[];
   viewerOverview: FriendsOverview;
   isSelf: boolean;
+  viewerId?: string;
 }): PublicFriend[] {
   const rowsById = new Map<string, Record<string, unknown>>();
   for (const row of input.profileRows) {
@@ -121,14 +123,16 @@ export function buildPublicFriends(input: {
     const profile = toPublicProfile(row);
     if (!profile) continue;
 
-    const relation = input.isSelf ? "none" : relationForPlayer(input.viewerOverview, friendId);
+    const isViewer = Boolean(input.viewerId) && input.viewerId === friendId;
+    const relation =
+      input.isSelf || isViewer ? "none" : relationForPlayer(input.viewerOverview, friendId);
     const incomingRequestId =
       relation === "incoming"
         ? (input.viewerOverview.incoming.find((request) => request.userId === friendId)
             ?.requestId ?? null)
         : null;
 
-    friends.push({ ...profile, relation, incomingRequestId });
+    friends.push({ ...profile, relation, incomingRequestId, isViewer });
   }
 
   return friends;

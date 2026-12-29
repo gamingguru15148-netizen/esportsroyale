@@ -149,6 +149,9 @@ export const sendFriendRequest = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => friendRequestSchema.parse(d))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (data.userId === context.userId) {
+      return { ok: false as const, error: "You cannot add yourself as a friend." };
+    }
     if (!(await allow(supabaseAdmin, context.userId, "friend_request", 30, 60))) {
       return { ok: false as const, error: "Too many friend requests. Try again later." };
     }
