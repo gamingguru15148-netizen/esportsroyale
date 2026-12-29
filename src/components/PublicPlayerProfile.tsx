@@ -41,16 +41,12 @@ export function PublicPlayerProfileView({
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      <div className="flex items-center justify-between gap-3">
-        <Button asChild variant="outline" className="-ml-2">
+      <div className="flex items-center">
+        <Button asChild variant="outline" size="icon" className="-ml-2" aria-label="Back to friends">
           <Link to="/friends">
             <ArrowLeft aria-hidden="true" />
-            Friends
           </Link>
         </Button>
-        <span className="rounded-full border border-black/70 bg-card px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-foreground ring-1 ring-inset ring-[#65AFFF]/25">
-          Public player card
-        </span>
       </div>
 
       <section
@@ -443,9 +439,8 @@ export function PublicPlayerProfileSkeleton() {
   return (
     <div className="space-y-5 sm:space-y-6" aria-busy="true" aria-live="polite">
       <span className="sr-only">Loading player profile…</span>
-      <div className="flex items-center justify-between gap-3">
-        <Skeleton className="h-11 w-24 rounded-lg" />
-        <Skeleton className="h-4 w-32 rounded" />
+      <div className="flex items-center">
+        <Skeleton className="h-11 w-11 rounded-lg" />
       </div>
       <div className="glass-panel rounded-2xl p-5 sm:p-6">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
@@ -503,10 +498,9 @@ export function PublicPlayerProfileUnavailable({
 }) {
   return (
     <div className="space-y-5">
-      <Button asChild variant="outline" className="-ml-2">
+      <Button asChild variant="outline" size="icon" className="-ml-2" aria-label="Back to friends">
         <Link to="/friends">
           <ArrowLeft aria-hidden="true" />
-          Friends
         </Link>
       </Button>
       <section
