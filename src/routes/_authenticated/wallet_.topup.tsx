@@ -37,15 +37,16 @@ import { CoinIcon } from "@/components/CoinIcon";
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-const cardClass = "rounded-lg border border-border bg-card p-4 shadow-[var(--shadow-card)]";
+const cardClass = "glass-panel rounded-xl p-4 sm:p-5";
 
-const fieldClass = `h-11 w-full rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground placeholder:text-muted-foreground/70 transition-colors disabled:cursor-not-allowed disabled:bg-muted ${focusRing}`;
+const fieldClass = `h-11 w-full rounded-lg border border-black bg-input px-3 text-sm font-medium text-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 placeholder:text-muted-foreground/60 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`;
 
-const primaryButtonClass = `inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-transparent bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-muted-foreground ${focusRing}`;
+const primaryButtonClass = `inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-black bg-primary px-4 font-display text-sm font-bold tracking-wide text-primary-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-[filter] hover:brightness-110 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed ${focusRing}`;
 
-const secondaryButtonClass = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground transition-colors hover:bg-secondary ${focusRing}`;
+const secondaryButtonClass = `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-black bg-surface px-3 font-display text-xs font-bold uppercase tracking-wider text-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card disabled:pointer-events-none disabled:opacity-50 ${focusRing}`;
 
-const labelClass = "block text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground";
+const labelClass =
+  "block font-display text-[11px] font-bold uppercase tracking-[0.16em] text-muted-foreground";
 
 type SubmittedTopup = {
   amount: number;
@@ -310,27 +311,24 @@ function TopUpPage() {
       : "You'll be redirected to SpacePay's secure UPI page.";
 
   return (
-    <div className="instant-credit -mx-4 -mt-6 min-h-[75vh] rounded-b-[20px] px-4 pb-10 pt-5 sm:mx-0 sm:mt-0 sm:rounded-lg sm:border sm:border-border sm:px-6 sm:py-6">
-      <div className="mx-auto w-full max-w-lg space-y-4">
-        <header className="space-y-3">
+    <div className="mx-auto w-full max-w-lg space-y-4">
+      <div className="space-y-4">
+        <header className="glass-panel space-y-4 rounded-xl p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3">
-            <Link
-              to="/wallet"
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary ${focusRing}`}
-            >
+            <Link to="/wallet" className={`${secondaryButtonClass} min-h-9 px-3`}>
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Wallet
             </Link>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-black bg-muted px-3 py-1.5 font-display text-xs font-bold text-muted-foreground ring-1 ring-inset ring-[#65AFFF]/25">
               <CoinIcon className="h-4 w-4" />
-              <span className="tabular-nums text-heading">{balance.toLocaleString("en-IN")}</span>
+              <span className="tabular-nums text-accent">{balance.toLocaleString("en-IN")}</span>
               {royalCoinsLabel(1).replace("1 ", "")}
             </span>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
+            <p className="font-display text-[11px] font-bold uppercase tracking-[0.28em] text-accent">
               Wallet top-up
             </p>
-            <h1 className="mt-1 text-[28px] font-bold leading-tight tracking-tight text-heading sm:text-[32px]">
+            <h1 className="mt-1 font-display text-2xl font-black tracking-wide text-heading text-glow sm:text-3xl">
               Add coins in two taps
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -347,13 +345,16 @@ function TopUpPage() {
             className={cardClass}
             aria-labelledby="submitted-heading"
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-success/10 text-success">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-success/15 text-success ring-1 ring-inset ring-success/30">
               <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
             </div>
-            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-success">
+            <p className="mt-4 font-display text-[11px] font-bold uppercase tracking-[0.2em] text-success">
               Payment submitted
             </p>
-            <h2 id="submitted-heading" className="mt-1 text-xl font-bold text-heading">
+            <h2
+              id="submitted-heading"
+              className="mt-1 font-display text-xl font-bold tracking-wide text-heading"
+            >
               Top-up request received
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
@@ -361,7 +362,7 @@ function TopUpPage() {
               {royalCoinsLabel(submitted.totalCoins)} will be added once our team verifies the
               payment.
             </p>
-            <dl className="mt-4 space-y-2 rounded-lg bg-secondary p-3 text-sm">
+            <dl className="mt-4 space-y-2 rounded-lg border border-black bg-muted/50 p-3 text-sm ring-1 ring-inset ring-[#65AFFF]/25">
               <div className="flex justify-between gap-3">
                 <dt className="text-muted-foreground">Top-up amount</dt>
                 <dd className="font-semibold tabular-nums text-heading">₹{submitted.amount}</dd>
@@ -378,9 +379,9 @@ function TopUpPage() {
                   <dd className="font-semibold tabular-nums">+{submitted.bonusCoins}</dd>
                 </div>
               )}
-              <div className="flex justify-between gap-3 border-t border-border pt-2">
+              <div className="flex justify-between gap-3 border-t border-[#65AFFF]/20 pt-2">
                 <dt className="font-semibold text-heading">You'll receive</dt>
-                <dd className="font-bold tabular-nums text-heading">
+                <dd className="font-bold tabular-nums text-accent">
                   {royalCoinsLabel(submitted.totalCoins)}
                 </dd>
               </div>
@@ -399,14 +400,17 @@ function TopUpPage() {
             <section aria-labelledby="amount-heading" className={cardClass}>
               <div className="flex items-baseline justify-between gap-3">
                 <div>
-                  <h2 id="amount-heading" className="text-base font-bold text-heading">
+                  <h2
+                    id="amount-heading"
+                    className="font-display text-sm font-bold uppercase tracking-wider text-heading"
+                  >
                     Choose amount
                   </h2>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     Tap a pack or enter any amount in rupees.
                   </p>
                 </div>
-                <span className="shrink-0 text-xs font-medium text-muted-foreground">
+                <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
                   Min ₹{minTopup}
                 </span>
               </div>
@@ -427,8 +431,8 @@ function TopUpPage() {
                       onClick={() => chooseAmount(String(preset))}
                       className={`relative flex min-h-[74px] flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-heading transition-colors ${focusRing} ${
                         selected
-                          ? "border-primary bg-primary/10 ring-1 ring-primary"
-                          : "border-border bg-card hover:border-primary/50 hover:bg-secondary"
+                          ? "border-primary bg-primary/15 ring-2 ring-primary"
+                          : "border-black bg-muted/40 ring-1 ring-inset ring-[#65AFFF]/25 hover:bg-surface"
                       }`}
                     >
                       {selected && (
@@ -436,7 +440,9 @@ function TopUpPage() {
                           <Check className="h-2.5 w-2.5" aria-hidden="true" />
                         </span>
                       )}
-                      <span className="text-xl font-bold tabular-nums">₹{preset}</span>
+                      <span className="font-display text-xl font-black tabular-nums">
+                        ₹{preset}
+                      </span>
                       <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
                         <CoinIcon className="h-3 w-3" /> {coins}
                       </span>
@@ -451,7 +457,7 @@ function TopUpPage() {
                 </label>
                 <div className="relative">
                   <span
-                    className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-base font-semibold text-muted-foreground"
+                    className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 font-display text-base font-bold text-accent"
                     aria-hidden="true"
                   >
                     ₹
@@ -465,7 +471,7 @@ function TopUpPage() {
                     placeholder={String(minTopup)}
                     aria-invalid={amount !== "" && !amountValid}
                     aria-describedby="amount-help"
-                    className={`${fieldClass} pl-8 text-base font-semibold tabular-nums`}
+                    className={`${fieldClass} pl-8 font-display text-base font-bold tabular-nums`}
                   />
                 </div>
                 <p
@@ -479,13 +485,15 @@ function TopUpPage() {
               </div>
 
               {amountValid && (
-                <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-secondary px-3 py-2.5">
-                  <span className="text-xs font-medium text-muted-foreground">You'll get</span>
-                  <span className="flex flex-wrap items-center justify-end gap-1.5 text-sm font-bold tabular-nums text-heading">
+                <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-black bg-muted/50 px-3 py-2.5 ring-1 ring-inset ring-[#65AFFF]/25">
+                  <span className="font-display text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    You'll get
+                  </span>
+                  <span className="flex flex-wrap items-center justify-end gap-1.5 text-sm font-bold tabular-nums text-accent">
                     <CoinIcon className="h-4 w-4" />
                     {royalCoinsLabel(totalCoins)}
                     {bonusCoins > 0 && (
-                      <span className="rounded-full bg-success/10 px-2 py-0.5 text-[11px] font-semibold text-success">
+                      <span className="rounded-full bg-success/15 px-2 py-0.5 text-[11px] font-semibold text-success">
                         +{bonusCoins} bonus
                       </span>
                     )}
@@ -496,10 +504,13 @@ function TopUpPage() {
 
             <section aria-labelledby="offers-heading" className={cardClass}>
               <div>
-                <h2 id="offers-heading" className="text-base font-bold text-heading">
+                <h2
+                  id="offers-heading"
+                  className="font-display text-sm font-bold uppercase tracking-wider text-heading"
+                >
                   Offers
                 </h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   Apply one before you pay and bonus coins land with your top-up.
                 </p>
               </div>
@@ -507,14 +518,14 @@ function TopUpPage() {
               <div className="mt-3">
                 {offersQuery.isLoading ? (
                   <div role="status" className="space-y-2">
-                    <div className="h-[66px] rounded-lg bg-muted motion-safe:animate-pulse" />
-                    <div className="h-[66px] rounded-lg bg-muted motion-safe:animate-pulse" />
+                    <div className="h-[66px] rounded-lg bg-muted/60 motion-safe:animate-pulse" />
+                    <div className="h-[66px] rounded-lg bg-muted/60 motion-safe:animate-pulse" />
                     <span className="sr-only">Loading offers…</span>
                   </div>
                 ) : offersQuery.isError ? (
                   <div
                     role="alert"
-                    className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3"
+                    className="flex items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-3"
                   >
                     <div className="flex min-w-0 items-start gap-2">
                       <AlertCircle
@@ -544,7 +555,7 @@ function TopUpPage() {
                     </button>
                   </div>
                 ) : offers.length === 0 ? (
-                  <p className="rounded-lg border border-dashed border-border bg-secondary/40 p-4 text-center text-xs text-muted-foreground">
+                  <p className="rounded-lg border border-dashed border-[#65AFFF]/25 bg-muted/40 p-4 text-center text-xs text-muted-foreground">
                     No offers available right now. Check back soon.
                   </p>
                 ) : (
@@ -559,15 +570,15 @@ function TopUpPage() {
                         <div
                           key={offer.id}
                           className={`flex items-center justify-between gap-3 rounded-lg border p-3 transition-colors ${
-                            applied ? "border-success/40 bg-success/10" : "border-border bg-card"
+                            applied
+                              ? "border-success/50 bg-success/10 ring-1 ring-inset ring-success/25"
+                              : "border-black bg-muted/40 ring-1 ring-inset ring-[#65AFFF]/25"
                           }`}
                         >
                           <div className="flex min-w-0 items-start gap-2.5">
                             <span
                               className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                                applied
-                                  ? "bg-success/10 text-success"
-                                  : "bg-primary/10 text-primary"
+                                applied ? "bg-success/15 text-success" : "bg-primary/15 text-accent"
                               }`}
                             >
                               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -593,10 +604,10 @@ function TopUpPage() {
                             type="button"
                             aria-pressed={applied}
                             onClick={() => onApplyOffer(offer)}
-                            className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3.5 text-xs font-semibold transition-colors ${focusRing} ${
+                            className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg border px-3.5 font-display text-xs font-bold uppercase tracking-wide transition-colors ${focusRing} ${
                               applied
-                                ? "border-success/40 bg-success/10 text-success hover:bg-success/15"
-                                : "border-transparent bg-primary text-primary-foreground hover:bg-primary/90"
+                                ? "border-success/40 bg-success/15 text-success hover:bg-success/20"
+                                : "border-black bg-primary text-primary-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 hover:brightness-110"
                             }`}
                           >
                             {applied ? (
@@ -617,10 +628,13 @@ function TopUpPage() {
 
             <section aria-labelledby="payment-heading" className={cardClass}>
               <div>
-                <h2 id="payment-heading" className="text-base font-bold text-heading">
+                <h2
+                  id="payment-heading"
+                  className="font-display text-sm font-bold uppercase tracking-wider text-heading"
+                >
                   Payment
                 </h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                   {paymentOptionsLoading
                     ? "Checking available UPI options…"
                     : method === "spacepay"
@@ -629,13 +643,13 @@ function TopUpPage() {
                 </p>
               </div>
 
-              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 py-1 text-xs font-semibold text-foreground">
+              <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-black bg-muted px-2.5 py-1 text-xs font-semibold text-accent ring-1 ring-inset ring-[#65AFFF]/25">
                 <CoinIcon className="h-3.5 w-3.5" />
                 <span className="tabular-nums">{formatRoyalCoinRate(rupeesPerCoin)}</span>
               </span>
 
               {amountValid ? (
-                <dl className="mt-3 space-y-1.5 rounded-lg border border-border bg-secondary/60 p-3 text-sm">
+                <dl className="mt-3 space-y-1.5 rounded-lg border border-black bg-muted/50 p-3 text-sm ring-1 ring-inset ring-[#65AFFF]/25">
                   <div className="flex justify-between gap-3">
                     <dt className="text-muted-foreground">Top-up amount</dt>
                     <dd className="font-semibold tabular-nums text-heading">₹{value}</dd>
@@ -652,21 +666,21 @@ function TopUpPage() {
                       <dd className="font-semibold tabular-nums">+{royalCoinsLabel(bonusCoins)}</dd>
                     </div>
                   )}
-                  <div className="flex justify-between gap-3 border-t border-border pt-2">
+                  <div className="flex justify-between gap-3 border-t border-[#65AFFF]/20 pt-2">
                     <dt className="font-semibold text-heading">You'll receive</dt>
-                    <dd className="font-bold tabular-nums text-heading">
+                    <dd className="font-bold tabular-nums text-accent">
                       {royalCoinsLabel(totalCoins)}
                     </dd>
                   </div>
                 </dl>
               ) : (
-                <p className="mt-3 rounded-lg border border-dashed border-border bg-secondary/40 p-3 text-xs text-muted-foreground">
+                <p className="mt-3 rounded-lg border border-dashed border-[#65AFFF]/25 bg-muted/40 p-3 text-xs text-muted-foreground">
                   Pick a pack or enter an amount above to see how many Royal Coins you'll get.
                 </p>
               )}
 
               {spacepayStatus.isError && (
-                <p className="mt-3 flex items-start gap-2 rounded-lg border border-border bg-warning/10 p-3 text-xs text-foreground">
+                <p className="mt-3 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-xs text-foreground ring-1 ring-inset ring-warning/20">
                   <AlertCircle
                     className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning"
                     aria-hidden="true"
@@ -677,7 +691,7 @@ function TopUpPage() {
 
               {spacepayEnabled && !paymentOptionsLoading && (
                 <div
-                  className="mt-4 grid grid-cols-2 gap-1 rounded-lg bg-secondary p-1"
+                  className="mt-4 grid grid-cols-2 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-[#65AFFF]/25"
                   role="group"
                   aria-label="UPI payment method"
                 >
@@ -695,9 +709,9 @@ function TopUpPage() {
                         setPayMethod(option.id);
                         setErrorMessage(null);
                       }}
-                      className={`min-h-10 rounded-md px-2 text-xs font-semibold transition-colors ${focusRing} ${
+                      className={`min-h-10 rounded-md px-2 font-display text-xs font-bold uppercase tracking-wide transition-colors ${focusRing} ${
                         method === option.id
-                          ? "bg-card text-heading shadow-[var(--shadow-button)] ring-1 ring-border"
+                          ? "bg-primary text-primary-foreground shadow-[var(--shadow-button)] ring-1 ring-black"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -709,8 +723,8 @@ function TopUpPage() {
 
               {paymentOptionsLoading ? (
                 <div role="status" className="mt-4 space-y-3">
-                  <div className="h-11 rounded-lg bg-muted motion-safe:animate-pulse" />
-                  <div className="h-12 rounded-lg bg-muted motion-safe:animate-pulse" />
+                  <div className="h-11 rounded-lg bg-muted/60 motion-safe:animate-pulse" />
+                  <div className="h-12 rounded-lg bg-muted/60 motion-safe:animate-pulse" />
                   <span className="sr-only">Checking UPI options…</span>
                 </div>
               ) : method === "spacepay" ? (
@@ -752,12 +766,12 @@ function TopUpPage() {
                 </div>
               ) : (
                 <div className="mt-4 space-y-3">
-                  <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-secondary px-3 py-2.5">
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-black bg-muted/50 px-3 py-2.5 ring-1 ring-inset ring-[#65AFFF]/25">
                     <span className="flex items-center gap-2 text-sm font-semibold text-heading">
-                      <Timer className="h-4 w-4 text-primary" aria-hidden="true" /> Pay within
+                      <Timer className="h-4 w-4 text-accent" aria-hidden="true" /> Pay within
                     </span>
                     <span
-                      className={`text-lg font-bold tabular-nums ${
+                      className={`font-display text-lg font-bold tabular-nums ${
                         secondsLeft <= 60 ? "text-destructive" : "text-heading"
                       }`}
                     >
@@ -769,10 +783,10 @@ function TopUpPage() {
                     <img
                       src={qrUrl}
                       alt="Admin UPI QR code for deposits"
-                      className="mx-auto h-56 w-56 rounded-lg border border-border bg-card object-contain p-2"
+                      className="mx-auto h-56 w-56 rounded-lg border border-black bg-card object-contain p-2 ring-1 ring-inset ring-[#65AFFF]/25"
                     />
                   ) : (
-                    <p className="rounded-lg border border-dashed border-border bg-secondary/40 p-4 text-center text-xs text-muted-foreground">
+                    <p className="rounded-lg border border-dashed border-[#65AFFF]/25 bg-muted/40 p-4 text-center text-xs text-muted-foreground">
                       QR code not set up yet — use the UPI ID below.
                     </p>
                   )}
@@ -784,7 +798,7 @@ function TopUpPage() {
                         navigator.clipboard.writeText(settings.upi_id!);
                         toast.success("UPI ID copied");
                       }}
-                      className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-secondary px-3 py-2 text-sm font-semibold text-heading transition-colors hover:bg-muted ${focusRing}`}
+                      className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-black bg-surface px-3 py-2 font-display text-sm font-bold text-heading shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card ${focusRing}`}
                     >
                       <span className="truncate">{settings.upi_id}</span>
                       <Copy
@@ -801,20 +815,20 @@ function TopUpPage() {
                     </label>
                     <div className="rounded-lg has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-background">
                       {screenshotPreview ? (
-                        <div className="overflow-hidden rounded-lg border border-border bg-secondary">
+                        <div className="overflow-hidden rounded-lg border border-black bg-muted/50 ring-1 ring-inset ring-[#65AFFF]/25">
                           <img
                             src={screenshotPreview}
                             alt="Selected payment screenshot"
                             className="max-h-56 w-full bg-card object-contain"
                           />
-                          <div className="flex items-center justify-between gap-2 border-t border-border px-3 py-2">
+                          <div className="flex items-center justify-between gap-2 border-t border-[#65AFFF]/20 px-3 py-2">
                             <span className="truncate text-xs text-muted-foreground">
                               {screenshot?.name}
                             </span>
                             <div className="flex shrink-0 items-center gap-1.5">
                               <label
                                 htmlFor="payment-screenshot"
-                                className="inline-flex min-h-9 cursor-pointer items-center rounded-md border border-border bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-secondary"
+                                className="inline-flex min-h-9 cursor-pointer items-center rounded-md border border-black bg-surface px-2.5 font-display text-[11px] font-bold uppercase tracking-wide text-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card"
                               >
                                 Replace
                               </label>
@@ -822,7 +836,7 @@ function TopUpPage() {
                                 type="button"
                                 onClick={clearScreenshot}
                                 aria-label="Remove payment screenshot"
-                                className={`inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground ${focusRing}`}
+                                className={`inline-flex h-9 w-9 items-center justify-center rounded-md border border-black bg-surface text-muted-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card hover:text-foreground ${focusRing}`}
                               >
                                 <X className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -832,9 +846,9 @@ function TopUpPage() {
                       ) : (
                         <label
                           htmlFor="payment-screenshot"
-                          className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-secondary/40 px-4 py-5 text-center transition-colors hover:border-primary/60 hover:bg-secondary"
+                          className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#65AFFF]/30 bg-muted/40 px-4 py-5 text-center transition-colors hover:border-primary/70 hover:bg-muted/60"
                         >
-                          <ImagePlus className="h-6 w-6 text-primary" aria-hidden="true" />
+                          <ImagePlus className="h-6 w-6 text-accent" aria-hidden="true" />
                           <span className="text-sm font-semibold text-heading">
                             Upload payment screenshot
                           </span>
@@ -889,7 +903,7 @@ function ErrorAlert({ message }: { message: string }) {
   return (
     <p
       role="alert"
-      className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs font-medium text-destructive"
+      className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-xs font-medium text-destructive ring-1 ring-inset ring-destructive/20"
     >
       <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
       <span>{message}</span>

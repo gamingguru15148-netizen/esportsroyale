@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CoinAmount } from "@/components/CoinIcon";
 import { PlayerAvatar } from "@/components/PlayerAvatar";
+import { CopyButton } from "@/components/CopyButton";
 import { formatDateOnly } from "@/lib/format";
 import type { PlayerRelation } from "@/lib/friends";
 import type { PublicFriend, PublicProfilePayload } from "@/lib/public-profile";
@@ -41,7 +42,13 @@ export function PublicPlayerProfileView({
   return (
     <div className="space-y-5 sm:space-y-6">
       <div className="flex items-center">
-        <Button asChild variant="outline" size="icon" className="-ml-2" aria-label="Back to friends">
+        <Button
+          asChild
+          variant="outline"
+          size="icon"
+          className="-ml-2"
+          aria-label="Back to friends"
+        >
           <Link to="/friends">
             <ArrowLeft aria-hidden="true" />
           </Link>
@@ -168,8 +175,17 @@ export function PublicPlayerProfileView({
             <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
               Game UID
             </dt>
-            <dd className="mt-1 break-all font-display text-base font-bold tabular-nums">
-              {profile.gameUid ?? <span className="text-muted-foreground">Not added</span>}
+            <dd className="mt-1 flex flex-wrap items-center gap-1 font-display text-base font-bold tabular-nums">
+              <span className="min-w-0 break-all">
+                {profile.gameUid ?? <span className="text-muted-foreground">Not added</span>}
+              </span>
+              {profile.gameUid ? (
+                <CopyButton
+                  value={profile.gameUid}
+                  label="Copy Game UID"
+                  toastMessage="Game UID copied"
+                />
+              ) : null}
             </dd>
           </div>
         </dl>

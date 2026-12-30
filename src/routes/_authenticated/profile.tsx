@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/PasswordInput";
 import { GameIdentityForm } from "@/components/GameIdentityForm";
+import { CopyButton } from "@/components/CopyButton";
 import {
   Dialog,
   DialogContent,
@@ -252,8 +253,15 @@ function ProfilePage() {
             <dt className="font-display text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               Game UID
             </dt>
-            <dd className="break-all font-display font-bold tabular-nums">
-              {profile?.game_uid ?? "Not added"}
+            <dd className="flex flex-wrap items-center gap-1 font-display font-bold tabular-nums">
+              <span className="min-w-0 break-all">{profile?.game_uid ?? "Not added"}</span>
+              {profile?.game_uid ? (
+                <CopyButton
+                  value={profile.game_uid}
+                  label="Copy Game UID"
+                  toastMessage="Game UID copied"
+                />
+              ) : null}
             </dd>
           </div>
           <div>
