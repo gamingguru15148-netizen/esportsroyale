@@ -435,7 +435,10 @@ export async function handleWebhook(request: Request, deps: PaymentDeps): Promis
   }
 
   const signature =
-    request.headers.get("x-famgate-signature") ?? request.headers.get("x-fampay-signature");
+    request.headers.get("x-famgateway-signature") ??
+    request.headers.get("x-payzapi-signature") ??
+    request.headers.get("x-fampay-signature") ??
+    request.headers.get("x-famgate-signature");
   if (!verifyFamPayWebhookSignature(rawBody, signature, deps.config.webhookSecret)) {
     log("warn", "payments.webhook_invalid_signature", { requestId });
     return apiError("INVALID_SIGNATURE", "Webhook signature is invalid.", 401, requestId);
@@ -462,11 +465,16 @@ export async function handleWebhook(request: Request, deps: PaymentDeps): Promis
 
   const payload = parsed.data;
   const headerEvent =
-    request.headers.get("x-famgate-event")?.trim() || request.headers.get("x-fampay-event")?.trim();
-  const eventName = headerEvent || payload.event;
+    request.headers.get("x-famgateway-event")?.trim() ||
+    request.headers.get("x-payzapi-event")?.trim() ||
+    request.headers.get("x-fampay-event")?.trim() ||
+    request.headers.get("x-famgate-event")?.trim();
+  const eventName = headerEvent || payload.event || "";
   const payloadStatus = payload.status ? normalizeProviderStatus(payload.status) : null;
   const isPaidEvent =
-    eventName === FAMPAY_PAID_WEBHOOK_EVENT && (payloadStatus === null || payloadStatus === "PAID");
+    payloadStatus === "PAID" ||
+    (payloadStatus === null &&
+      (eventName === FAMPAY_PAID_WEBHOOK_EVENT || eventName === "payment.verified"));
 
   if (!isPaidEvent) {
     log("info", "payments.webhook_ignored", {
@@ -514,13 +522,23 @@ export async function handleWebhook(request: Request, deps: PaymentDeps): Promis
     return apiError("MISSING_UTR", "Payment reference is missing.", 400, requestId);
   }
 
+  const paidAmountInr = payload.payable_amount ?? payload.amount;
+  if (typeof paidAmountInr !== "number" || !Number.isFinite(paidAmountInr)) {
+    return apiError(
+      "VALIDATION_ERROR",
+      "Webhook payload is missing the paid amount.",
+      400,
+      requestId,
+    );
+  }
+
   let result;
   try {
     result = await deps.store.completeOrder({
       orderId: order.orderId,
       providerOrderId: payload.order_id,
       utr,
-      paidAmountInr: payload.amount,
+      paidAmountInr,
     });
   } catch (error) {
     log("error", "payments.webhook_complete_error", {

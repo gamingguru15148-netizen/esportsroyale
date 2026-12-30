@@ -26,7 +26,7 @@ export const COIN_PACK_LIST: readonly CoinPack[] = COIN_PACK_IDS.map((id) => COI
 export const PAYMENT_ORDER_STATUSES = ["PENDING", "PAID", "FAILED", "EXPIRED"] as const;
 export type PaymentOrderStatus = (typeof PAYMENT_ORDER_STATUSES)[number];
 
-export const FAMPAY_PAID_WEBHOOK_EVENT = "payment.verified";
+export const FAMPAY_PAID_WEBHOOK_EVENT = "order.paid";
 
 export const coinPackIdSchema = z.enum(COIN_PACK_IDS);
 export const paymentOrderStatusSchema = z.enum(PAYMENT_ORDER_STATUSES);
@@ -62,16 +62,18 @@ const numberLike = z
 
 export const providerCreateOrderResponseSchema = z
   .object({
-    success: z.literal(true),
+    ok: z.literal(true),
     order_id: z.string().min(1),
     payment_url: z.string().nullish(),
     hosted_checkout_url: z.string().nullish(),
     upi_link: z.string().nullish(),
+    qr_data: z.string().nullish(),
     qr_base64: z.string().nullish(),
+    status: z.string().nullish(),
     amount: numberLike.nullish(),
+    payable_amount: numberLike.nullish(),
     exact_amount: numberLike.nullish(),
-    expires_at: numberLike.nullish(),
-    expires_at_iso: z.string().nullish(),
+    expires_at: z.union([z.string(), z.number()]).nullish(),
     expires_in_sec: numberLike.nullish(),
     client_ref: z.string().nullish(),
   })
@@ -81,10 +83,11 @@ export type ProviderCreateOrderResponse = z.infer<typeof providerCreateOrderResp
 
 export const providerOrderStatusResponseSchema = z
   .object({
-    success: z.literal(true),
+    ok: z.literal(true),
     order_id: z.string().min(1),
     status: z.string().min(1),
     amount: numberLike.nullish(),
+    payable_amount: numberLike.nullish(),
     exact_amount: numberLike.nullish(),
     utr: z.string().nullish(),
     paid_at: z.union([z.string(), z.number()]).nullish(),
@@ -96,9 +99,10 @@ export type ProviderOrderStatusResponse = z.infer<typeof providerOrderStatusResp
 
 export const fampayWebhookPayloadSchema = z
   .object({
-    event: z.string().trim().min(1),
+    event: z.string().trim().min(1).nullish(),
     order_id: z.string().trim().min(1),
-    amount: numberLike,
+    amount: numberLike.nullish(),
+    payable_amount: numberLike.nullish(),
     utr: z.string().nullish(),
     client_ref: z.string().nullish(),
     status: z.string().nullish(),

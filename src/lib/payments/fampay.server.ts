@@ -92,12 +92,14 @@ async function readJsonObject(response: Response): Promise<Record<string, unknow
 }
 
 function resolveExpiresAt(data: ProviderCreateOrderResponse, nowMs: number): string | null {
-  if (data.expires_at_iso) {
-    const parsed = new Date(data.expires_at_iso);
-    if (!Number.isNaN(parsed.getTime())) return parsed.toISOString();
-  }
-  if (typeof data.expires_at === "number" && data.expires_at > 0) {
-    return new Date(data.expires_at * 1000).toISOString();
+  if (data.expires_at !== null && data.expires_at !== undefined) {
+    if (typeof data.expires_at === "string") {
+      const parsed = new Date(data.expires_at);
+      if (!Number.isNaN(parsed.getTime())) return parsed.toISOString();
+    } else if (Number.isFinite(data.expires_at) && data.expires_at > 0) {
+      const ms = data.expires_at > 1e12 ? data.expires_at : data.expires_at * 1000;
+      return new Date(ms).toISOString();
+    }
   }
   if (typeof data.expires_in_sec === "number" && data.expires_in_sec > 0) {
     return new Date(nowMs + data.expires_in_sec * 1000).toISOString();
@@ -118,11 +120,13 @@ function normalizeTimestamp(value: string | number | null | undefined): string |
 
 function normalizeProviderOrderStatus(data: ProviderOrderStatusResponse): FamPayOrderStatus {
   const paidAmount =
-    typeof data.exact_amount === "number"
-      ? data.exact_amount
-      : typeof data.amount === "number"
-        ? data.amount
-        : null;
+    typeof data.payable_amount === "number"
+      ? data.payable_amount
+      : typeof data.exact_amount === "number"
+        ? data.exact_amount
+        : typeof data.amount === "number"
+          ? data.amount
+          : null;
   return {
     providerOrderId: data.order_id,
     status: normalizeProviderStatus(data.status),
@@ -148,29 +152,25 @@ export async function createFamPayOrder(
 
   const body: Record<string, unknown> = {
     amount: input.amountInr,
-    order_id: input.orderId,
-    provider: "fampay",
-    note: input.note,
+    payment_provider: "fampay",
+    client_order_id: input.orderId,
+    description: input.note,
     expiry_minutes: 15,
   };
   if (input.customerEmail) body.customer_email = input.customerEmail;
 
-  const response = await requestProvider(
-    fetchImpl,
-    paymentApiUrl(config.apiBaseUrl, "order/create"),
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "X-Api-Key": config.apiKey,
-      },
-      body: JSON.stringify(body),
+  const response = await requestProvider(fetchImpl, paymentApiUrl(config.apiBaseUrl, "create"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "X-Api-Key": config.apiKey,
     },
-  );
+    body: JSON.stringify(body),
+  });
 
   const data = await readJsonObject(response);
-  if (!response.ok || data?.success !== true) {
+  if (!response.ok || data?.ok !== true) {
     const message =
       typeof data?.error === "string" && data.error
         ? data.error
@@ -191,8 +191,15 @@ export async function createFamPayOrder(
   const paymentUrl = (order.payment_url || order.hosted_checkout_url || "").trim() || null;
   const upiLink =
     (order.upi_link || "").trim() || (paymentUrl ? null : buildUpiIntent(config, input));
-  const qrBase64 = (order.qr_base64 || "").trim() || null;
-  const exactAmountInr = typeof order.exact_amount === "number" ? order.exact_amount : null;
+  const qrBase64 = (order.qr_data || order.qr_base64 || "").trim() || null;
+  const exactAmountInr =
+    typeof order.payable_amount === "number"
+      ? order.payable_amount
+      : typeof order.exact_amount === "number"
+        ? order.exact_amount
+        : typeof order.amount === "number"
+          ? order.amount
+          : null;
 
   return {
     providerOrderId: order.order_id,
@@ -213,7 +220,7 @@ export async function getFamPayOrderStatus(
     throw new PaymentProviderError("Payment provider is not configured.", "UNREACHABLE");
   }
 
-  const url = new URL(paymentApiUrl(config.apiBaseUrl, "order/status"));
+  const url = new URL(paymentApiUrl(config.apiBaseUrl, "check"));
   url.searchParams.set("order_id", providerOrderId);
 
   const response = await requestProvider(fetchImpl, url.toString(), {
@@ -225,7 +232,7 @@ export async function getFamPayOrderStatus(
   });
 
   const data = await readJsonObject(response);
-  if (!response.ok || data?.success !== true) {
+  if (!response.ok || data?.ok !== true) {
     const message =
       typeof data?.error === "string" && data.error
         ? data.error

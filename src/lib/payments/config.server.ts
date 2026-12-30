@@ -1,5 +1,5 @@
-export const DEFAULT_PAYMENT_API_BASE_URL = "http://localhost:8000/api/v1";
-export const DEFAULT_MERCHANT_UPI_ID = "9958025731@yesfam";
+export const DEFAULT_PAYMENT_API_BASE_URL = "https://payzapi.in/api/v1";
+export const DEFAULT_MERCHANT_UPI_ID = "surajhere@fam";
 export const PAYMENT_PROVIDER_TIMEOUT_MS = 10_000;
 
 export type PaymentsConfig = {

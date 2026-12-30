@@ -115,9 +115,9 @@ function startFakeProvider(): Promise<{ server: Server; origin: string }> {
             return;
           }
 
-          if (req.method === "POST" && url.pathname === "/api/v1/order/create") {
+          if (req.method === "POST" && url.pathname === "/api/v1/create") {
             if (failProviderCreate) {
-              send(500, { success: false, error: "Provider temporarily down." });
+              send(500, { ok: false, error: "Provider temporarily down." });
               return;
             }
             const body = JSON.parse(rawBody) as Record<string, unknown>;
@@ -128,7 +128,7 @@ function startFakeProvider(): Promise<{ server: Server; origin: string }> {
             const exactAmount = Math.round((amount + 0.42) * 100) / 100;
             const order: FakeProviderOrder = {
               providerOrderId,
-              clientRef: String(body.order_id),
+              clientRef: String(body.client_order_id),
               amount,
               exactAmount,
               status: "PENDING",
@@ -136,45 +136,44 @@ function startFakeProvider(): Promise<{ server: Server; origin: string }> {
             providerOrders.set(providerOrderId, order);
             providerOrdersByRef.set(order.clientRef, order);
             send(200, {
-              success: true,
+              ok: true,
               order_id: providerOrderId,
-              provider: "fampay",
+              payment_provider: "fampay",
               amount,
-              exact_amount: exactAmount,
-              currency: "INR",
-              client_ref: order.clientRef,
+              payable_amount: exactAmount,
+              status: "pending",
               payment_url: `https://pay.local/pay/${providerOrderId}`,
-              upi_link: `upi://pay?pa=9958025731%40yesfam&am=${exactAmount}&tr=${order.clientRef}`,
-              expires_at_iso: new Date(Date.now() + 15 * 60_000).toISOString(),
+              upi_link: `upi://pay?pa=surajhere%40fam&am=${exactAmount}&tr=${order.clientRef}`,
+              qr_data: "data:image/png;base64,QUJD",
+              expires_at: new Date(Date.now() + 15 * 60_000).toISOString(),
             });
             return;
           }
 
-          if (req.method === "GET" && url.pathname === "/api/v1/order/status") {
+          if (req.method === "GET" && url.pathname === "/api/v1/check") {
             if (failProviderStatus) {
-              send(503, { success: false, error: "Status endpoint unavailable." });
+              send(503, { ok: false, error: "Status endpoint unavailable." });
               return;
             }
             const providerOrderId = url.searchParams.get("order_id") ?? "";
             const order = providerOrders.get(providerOrderId);
             if (!order) {
-              send(404, { success: false, error: "Order not found." });
+              send(404, { ok: false, error: "Order not found." });
               return;
             }
             send(200, {
-              success: true,
+              ok: true,
               order_id: order.providerOrderId,
-              status: order.status,
+              status: order.status.toLowerCase(),
               amount: order.amount,
-              exact_amount: order.exactAmount,
-              client_ref: order.clientRef,
+              payable_amount: order.exactAmount,
               utr: order.utr ?? null,
               paid_at: order.paidAt ?? null,
             });
             return;
           }
 
-          send(404, { success: false, error: "Not found." });
+          send(404, { ok: false, error: "Not found." });
         } catch {
           send(500, { success: false, error: "Fake provider error." });
         }
@@ -349,7 +348,7 @@ function deps(): PaymentDeps {
       apiBaseUrl: `${providerOrigin}/api/v1`,
       apiKey: API_KEY,
       webhookSecret: WEBHOOK_SECRET,
-      merchantUpiId: "9958025731@yesfam",
+      merchantUpiId: "surajhere@fam",
     },
     authenticate: async (request) => {
       const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
@@ -392,19 +391,21 @@ function webhookRequest(
     event?: string;
     rawBody?: string;
     signature?: string;
+    signatureHeader?: string;
+    eventHeader?: string;
   } = {},
 ): Request {
   const raw = options.rawBody ?? JSON.stringify(payload);
   const secret = options.secret ?? WEBHOOK_SECRET;
-  const event = options.event ?? String(payload.event ?? "payment.verified");
+  const event = options.event ?? String(payload.event ?? "order.paid");
   const signature =
-    options.signature ?? `sha256=${createHmac("sha256", secret).update(raw, "utf8").digest("hex")}`;
+    options.signature ?? createHmac("sha256", secret).update(raw, "utf8").digest("hex");
   return new Request("http://localhost/api/payments/webhook", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "X-FamGate-Event": event,
-      "X-FamGate-Signature": signature,
+      [options.eventHeader ?? "X-Payzapi-Event"]: event,
+      [options.signatureHeader ?? "X-Payzapi-Signature"]: signature,
     },
     body: raw,
   });
@@ -550,7 +551,7 @@ test(
     equal(body.amountInr, COIN_PACKS.pack_550.amountInr);
     equal(body.status, "PENDING");
     ok(body.paymentUrl?.startsWith("https://pay.local/pay/"));
-    ok(body.upiLink?.startsWith("upi://pay?pa=9958025731%40yesfam&"));
+    ok(body.upiLink?.startsWith("upi://pay?pa=surajhere%40fam&"));
     equal(body.exactAmountInr, 499.42);
 
     const row = await orderRow(body.orderId);
@@ -567,8 +568,8 @@ test(
     const sent = providerCreateRequests.at(-1)!;
     equal(sent.headers["x-api-key"], API_KEY);
     equal(sent.body.amount, 499);
-    equal(sent.body.order_id, body.orderId);
-    equal(sent.body.provider, "fampay");
+    equal(sent.body.client_order_id, body.orderId);
+    equal(sent.body.payment_provider, "fampay");
     equal(sent.body.customer_email, "player@test.dev");
   },
 );
@@ -635,7 +636,7 @@ test("webhook rejects bad signatures and ignores non-paid events", { skip }, asy
   const before = await coinsOf(PLAYER);
 
   const payload = {
-    event: "payment.verified",
+    event: "order.paid",
     order_id: providerOrderId,
     provider: "fampay",
     merchant_id: 1,
@@ -673,6 +674,35 @@ test("webhook rejects bad signatures and ignores non-paid events", { skip }, asy
 });
 
 test(
+  "webhook accepts X-FamGateway-Signature and X-FamGateway-Event headers",
+  { skip },
+  async () => {
+    const order = await createPendingOrder("pack_100");
+    const coinsBefore = await coinsOf(PLAYER);
+    const response = await handleWebhook(
+      webhookRequest(
+        {
+          order_id: order.providerOrderId,
+          amount: order.exactAmount,
+          utr: "499900011223",
+          client_ref: order.orderId,
+        },
+        {
+          signatureHeader: "X-FamGateway-Signature",
+          eventHeader: "X-FamGateway-Event",
+          event: "order.paid",
+        },
+      ),
+      deps(),
+    );
+    equal(response.status, 200);
+    const body = await readJson<WebhookBody>(response);
+    equal(body.credited, true);
+    equal(await coinsOf(PLAYER), coinsBefore + 100);
+  },
+);
+
+test(
   "webhook credits once, replays idempotently and blocks UTR reuse on another order",
   { skip },
   async () => {
@@ -682,7 +712,7 @@ test(
     const utr = "412345678901";
 
     const payload = {
-      event: "payment.verified",
+      event: "order.paid",
       order_id: order.providerOrderId,
       provider: "fampay",
       amount: order.exactAmount,
@@ -722,7 +752,7 @@ test(
     const secondOrder = await createPendingOrder("pack_100");
     const reused = await handleWebhook(
       webhookRequest({
-        event: "payment.verified",
+        event: "order.paid",
         order_id: secondOrder.providerOrderId,
         amount: secondOrder.exactAmount,
         utr,
@@ -743,7 +773,7 @@ test("webhook enforces the paid amount against the order amount", { skip }, asyn
 
   const underpaid = await handleWebhook(
     webhookRequest({
-      event: "payment.verified",
+      event: "order.paid",
       order_id: order.providerOrderId,
       amount: 98.99,
       utr: "412345678902",
@@ -759,7 +789,7 @@ test("webhook enforces the paid amount against the order amount", { skip }, asyn
 
   const exact = await handleWebhook(
     webhookRequest({
-      event: "payment.verified",
+      event: "order.paid",
       order_id: order.providerOrderId,
       amount: 99,
       utr: "412345678903",
@@ -777,7 +807,7 @@ test(
   async () => {
     const unknown = await handleWebhook(
       webhookRequest({
-        event: "payment.verified",
+        event: "order.paid",
         order_id: "FG-UNKNOWN-999",
         amount: 99,
         utr: "412345678904",
@@ -791,7 +821,7 @@ test(
     const order = await createPendingOrder("pack_100");
     const missingUtr = await handleWebhook(
       webhookRequest({
-        event: "payment.verified",
+        event: "order.paid",
         order_id: order.providerOrderId,
         amount: order.exactAmount,
         utr: "   ",
@@ -877,7 +907,7 @@ test("concurrent webhook and status checks credit exactly once", { skip }, async
     handlePaymentStatus(statusRequest(order.orderId), deps()),
     handleWebhook(
       webhookRequest({
-        event: "payment.verified",
+        event: "order.paid",
         order_id: order.providerOrderId,
         amount: order.exactAmount,
         utr,

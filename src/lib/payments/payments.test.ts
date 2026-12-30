@@ -27,7 +27,7 @@ test("coin packs are fixed on the server with rupee prices", () => {
 });
 
 test("payment base URL normalisation accepts https and appends the API prefix", () => {
-  equal(normalizePaymentApiBaseUrl(undefined), "http://localhost:8000/api/v1");
+  equal(normalizePaymentApiBaseUrl(undefined), "https://payzapi.in/api/v1");
   equal(normalizePaymentApiBaseUrl("https://pay.example.com"), "https://pay.example.com/api/v1");
   equal(
     normalizePaymentApiBaseUrl("https://pay.example.com/api/v1/"),
@@ -59,9 +59,10 @@ test("payment config keeps secrets server-side and defaults the merchant UPI", (
 test("webhook signature verification matches HMAC-SHA256 over the raw body", () => {
   const secret = "whsec_unit_test";
   const rawBody = JSON.stringify({
-    event: "payment.verified",
+    event: "order.paid",
     order_id: "FG-1",
-    amount: 99.42,
+    amount: 99,
+    payable_amount: 99.42,
     utr: "412345678901",
   });
   const signature = sign(rawBody, secret);
@@ -118,7 +119,7 @@ test("createFamPayOrder sends the server amount and falls back to the merchant U
     apiBaseUrl: "https://pay.example.com/api/v1",
     apiKey: "fp_live_unit",
     webhookSecret: "whsec_unit",
-    merchantUpiId: "9958025731@yesfam",
+    merchantUpiId: "surajhere@fam",
   };
 
   const created = await createFamPayOrder(
@@ -134,31 +135,37 @@ test("createFamPayOrder sends the server amount and falls back to the merchant U
       capturedInit = init;
       return new Response(
         JSON.stringify({
-          success: true,
+          ok: true,
           order_id: "FG-UNIT-1",
           amount: 99,
-          exact_amount: 99.42,
-          client_ref: "er_order_12345",
-          expires_in_sec: 900,
+          payable_amount: 99.42,
+          payment_provider: "fampay",
+          status: "pending",
+          payment_url: "https://pay.example.com/checkout/FG-UNIT-1",
+          upi_link: "upi://pay?pa=surajhere%40fam&am=99.42",
+          qr_data: "data:image/png;base64,QUJD",
+          expires_at: new Date(Date.now() + 900_000).toISOString(),
         }),
         { status: 200, headers: { "Content-Type": "application/json" } },
       );
     },
   );
 
-  equal(capturedUrl, "https://pay.example.com/api/v1/order/create");
+  equal(capturedUrl, "https://pay.example.com/api/v1/create");
   equal(capturedInit?.method, "POST");
   const headers = capturedInit?.headers as Record<string, string>;
   equal(headers["X-Api-Key"], "fp_live_unit");
   const sent = JSON.parse(String(capturedInit?.body)) as Record<string, unknown>;
   equal(sent.amount, 99);
-  equal(sent.order_id, "er_order_12345");
-  equal(sent.provider, "fampay");
+  equal(sent.client_order_id, "er_order_12345");
+  equal(sent.payment_provider, "fampay");
+  equal(sent.description, "Starter Pack");
   equal(sent.customer_email, "player@test.dev");
 
   equal(created.providerOrderId, "FG-UNIT-1");
-  equal(created.paymentUrl, null);
-  equal(created.upiLink?.startsWith("upi://pay?pa=9958025731%40yesfam&"), true);
+  equal(created.paymentUrl, "https://pay.example.com/checkout/FG-UNIT-1");
+  equal(created.upiLink, "upi://pay?pa=surajhere%40fam&am=99.42");
+  equal(created.qrBase64, "data:image/png;base64,QUJD");
   equal(created.exactAmountInr, 99.42);
   ok(created.expiresAt && !Number.isNaN(Date.parse(created.expiresAt)));
 });
@@ -176,7 +183,7 @@ test("createFamPayOrder throws a provider error when the API rejects the order",
         config,
         { orderId: "er_order_12345", amountInr: 99, note: "Starter Pack" },
         async () =>
-          new Response(JSON.stringify({ success: false, error: "amount must be at least 10" }), {
+          new Response(JSON.stringify({ ok: false, error: "amount must be at least 10" }), {
             status: 400,
           }),
       ),
