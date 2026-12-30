@@ -23,10 +23,9 @@ import {
   depositScreenshotPath,
   MAX_DEPOSIT_SCREENSHOT_BYTES,
 } from "@/lib/deposit-screenshots";
-import { createSpacePayDeposit, getSpacePayStatus } from "@/lib/spacepay.functions";
-import { normalizeIndianMobile, royalCoinsForRupees } from "@/lib/spacepay";
 import {
   INSTANT_TOPUP_AMOUNTS,
+  royalCoinsForRupees,
   topupOfferError,
   topupOfferLabel,
   type TopupOffer,
@@ -64,7 +63,7 @@ export const Route = createFileRoute("/_authenticated/wallet_/topup")({
       { title: "Top Up — Esports Royale" },
       {
         name: "description",
-        content: "Top up Royal Coins with instant amounts, a custom amount or an offer.",
+        content: "Top up Royal Coins with preset amounts, a custom amount or an offer.",
       },
       { property: "og:title", content: "Top Up — Esports Royale" },
       { property: "og:description", content: "Add Royal Coins over UPI and apply top-up offers." },
@@ -82,27 +81,16 @@ function TopUpPage() {
 
   const { userId } = useSession();
   const [amount, setAmount] = useState("");
-  const [mobile, setMobile] = useState("");
   const [screenshot, setScreenshot] = useState<File | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
   const [fileInputKey, setFileInputKey] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(300);
-  const [payMethod, setPayMethod] = useState<"upi" | "spacepay" | null>(null);
   const [appliedOfferId, setAppliedOfferId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState<SubmittedTopup | null>(null);
 
   const minDeposit = settings?.min_deposit ?? 10;
-  const spacepayMinRupees = Math.max(minDeposit, 1);
-
-  const spacepayStatus = useQuery({
-    queryKey: ["spacepay_status"],
-    queryFn: () => getSpacePayStatus(),
-  });
-  const spacepayEnabled = Boolean(spacepayStatus.data?.enabled);
-  const paymentOptionsLoading = spacepayStatus.isPending;
-  const method = payMethod ?? (spacepayEnabled ? "spacepay" : "upi");
 
   const offersQuery = useQuery({
     queryKey: ["topup_offers", "active"],
@@ -119,7 +107,7 @@ function TopUpPage() {
   });
   const offers = offersQuery.data ?? [];
 
-  const minTopup = method === "spacepay" ? spacepayMinRupees : minDeposit;
+  const minTopup = minDeposit;
   const value = Number(amount);
   const amountValid = Number.isInteger(value) && value >= minTopup;
   const baseCoins = amountValid ? royalCoinsForRupees(value, rupeesPerCoin) : 0;
@@ -132,28 +120,21 @@ function TopUpPage() {
   const bonusCoins = activeOffer?.bonus_coins ?? 0;
   const totalCoins = baseCoins + bonusCoins;
 
-  const mobileValid = normalizeIndianMobile(mobile) !== null;
   const balance = profile?.coins ?? 0;
   const amountHint =
     amount === "" || !amountValid
-      ? `Minimum ${method === "spacepay" ? "UPI top-up" : "deposit"} is ₹${minTopup}.`
+      ? `Minimum deposit is ₹${minTopup}.`
       : bonusCoins > 0
         ? `${royalCoinsLabel(baseCoins)} + ${bonusCoins} offer bonus = ${royalCoinsLabel(totalCoins)}.`
         : `You'll get ${royalCoinsLabel(totalCoins)}.`;
 
   useEffect(() => {
-    const phone = profile?.phone?.replace(/\D/g, "").slice(-10);
-    if (phone) setMobile((current) => current || phone);
-  }, [profile?.phone]);
-
-  useEffect(() => {
-    if (method !== "upi") return;
     setSecondsLeft(300);
     const timer = setInterval(() => {
       setSecondsLeft((s) => (s > 0 ? s - 1 : 0));
     }, 1000);
     return () => clearInterval(timer);
-  }, [method]);
+  }, []);
 
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
   const ss = String(secondsLeft % 60).padStart(2, "0");
@@ -264,56 +245,6 @@ function TopUpPage() {
     }
   }
 
-  async function onSpacePayDeposit(payAmount: number = value) {
-    setErrorMessage(null);
-    if (!Number.isInteger(payAmount) || payAmount < spacepayMinRupees) {
-      setErrorMessage(`Minimum UPI deposit is ₹${spacepayMinRupees}.`);
-      return;
-    }
-    if (!mobileValid) {
-      setErrorMessage("Enter a valid 10-digit Indian mobile number.");
-      return;
-    }
-    const offerForAmount = offers.find((offer) => offer.id === appliedOfferId) ?? null;
-    const offerId =
-      offerForAmount && !topupOfferError(offerForAmount, payAmount) ? offerForAmount.id : null;
-    setBusy(true);
-    try {
-      const res = await createSpacePayDeposit({
-        data: {
-          amount: payAmount,
-          mobile: normalizeIndianMobile(mobile) ?? mobile,
-          offerId,
-        },
-      });
-      if (!res.ok) {
-        setErrorMessage(res.error);
-        return;
-      }
-      window.location.href = res.url;
-    } catch {
-      setErrorMessage("Could not start the UPI payment. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function onInstantTopup(packAmount: number) {
-    setAmount(String(packAmount));
-    setPayMethod("spacepay");
-    setErrorMessage(null);
-    if (!mobileValid) {
-      setErrorMessage(`Enter your 10-digit mobile number to pay ₹${packAmount} instantly.`);
-      window.setTimeout(() => {
-        const input = document.getElementById("mobile-spacepay");
-        input?.scrollIntoView({ behavior: "smooth", block: "center" });
-        input?.focus();
-      }, 0);
-      return;
-    }
-    await onSpacePayDeposit(packAmount);
-  }
-
   function resetForAnother() {
     setSubmitted(null);
     setAmount("");
@@ -322,12 +253,6 @@ function TopUpPage() {
     setAppliedOfferId(null);
     setErrorMessage(null);
   }
-
-  const spacepayHint = !amountValid
-    ? `Choose an amount of ₹${minTopup} or more.`
-    : !mobileValid
-      ? "Enter your 10-digit mobile number to continue."
-      : "You'll be redirected to SpacePay's secure UPI page.";
 
   return (
     <div className="mx-auto w-full max-w-lg space-y-4">
@@ -348,10 +273,10 @@ function TopUpPage() {
               Wallet top-up
             </p>
             <h1 className="mt-1 font-display text-2xl font-black tracking-wide text-heading text-glow sm:text-3xl">
-              Add coins in two taps
+              Add Royal Coins with UPI
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Tap an instant pack or enter your own amount in rupees. Admin offers appear below —
+              Pick a preset pack or enter your own amount in rupees. Admin offers appear below —
               apply one and your bonus coins land with the top-up.
             </p>
           </div>
@@ -416,44 +341,6 @@ function TopUpPage() {
           </section>
         ) : (
           <>
-            <section aria-labelledby="instant-topup-heading" className={cardClass}>
-              <div>
-                <h2
-                  id="instant-topup-heading"
-                  className="font-display text-sm font-bold uppercase tracking-wider text-heading"
-                >
-                  Instant top-up
-                </h2>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Pick a pack and pay on SpacePay UPI. Coins are credited automatically once the
-                  payment is confirmed.
-                </p>
-              </div>
-
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {INSTANT_TOPUP_AMOUNTS.map((packAmount) => {
-                  const coins = royalCoinsForRupees(packAmount, rupeesPerCoin);
-                  return (
-                    <button
-                      key={packAmount}
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void onInstantTopup(packAmount)}
-                      aria-label={`Pay ₹${packAmount} instant top-up on SpacePay`}
-                      className={`relative flex min-h-[74px] flex-col items-center justify-center gap-1 rounded-lg border border-black bg-muted/40 px-2 py-2.5 text-heading ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-surface disabled:pointer-events-none disabled:opacity-50 ${focusRing}`}
-                    >
-                      <span className="font-display text-xl font-black tabular-nums">
-                        ₹{packAmount}
-                      </span>
-                      <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                        <CoinIcon className="h-3 w-3" /> {coins}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
             <section aria-labelledby="amount-heading" className={cardClass}>
               <div className="flex items-baseline justify-between gap-3">
                 <div>
@@ -475,7 +362,7 @@ function TopUpPage() {
               <div
                 className="mt-3 grid grid-cols-3 gap-2"
                 role="group"
-                aria-label="Instant top-up packs"
+                aria-label="Preset top-up amounts"
               >
                 {INSTANT_TOPUP_AMOUNTS.map((preset) => {
                   const selected = amount === String(preset);
@@ -692,11 +579,8 @@ function TopUpPage() {
                   Payment
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  {paymentOptionsLoading
-                    ? "Checking available UPI options…"
-                    : method === "spacepay"
-                      ? `Pay via UPI through SpacePay. Minimum UPI top-up is ₹${spacepayMinRupees}. Royal Coins are credited automatically once the payment is confirmed.`
-                      : "Pay to the UPI below, then upload a screenshot of the payment. Royal Coins are credited after review."}
+                  Pay to the UPI below, then upload a screenshot of the payment. Royal Coins are
+                  credited after review.
                 </p>
               </div>
 
@@ -736,218 +620,130 @@ function TopUpPage() {
                 </p>
               )}
 
-              {spacepayStatus.isError && (
-                <p className="mt-3 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-xs text-foreground ring-1 ring-inset ring-warning/20">
-                  <AlertCircle
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning"
-                    aria-hidden="true"
+              <div className="mt-4 space-y-3">
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-black bg-muted/50 px-3 py-2.5 ring-1 ring-inset ring-[#65AFFF]/25">
+                  <span className="flex items-center gap-2 text-sm font-semibold text-heading">
+                    <Timer className="h-4 w-4 text-accent" aria-hidden="true" /> Pay within
+                  </span>
+                  <span
+                    className={`font-display text-lg font-bold tabular-nums ${
+                      secondsLeft <= 60 ? "text-destructive" : "text-heading"
+                    }`}
+                  >
+                    {mm}:{ss}
+                  </span>
+                </div>
+
+                {qrUrl ? (
+                  <img
+                    src={qrUrl}
+                    alt="Admin UPI QR code for deposits"
+                    className="mx-auto h-56 w-56 rounded-lg border border-black bg-card object-contain p-2 ring-1 ring-inset ring-[#65AFFF]/25"
                   />
-                  Instant UPI isn't available right now, so manual UPI is open below.
-                </p>
-              )}
+                ) : (
+                  <p className="rounded-lg border border-dashed border-[#65AFFF]/25 bg-muted/40 p-4 text-center text-xs text-muted-foreground">
+                    QR code not set up yet — use the UPI ID below.
+                  </p>
+                )}
 
-              {spacepayEnabled && !paymentOptionsLoading && (
-                <div
-                  className="mt-4 grid grid-cols-2 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-[#65AFFF]/25"
-                  role="group"
-                  aria-label="UPI payment method"
-                >
-                  {(
-                    [
-                      { id: "spacepay", label: "UPI — instant" },
-                      { id: "upi", label: "UPI — manual" },
-                    ] as const
-                  ).map((option) => (
-                    <button
-                      key={option.id}
-                      type="button"
-                      aria-pressed={method === option.id}
-                      onClick={() => {
-                        setPayMethod(option.id);
-                        setErrorMessage(null);
-                      }}
-                      className={`min-h-10 rounded-md px-2 font-display text-xs font-bold uppercase tracking-wide transition-colors ${focusRing} ${
-                        method === option.id
-                          ? "bg-primary text-primary-foreground shadow-[var(--shadow-button)] ring-1 ring-black"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {paymentOptionsLoading ? (
-                <div role="status" className="mt-4 space-y-3">
-                  <div className="h-11 rounded-lg bg-muted/60 motion-safe:animate-pulse" />
-                  <div className="h-12 rounded-lg bg-muted/60 motion-safe:animate-pulse" />
-                  <span className="sr-only">Checking UPI options…</span>
-                </div>
-              ) : method === "spacepay" ? (
-                <div className="mt-4 space-y-3">
-                  <div className="space-y-1.5">
-                    <label htmlFor="mobile-spacepay" className={labelClass}>
-                      Mobile number for UPI
-                    </label>
-                    <input
-                      id="mobile-spacepay"
-                      inputMode="tel"
-                      autoComplete="tel-national"
-                      value={mobile}
-                      onChange={(e) => {
-                        setMobile(e.target.value.replace(/\D/g, "").slice(0, 10));
-                        setErrorMessage(null);
-                      }}
-                      placeholder="9876543210"
-                      aria-invalid={mobile !== "" && !mobileValid}
-                      aria-describedby="spacepay-help"
-                      className={`${fieldClass} tabular-nums`}
-                    />
-                  </div>
-
-                  {errorMessage && <ErrorAlert message={errorMessage} />}
-
+                {settings?.upi_id && (
                   <button
                     type="button"
-                    disabled={busy || !amountValid || !mobileValid}
-                    aria-describedby="spacepay-help"
-                    onClick={() => void onSpacePayDeposit()}
-                    className={primaryButtonClass}
+                    onClick={() => {
+                      navigator.clipboard.writeText(settings.upi_id!);
+                      toast.success("UPI ID copied");
+                    }}
+                    className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-black bg-surface px-3 py-2 font-display text-sm font-bold text-heading shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card ${focusRing}`}
                   >
-                    {busy ? "Opening UPI…" : `Continue to UPI · ₹${amountValid ? value : 0}`}
-                  </button>
-                  <p id="spacepay-help" className="text-center text-xs text-muted-foreground">
-                    {spacepayHint}
-                  </p>
-                </div>
-              ) : (
-                <div className="mt-4 space-y-3">
-                  <div className="flex items-center justify-between gap-3 rounded-lg border border-black bg-muted/50 px-3 py-2.5 ring-1 ring-inset ring-[#65AFFF]/25">
-                    <span className="flex items-center gap-2 text-sm font-semibold text-heading">
-                      <Timer className="h-4 w-4 text-accent" aria-hidden="true" /> Pay within
-                    </span>
-                    <span
-                      className={`font-display text-lg font-bold tabular-nums ${
-                        secondsLeft <= 60 ? "text-destructive" : "text-heading"
-                      }`}
-                    >
-                      {mm}:{ss}
-                    </span>
-                  </div>
-
-                  {qrUrl ? (
-                    <img
-                      src={qrUrl}
-                      alt="Admin UPI QR code for deposits"
-                      className="mx-auto h-56 w-56 rounded-lg border border-black bg-card object-contain p-2 ring-1 ring-inset ring-[#65AFFF]/25"
+                    <span className="truncate">{settings.upi_id}</span>
+                    <Copy
+                      className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
                     />
-                  ) : (
-                    <p className="rounded-lg border border-dashed border-[#65AFFF]/25 bg-muted/40 p-4 text-center text-xs text-muted-foreground">
-                      QR code not set up yet — use the UPI ID below.
-                    </p>
-                  )}
+                    <span className="sr-only">Copy UPI ID</span>
+                  </button>
+                )}
 
-                  {settings?.upi_id && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard.writeText(settings.upi_id!);
-                        toast.success("UPI ID copied");
-                      }}
-                      className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-black bg-surface px-3 py-2 font-display text-sm font-bold text-heading shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card ${focusRing}`}
-                    >
-                      <span className="truncate">{settings.upi_id}</span>
-                      <Copy
-                        className="h-3.5 w-3.5 shrink-0 text-muted-foreground"
-                        aria-hidden="true"
-                      />
-                      <span className="sr-only">Copy UPI ID</span>
-                    </button>
-                  )}
-
-                  <div className="space-y-1.5">
-                    <label htmlFor="payment-screenshot" className={labelClass}>
-                      Payment screenshot
-                    </label>
-                    <div className="rounded-lg has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-background">
-                      {screenshotPreview ? (
-                        <div className="overflow-hidden rounded-lg border border-black bg-muted/50 ring-1 ring-inset ring-[#65AFFF]/25">
-                          <img
-                            src={screenshotPreview}
-                            alt="Selected payment screenshot"
-                            className="max-h-56 w-full bg-card object-contain"
-                          />
-                          <div className="flex items-center justify-between gap-2 border-t border-[#65AFFF]/20 px-3 py-2">
-                            <span className="truncate text-xs text-muted-foreground">
-                              {screenshot?.name}
-                            </span>
-                            <div className="flex shrink-0 items-center gap-1.5">
-                              <label
-                                htmlFor="payment-screenshot"
-                                className="inline-flex min-h-9 cursor-pointer items-center rounded-md border border-black bg-surface px-2.5 font-display text-[11px] font-bold uppercase tracking-wide text-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card"
-                              >
-                                Replace
-                              </label>
-                              <button
-                                type="button"
-                                onClick={clearScreenshot}
-                                aria-label="Remove payment screenshot"
-                                className={`inline-flex h-9 w-9 items-center justify-center rounded-md border border-black bg-surface text-muted-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card hover:text-foreground ${focusRing}`}
-                              >
-                                <X className="h-4 w-4" aria-hidden="true" />
-                              </button>
-                            </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="payment-screenshot" className={labelClass}>
+                    Payment screenshot
+                  </label>
+                  <div className="rounded-lg has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-offset-2 has-[input:focus-visible]:ring-offset-background">
+                    {screenshotPreview ? (
+                      <div className="overflow-hidden rounded-lg border border-black bg-muted/50 ring-1 ring-inset ring-[#65AFFF]/25">
+                        <img
+                          src={screenshotPreview}
+                          alt="Selected payment screenshot"
+                          className="max-h-56 w-full bg-card object-contain"
+                        />
+                        <div className="flex items-center justify-between gap-2 border-t border-[#65AFFF]/20 px-3 py-2">
+                          <span className="truncate text-xs text-muted-foreground">
+                            {screenshot?.name}
+                          </span>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <label
+                              htmlFor="payment-screenshot"
+                              className="inline-flex min-h-9 cursor-pointer items-center rounded-md border border-black bg-surface px-2.5 font-display text-[11px] font-bold uppercase tracking-wide text-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card"
+                            >
+                              Replace
+                            </label>
+                            <button
+                              type="button"
+                              onClick={clearScreenshot}
+                              aria-label="Remove payment screenshot"
+                              className={`inline-flex h-9 w-9 items-center justify-center rounded-md border border-black bg-surface text-muted-foreground shadow-[var(--shadow-button)] ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-card hover:text-foreground ${focusRing}`}
+                            >
+                              <X className="h-4 w-4" aria-hidden="true" />
+                            </button>
                           </div>
                         </div>
-                      ) : (
-                        <label
-                          htmlFor="payment-screenshot"
-                          className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#65AFFF]/30 bg-muted/40 px-4 py-5 text-center transition-colors hover:border-primary/70 hover:bg-muted/60"
-                        >
-                          <ImagePlus className="h-6 w-6 text-accent" aria-hidden="true" />
-                          <span className="text-sm font-semibold text-heading">
-                            Upload payment screenshot
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            PNG, JPG or WEBP · up to {MAX_DEPOSIT_SCREENSHOT_BYTES / (1024 * 1024)}{" "}
-                            MB
-                          </span>
-                        </label>
-                      )}
-                      <input
-                        key={fileInputKey}
-                        id="payment-screenshot"
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        className="sr-only"
-                        onChange={(e) => {
-                          onPickScreenshot(e.target.files?.[0] ?? null);
-                          e.target.value = "";
-                        }}
-                      />
-                    </div>
+                      </div>
+                    ) : (
+                      <label
+                        htmlFor="payment-screenshot"
+                        className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#65AFFF]/30 bg-muted/40 px-4 py-5 text-center transition-colors hover:border-primary/70 hover:bg-muted/60"
+                      >
+                        <ImagePlus className="h-6 w-6 text-accent" aria-hidden="true" />
+                        <span className="text-sm font-semibold text-heading">
+                          Upload payment screenshot
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          PNG, JPG or WEBP · up to {MAX_DEPOSIT_SCREENSHOT_BYTES / (1024 * 1024)} MB
+                        </span>
+                      </label>
+                    )}
+                    <input
+                      key={fileInputKey}
+                      id="payment-screenshot"
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="sr-only"
+                      onChange={(e) => {
+                        onPickScreenshot(e.target.files?.[0] ?? null);
+                        e.target.value = "";
+                      }}
+                    />
                   </div>
-
-                  {errorMessage && <ErrorAlert message={errorMessage} />}
-
-                  <button
-                    type="button"
-                    disabled={busy || secondsLeft === 0}
-                    onClick={onManualDeposit}
-                    className={primaryButtonClass}
-                  >
-                    {secondsLeft === 0
-                      ? "Timer expired — go back and retry"
-                      : busy
-                        ? "Uploading screenshot…"
-                        : "Submit payment screenshot"}
-                  </button>
-                  <p className="text-center text-xs text-muted-foreground">
-                    {formatRoyalCoinRate(rupeesPerCoin)}. Coins are added after review.
-                  </p>
                 </div>
-              )}
+
+                {errorMessage && <ErrorAlert message={errorMessage} />}
+
+                <button
+                  type="button"
+                  disabled={busy || secondsLeft === 0}
+                  onClick={onManualDeposit}
+                  className={primaryButtonClass}
+                >
+                  {secondsLeft === 0
+                    ? "Timer expired — go back and retry"
+                    : busy
+                      ? "Uploading screenshot…"
+                      : "Submit payment screenshot"}
+                </button>
+                <p className="text-center text-xs text-muted-foreground">
+                  {formatRoyalCoinRate(rupeesPerCoin)}. Coins are added after review.
+                </p>
+              </div>
             </section>
           </>
         )}

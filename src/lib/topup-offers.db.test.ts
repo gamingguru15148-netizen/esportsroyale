@@ -47,9 +47,7 @@ async function setupDatabase() {
       method text not null default 'upi',
       status text not null default 'pending',
       reviewed_at timestamptz,
-      created_at timestamptz not null default now(),
-      spacepay_amount_paise integer,
-      spacepay_payment_id text
+      created_at timestamptz not null default now()
     );
     create table public.wallet_transactions (
       id bigserial primary key,
@@ -151,36 +149,6 @@ test("approved deposit with an applied offer credits base coins plus bonus", { s
   equal(txns[1].type, "deposit_bonus");
 });
 
-test("SpacePay confirmation credits the offer bonus once", { skip }, async () => {
-  if (!db) throw new Error("test database not ready");
-  const [offer] = await db<{ id: string }[]>`
-    select id from public.topup_offers where active = true limit 1
-  `;
-  const [deposit] = await db<{ id: string }[]>`
-    insert into public.deposits (user_id, amount, method, spacepay_amount_paise, topup_offer_id, bonus_coins)
-    values (${PLAYER}::uuid, 100, 'spacepay', 10000, ${offer.id}::uuid, 20)
-    returning id
-  `;
-
-  const [result] = await db<{ res: { ok: boolean; coins?: number; bonus?: number } }[]>`
-    select public.confirm_spacepay_deposit(${deposit.id}::uuid, 'PAY-OFFER-1', 10000) as res
-  `;
-  equal(result.res.ok, true);
-  equal(result.res.coins, 120);
-  equal(result.res.bonus, 20);
-
-  const [again] = await db<{ res: { ok: boolean; already?: boolean } }[]>`
-    select public.confirm_spacepay_deposit(${deposit.id}::uuid, 'PAY-OFFER-1', 10000) as res
-  `;
-  equal(again.res.ok, true);
-  equal(again.res.already, true);
-
-  const [profile] = await db<{ coins: number }[]>`
-    select coins from public.profiles where id = ${PLAYER}::uuid
-  `;
-  equal(profile.coins, 175);
-});
-
 test("a rejected deposit never credits the offer bonus", { skip }, async () => {
   if (!db) throw new Error("test database not ready");
   const [offer] = await db<{ id: string }[]>`
@@ -200,5 +168,5 @@ test("a rejected deposit never credits the offer bonus", { skip }, async () => {
   const [profile] = await db<{ coins: number }[]>`
     select coins from public.profiles where id = ${PLAYER}::uuid
   `;
-  equal(profile.coins, 175);
+  equal(profile.coins, 55);
 });

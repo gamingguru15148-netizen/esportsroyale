@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, useSession, useSettings } from "@/hooks/useAuth";
 import { requestWithdraw } from "@/lib/app.functions";
-import { syncSpacePayDeposit } from "@/lib/spacepay.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,10 +22,7 @@ import {
 import { ArrowDownToLine, ArrowUpFromLine, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/wallet")({
-  validateSearch: (search: Record<string, unknown>): { spacepay?: string; deposit?: string } => ({
-    spacepay: typeof search.spacepay === "string" ? search.spacepay : undefined,
-    deposit: typeof search.deposit === "string" ? search.deposit : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): Record<string, never> => ({}),
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -48,45 +44,16 @@ function WalletPage() {
   const { data: profile } = useProfile();
   const { data: settings } = useSettings();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   const [wAmount, setWAmount] = useState("");
   const [upiId, setUpiId] = useState("");
   const [busy, setBusy] = useState(false);
   const [panel, setPanel] = useState<"withdraw" | null>(null);
-  const search = Route.useSearch();
-  const navigate = useNavigate();
-  const syncedReturnRef = useRef(false);
 
   const minWithdraw = settings?.min_withdraw ?? 30;
   const minDeposit = settings?.min_deposit ?? 10;
   const rupeesPerCoin = useRupeesPerCoin();
-
-  useEffect(() => {
-    const depositId = search.deposit;
-    if (search.spacepay !== "return" || !depositId || syncedReturnRef.current) return;
-    syncedReturnRef.current = true;
-    (async () => {
-      try {
-        const res = await syncSpacePayDeposit({ data: { depositId } });
-        if (!res.ok) {
-          toast.error(res.error);
-        } else if (res.status === "approved") {
-          toast.success("Payment confirmed — Royal Coins added to your wallet.");
-        } else if (res.status === "rejected") {
-          toast.error("The UPI payment was not completed.");
-        } else {
-          toast.message(
-            "Payment is still pending. Royal Coins will be added once SpacePay confirms it.",
-          );
-        }
-        queryClient.invalidateQueries();
-      } catch {
-        toast.error("Could not check your payment status.");
-      } finally {
-        navigate({ to: "/wallet", search: {}, replace: true });
-      }
-    })();
-  }, [search.spacepay, search.deposit, navigate, queryClient]);
 
   const transactions = useQuery({
     queryKey: ["wallet_transactions", userId],
@@ -136,30 +103,6 @@ function WalletPage() {
       };
     },
   });
-
-  async function onCheckSpacePay(depositId: string) {
-    try {
-      const res = await syncSpacePayDeposit({ data: { depositId } });
-      if (!res.ok) {
-        toast.error(res.error);
-        return;
-      }
-      if (res.status === "approved") {
-        toast.success(
-          res.coins > 0
-            ? `Payment confirmed — ${royalCoinsLabel(res.coins)} added.`
-            : "Payment confirmed — Royal Coins added.",
-        );
-      } else if (res.status === "rejected") {
-        toast.error("The UPI payment was not completed.");
-      } else {
-        toast.message("Still waiting for SpacePay confirmation. Try again shortly.");
-      }
-      queryClient.invalidateQueries();
-    } catch {
-      toast.error("Could not check payment status.");
-    }
-  }
 
   async function onWithdraw() {
     const value = Number(wAmount);
@@ -327,38 +270,10 @@ function WalletPage() {
           {requests.data?.deposits.map((d) => (
             <RequestRow
               key={d.id}
-              title={
-                d.method === "spacepay"
-                  ? `Deposit · UPI (SpacePay)${
-                      d.spacepay_amount_paise ? ` (₹${d.spacepay_amount_paise / 100})` : ""
-                    }`
-                  : d.screenshot_path
-                    ? "Deposit · UPI payment"
-                    : `Deposit · UTR ${d.utr}`
-              }
+              title={d.screenshot_path ? "Deposit · UPI payment" : `Deposit · UTR ${d.utr}`}
               date={d.created_at}
               amount={d.amount}
               status={d.status}
-              action={
-                d.method === "spacepay" && d.status === "pending" ? (
-                  d.spacepay_checkout_url ? (
-                    <a
-                      href={d.spacepay_checkout_url}
-                      className="font-display text-[11px] font-bold text-accent underline"
-                    >
-                      Complete payment
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => onCheckSpacePay(d.id)}
-                      className="font-display text-[11px] font-bold text-accent underline"
-                    >
-                      Check status
-                    </button>
-                  )
-                ) : null
-              }
             />
           ))}
           {requests.data?.withdrawals.map((w) => (

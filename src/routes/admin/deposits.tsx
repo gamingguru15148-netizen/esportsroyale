@@ -37,13 +37,9 @@ function DepositsList({ d, refresh }: { d: AdminOverview; refresh: () => void })
             </span>
           }
           subtitle={
-            dep.method === "spacepay"
-              ? `UPI (SpacePay) ₹${((dep.spacepay_amount_paise ?? 0) / 100).toFixed(2)}${
-                  dep.spacepay_payment_id ? ` · ${dep.spacepay_payment_id}` : ""
-                } · ${formatDateTime(dep.created_at)}`
-              : dep.screenshot_path
-                ? `UPI payment · screenshot attached · ${formatDateTime(dep.created_at)}`
-                : `UTR ${dep.utr} · ${formatDateTime(dep.created_at)}`
+            dep.screenshot_path
+              ? `UPI payment · screenshot attached · ${formatDateTime(dep.created_at)}`
+              : `UTR ${dep.utr} · ${formatDateTime(dep.created_at)}`
           }
           extra={
             dep.screenshot_path ? (

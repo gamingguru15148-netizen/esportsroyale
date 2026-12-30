@@ -130,24 +130,6 @@ test("manual UPI deposits require a screenshot or legacy UTR", { skip }, async (
   ok(failed, "UPI deposit without screenshot or UTR is rejected");
 });
 
-test("spacepay deposits still require at least 100 paise", { skip }, async () => {
-  if (!db) throw new Error("test database not ready");
-  await db`
-    insert into public.deposits (user_id, amount, method, spacepay_amount_paise)
-    values (${PLAYER}::uuid, 10, 'spacepay', 100)
-  `;
-  let failed = false;
-  try {
-    await db`
-      insert into public.deposits (user_id, amount, method, spacepay_amount_paise)
-      values (${PLAYER}::uuid, 10, 'spacepay', 50)
-    `;
-  } catch {
-    failed = true;
-  }
-  ok(failed, "spacepay deposit under 100 paise is rejected");
-});
-
 test("migration can be rerun safely", { skip }, async () => {
   if (!db) throw new Error("test database not ready");
   await db.unsafe(migration);

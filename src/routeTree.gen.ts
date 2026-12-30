@@ -43,7 +43,6 @@ import { Route as AuthenticatedLuckyDrawRouteImport } from './routes/_authentica
 import { Route as AuthenticatedLeaderboardRouteImport } from './routes/_authenticated/leaderboard'
 import { Route as AuthenticatedFriendsRouteImport } from './routes/_authenticated/friends'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
-import { Route as ApiSpacepayWebhookRouteImport } from './routes/api/spacepay/webhook'
 import { Route as AuthenticatedWalletTopupRouteImport } from './routes/_authenticated/wallet_.topup'
 import { Route as AuthenticatedPlayersUserIdRouteImport } from './routes/_authenticated/players.$userId'
 import { Route as AuthenticatedPlayTournamentsRouteImport } from './routes/_authenticated/play_.tournaments'
@@ -222,11 +221,6 @@ const Char91DotwellKnownChar93OauthProtectedResourceRoute =
     path: '/.well-known/oauth-protected-resource',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiSpacepayWebhookRoute = ApiSpacepayWebhookRouteImport.update({
-  id: '/api/spacepay/webhook',
-  path: '/api/spacepay/webhook',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthenticatedWalletTopupRoute =
   AuthenticatedWalletTopupRouteImport.update({
     id: '/wallet_/topup',
@@ -302,7 +296,6 @@ export interface FileRoutesByFullPath {
   '/play/tournaments': typeof AuthenticatedPlayTournamentsRoute
   '/players/$userId': typeof AuthenticatedPlayersUserIdRoute
   '/wallet/topup': typeof AuthenticatedWalletTopupRoute
-  '/api/spacepay/webhook': typeof ApiSpacepayWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -344,7 +337,6 @@ export interface FileRoutesByTo {
   '/play/tournaments': typeof AuthenticatedPlayTournamentsRoute
   '/players/$userId': typeof AuthenticatedPlayersUserIdRoute
   '/wallet/topup': typeof AuthenticatedWalletTopupRoute
-  '/api/spacepay/webhook': typeof ApiSpacepayWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -388,7 +380,6 @@ export interface FileRoutesById {
   '/_authenticated/play_/tournaments': typeof AuthenticatedPlayTournamentsRoute
   '/_authenticated/players/$userId': typeof AuthenticatedPlayersUserIdRoute
   '/_authenticated/wallet_/topup': typeof AuthenticatedWalletTopupRoute
-  '/api/spacepay/webhook': typeof ApiSpacepayWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -432,7 +423,6 @@ export interface FileRouteTypes {
     | '/play/tournaments'
     | '/players/$userId'
     | '/wallet/topup'
-    | '/api/spacepay/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -474,7 +464,6 @@ export interface FileRouteTypes {
     | '/play/tournaments'
     | '/players/$userId'
     | '/wallet/topup'
-    | '/api/spacepay/webhook'
   id:
     | '__root__'
     | '/'
@@ -517,7 +506,6 @@ export interface FileRouteTypes {
     | '/_authenticated/play_/tournaments'
     | '/_authenticated/players/$userId'
     | '/_authenticated/wallet_/topup'
-    | '/api/spacepay/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -546,7 +534,6 @@ export interface RootRouteChildren {
   AdminUsersRoute: typeof AdminUsersRoute
   AdminWithdrawalsRoute: typeof AdminWithdrawalsRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
-  ApiSpacepayWebhookRoute: typeof ApiSpacepayWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -789,13 +776,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/spacepay/webhook': {
-      id: '/api/spacepay/webhook'
-      path: '/api/spacepay/webhook'
-      fullPath: '/api/spacepay/webhook'
-      preLoaderRoute: typeof ApiSpacepayWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_authenticated/wallet_/topup': {
       id: '/_authenticated/wallet_/topup'
       path: '/wallet/topup'
@@ -907,7 +887,6 @@ const rootRouteChildren: RootRouteChildren = {
   AdminUsersRoute: AdminUsersRoute,
   AdminWithdrawalsRoute: AdminWithdrawalsRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
-  ApiSpacepayWebhookRoute: ApiSpacepayWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

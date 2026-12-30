@@ -1,5 +1,10 @@
 export const INSTANT_TOPUP_AMOUNTS = [10, 20, 30] as const;
 
+export function royalCoinsForRupees(rupees: number, rupeesPerCoin: number): number {
+  const rate = Number.isFinite(rupeesPerCoin) && rupeesPerCoin > 0 ? rupeesPerCoin : 1;
+  return Math.max(0, Math.floor(rupees / rate));
+}
+
 export type TopupOffer = {
   id: string;
   topup_amount: number;

@@ -3,6 +3,7 @@ import { equal, ok } from "node:assert/strict";
 import {
   INSTANT_TOPUP_AMOUNTS,
   resolveTopupOffer,
+  royalCoinsForRupees,
   topupOfferError,
   topupOfferLabel,
   type TopupOffer,
@@ -12,6 +13,14 @@ const offer: TopupOffer = { id: "offer-1", topup_amount: 50, bonus_coins: 5, act
 
 test("instant top-ups are 10, 20 and 30", () => {
   equal(INSTANT_TOPUP_AMOUNTS.join(","), "10,20,30");
+});
+
+test("royalCoinsForRupees converts rupees at the configured rate with safe fallbacks", () => {
+  equal(royalCoinsForRupees(50, 1), 50);
+  equal(royalCoinsForRupees(10, 0.5), 20);
+  equal(royalCoinsForRupees(15, 2), 7);
+  equal(royalCoinsForRupees(15, 0), 15);
+  equal(royalCoinsForRupees(-5, 1), 0);
 });
 
 test("offer label matches the admin wording", () => {

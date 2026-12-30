@@ -369,9 +369,6 @@ export type Database = {
           method: string;
           reviewed_at: string | null;
           screenshot_path: string | null;
-          spacepay_amount_paise: number | null;
-          spacepay_checkout_url: string | null;
-          spacepay_payment_id: string | null;
           status: string;
           topup_offer_id: string | null;
           user_id: string;
@@ -386,9 +383,6 @@ export type Database = {
           method?: string;
           reviewed_at?: string | null;
           screenshot_path?: string | null;
-          spacepay_amount_paise?: number | null;
-          spacepay_checkout_url?: string | null;
-          spacepay_payment_id?: string | null;
           status?: string;
           topup_offer_id?: string | null;
           user_id: string;
@@ -402,9 +396,6 @@ export type Database = {
           method?: string;
           reviewed_at?: string | null;
           screenshot_path?: string | null;
-          spacepay_amount_paise?: number | null;
-          spacepay_checkout_url?: string | null;
-          spacepay_payment_id?: string | null;
           status?: string;
           topup_offer_id?: string | null;
           user_id?: string;
@@ -1636,14 +1627,6 @@ export type Database = {
       recompute_player_stats: {
         Args: { _user_id: string };
         Returns: undefined;
-      };
-      confirm_spacepay_deposit: {
-        Args: { _deposit_id: string; _paid_paise?: number | null; _payment_id: string };
-        Returns: Json;
-      };
-      fail_spacepay_deposit: {
-        Args: { _deposit_id: string; _payment_id: string; _status?: string };
-        Returns: Json;
       };
       review_deposit_atomic: {
         Args: { _admin_id: string; _approve: boolean; _deposit_id: string };
