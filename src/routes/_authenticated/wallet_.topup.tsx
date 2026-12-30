@@ -264,9 +264,9 @@ function TopUpPage() {
     }
   }
 
-  async function onSpacePayDeposit() {
+  async function onSpacePayDeposit(payAmount: number = value) {
     setErrorMessage(null);
-    if (!Number.isInteger(value) || value < spacepayMinRupees) {
+    if (!Number.isInteger(payAmount) || payAmount < spacepayMinRupees) {
       setErrorMessage(`Minimum UPI deposit is ₹${spacepayMinRupees}.`);
       return;
     }
@@ -274,13 +274,16 @@ function TopUpPage() {
       setErrorMessage("Enter a valid 10-digit Indian mobile number.");
       return;
     }
+    const offerForAmount = offers.find((offer) => offer.id === appliedOfferId) ?? null;
+    const offerId =
+      offerForAmount && !topupOfferError(offerForAmount, payAmount) ? offerForAmount.id : null;
     setBusy(true);
     try {
       const res = await createSpacePayDeposit({
         data: {
-          amount: value,
+          amount: payAmount,
           mobile: normalizeIndianMobile(mobile) ?? mobile,
-          offerId: activeOffer?.id ?? null,
+          offerId,
         },
       });
       if (!res.ok) {
@@ -293,6 +296,22 @@ function TopUpPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function onInstantTopup(packAmount: number) {
+    setAmount(String(packAmount));
+    setPayMethod("spacepay");
+    setErrorMessage(null);
+    if (!mobileValid) {
+      setErrorMessage(`Enter your 10-digit mobile number to pay ₹${packAmount} instantly.`);
+      window.setTimeout(() => {
+        const input = document.getElementById("mobile-spacepay");
+        input?.scrollIntoView({ behavior: "smooth", block: "center" });
+        input?.focus();
+      }, 0);
+      return;
+    }
+    await onSpacePayDeposit(packAmount);
   }
 
   function resetForAnother() {
@@ -397,6 +416,44 @@ function TopUpPage() {
           </section>
         ) : (
           <>
+            <section aria-labelledby="instant-topup-heading" className={cardClass}>
+              <div>
+                <h2
+                  id="instant-topup-heading"
+                  className="font-display text-sm font-bold uppercase tracking-wider text-heading"
+                >
+                  Instant top-up
+                </h2>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Pick a pack and pay on SpacePay UPI. Coins are credited automatically once the
+                  payment is confirmed.
+                </p>
+              </div>
+
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {INSTANT_TOPUP_AMOUNTS.map((packAmount) => {
+                  const coins = royalCoinsForRupees(packAmount, rupeesPerCoin);
+                  return (
+                    <button
+                      key={packAmount}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void onInstantTopup(packAmount)}
+                      aria-label={`Pay ₹${packAmount} instant top-up on SpacePay`}
+                      className={`relative flex min-h-[74px] flex-col items-center justify-center gap-1 rounded-lg border border-black bg-muted/40 px-2 py-2.5 text-heading ring-1 ring-inset ring-[#65AFFF]/25 transition-colors hover:bg-surface disabled:pointer-events-none disabled:opacity-50 ${focusRing}`}
+                    >
+                      <span className="font-display text-xl font-black tabular-nums">
+                        ₹{packAmount}
+                      </span>
+                      <span className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                        <CoinIcon className="h-3 w-3" /> {coins}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
             <section aria-labelledby="amount-heading" className={cardClass}>
               <div className="flex items-baseline justify-between gap-3">
                 <div>
@@ -755,7 +812,7 @@ function TopUpPage() {
                     type="button"
                     disabled={busy || !amountValid || !mobileValid}
                     aria-describedby="spacepay-help"
-                    onClick={onSpacePayDeposit}
+                    onClick={() => void onSpacePayDeposit()}
                     className={primaryButtonClass}
                   >
                     {busy ? "Opening UPI…" : `Continue to UPI · ₹${amountValid ? value : 0}`}

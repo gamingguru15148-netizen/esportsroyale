@@ -10,8 +10,8 @@ import {
 
 const offer: TopupOffer = { id: "offer-1", topup_amount: 50, bonus_coins: 5, active: true };
 
-test("instant top-ups are 10, 30 and 50", () => {
-  equal(INSTANT_TOPUP_AMOUNTS.join(","), "10,30,50");
+test("instant top-ups are 10, 20 and 30", () => {
+  equal(INSTANT_TOPUP_AMOUNTS.join(","), "10,20,30");
 });
 
 test("offer label matches the admin wording", () => {

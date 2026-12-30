@@ -1,4 +1,4 @@
-export const INSTANT_TOPUP_AMOUNTS = [10, 30, 50] as const;
+export const INSTANT_TOPUP_AMOUNTS = [10, 20, 30] as const;
 
 export type TopupOffer = {
   id: string;
