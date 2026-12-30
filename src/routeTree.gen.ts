@@ -43,6 +43,9 @@ import { Route as AuthenticatedLuckyDrawRouteImport } from './routes/_authentica
 import { Route as AuthenticatedLeaderboardRouteImport } from './routes/_authenticated/leaderboard'
 import { Route as AuthenticatedFriendsRouteImport } from './routes/_authenticated/friends'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as ApiPaymentsWebhookRouteImport } from './routes/api/payments/webhook'
+import { Route as ApiPaymentsStatusRouteImport } from './routes/api/payments/status'
+import { Route as ApiPaymentsCreateOrderRouteImport } from './routes/api/payments/create-order'
 import { Route as AuthenticatedWalletTopupRouteImport } from './routes/_authenticated/wallet_.topup'
 import { Route as AuthenticatedPlayersUserIdRouteImport } from './routes/_authenticated/players.$userId'
 import { Route as AuthenticatedPlayTournamentsRouteImport } from './routes/_authenticated/play_.tournaments'
@@ -221,6 +224,21 @@ const Char91DotwellKnownChar93OauthProtectedResourceRoute =
     path: '/.well-known/oauth-protected-resource',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPaymentsWebhookRoute = ApiPaymentsWebhookRouteImport.update({
+  id: '/api/payments/webhook',
+  path: '/api/payments/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPaymentsStatusRoute = ApiPaymentsStatusRouteImport.update({
+  id: '/api/payments/status',
+  path: '/api/payments/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPaymentsCreateOrderRoute = ApiPaymentsCreateOrderRouteImport.update({
+  id: '/api/payments/create-order',
+  path: '/api/payments/create-order',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedWalletTopupRoute =
   AuthenticatedWalletTopupRouteImport.update({
     id: '/wallet_/topup',
@@ -296,6 +314,9 @@ export interface FileRoutesByFullPath {
   '/play/tournaments': typeof AuthenticatedPlayTournamentsRoute
   '/players/$userId': typeof AuthenticatedPlayersUserIdRoute
   '/wallet/topup': typeof AuthenticatedWalletTopupRoute
+  '/api/payments/create-order': typeof ApiPaymentsCreateOrderRoute
+  '/api/payments/status': typeof ApiPaymentsStatusRoute
+  '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -337,6 +358,9 @@ export interface FileRoutesByTo {
   '/play/tournaments': typeof AuthenticatedPlayTournamentsRoute
   '/players/$userId': typeof AuthenticatedPlayersUserIdRoute
   '/wallet/topup': typeof AuthenticatedWalletTopupRoute
+  '/api/payments/create-order': typeof ApiPaymentsCreateOrderRoute
+  '/api/payments/status': typeof ApiPaymentsStatusRoute
+  '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -380,6 +404,9 @@ export interface FileRoutesById {
   '/_authenticated/play_/tournaments': typeof AuthenticatedPlayTournamentsRoute
   '/_authenticated/players/$userId': typeof AuthenticatedPlayersUserIdRoute
   '/_authenticated/wallet_/topup': typeof AuthenticatedWalletTopupRoute
+  '/api/payments/create-order': typeof ApiPaymentsCreateOrderRoute
+  '/api/payments/status': typeof ApiPaymentsStatusRoute
+  '/api/payments/webhook': typeof ApiPaymentsWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -423,6 +450,9 @@ export interface FileRouteTypes {
     | '/play/tournaments'
     | '/players/$userId'
     | '/wallet/topup'
+    | '/api/payments/create-order'
+    | '/api/payments/status'
+    | '/api/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -464,6 +494,9 @@ export interface FileRouteTypes {
     | '/play/tournaments'
     | '/players/$userId'
     | '/wallet/topup'
+    | '/api/payments/create-order'
+    | '/api/payments/status'
+    | '/api/payments/webhook'
   id:
     | '__root__'
     | '/'
@@ -506,6 +539,9 @@ export interface FileRouteTypes {
     | '/_authenticated/play_/tournaments'
     | '/_authenticated/players/$userId'
     | '/_authenticated/wallet_/topup'
+    | '/api/payments/create-order'
+    | '/api/payments/status'
+    | '/api/payments/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -534,6 +570,9 @@ export interface RootRouteChildren {
   AdminUsersRoute: typeof AdminUsersRoute
   AdminWithdrawalsRoute: typeof AdminWithdrawalsRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  ApiPaymentsCreateOrderRoute: typeof ApiPaymentsCreateOrderRoute
+  ApiPaymentsStatusRoute: typeof ApiPaymentsStatusRoute
+  ApiPaymentsWebhookRoute: typeof ApiPaymentsWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -776,6 +815,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/payments/webhook': {
+      id: '/api/payments/webhook'
+      path: '/api/payments/webhook'
+      fullPath: '/api/payments/webhook'
+      preLoaderRoute: typeof ApiPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/payments/status': {
+      id: '/api/payments/status'
+      path: '/api/payments/status'
+      fullPath: '/api/payments/status'
+      preLoaderRoute: typeof ApiPaymentsStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/payments/create-order': {
+      id: '/api/payments/create-order'
+      path: '/api/payments/create-order'
+      fullPath: '/api/payments/create-order'
+      preLoaderRoute: typeof ApiPaymentsCreateOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/wallet_/topup': {
       id: '/_authenticated/wallet_/topup'
       path: '/wallet/topup'
@@ -887,6 +947,9 @@ const rootRouteChildren: RootRouteChildren = {
   AdminUsersRoute: AdminUsersRoute,
   AdminWithdrawalsRoute: AdminWithdrawalsRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  ApiPaymentsCreateOrderRoute: ApiPaymentsCreateOrderRoute,
+  ApiPaymentsStatusRoute: ApiPaymentsStatusRoute,
+  ApiPaymentsWebhookRoute: ApiPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -32,6 +32,7 @@ import {
 } from "@/lib/topup-offers";
 import { formatRoyalCoinRate, royalCoinsLabel, useRupeesPerCoin } from "@/lib/royal-coins";
 import { CoinIcon } from "@/components/CoinIcon";
+import { CoinPackCheckout } from "@/components/CoinPackCheckout";
 
 const focusRing =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -276,8 +277,8 @@ function TopUpPage() {
               Add Royal Coins with UPI
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Pick a preset pack or enter your own amount in rupees. Admin offers appear below —
-              apply one and your bonus coins land with the top-up.
+              Buy an instant coin pack for automatic credit, or send a manual UPI payment and submit
+              the screenshot for admin review.
             </p>
           </div>
         </header>
@@ -341,6 +342,13 @@ function TopUpPage() {
           </section>
         ) : (
           <>
+            <CoinPackCheckout />
+            <div className="flex items-center gap-2 px-1">
+              <span className="font-display text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
+                Or pay manually with UPI
+              </span>
+              <span className="h-px flex-1 bg-[#65AFFF]/20" aria-hidden="true" />
+            </div>
             <section aria-labelledby="amount-heading" className={cardClass}>
               <div className="flex items-baseline justify-between gap-3">
                 <div>
