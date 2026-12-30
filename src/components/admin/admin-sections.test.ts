@@ -25,6 +25,17 @@ test("admin groups include every admin section exactly once", () => {
   deepStrictEqual(routes, EXPECTED_ROUTES);
 });
 
+test("rewards holds codes, tasks and lucky draws; social links sit in players and system", () => {
+  const groupFor = (route: string) =>
+    ADMIN_GROUPS.find((group) => group.sections.some((section) => section.to === route))?.id;
+  deepStrictEqual(groupFor("/admin/codes"), "rewards");
+  deepStrictEqual(groupFor("/admin/tasks"), "rewards");
+  deepStrictEqual(groupFor("/admin/lucky-draws"), "rewards");
+  deepStrictEqual(groupFor("/admin/deposits"), "wallet");
+  deepStrictEqual(groupFor("/admin/withdrawals"), "wallet");
+  deepStrictEqual(groupFor("/admin/social-links"), "system");
+});
+
 test("pending badges stay on deposits, withdrawals and tasks", () => {
   const badges = Object.fromEntries(
     ADMIN_GROUPS.flatMap((group) => group.sections)

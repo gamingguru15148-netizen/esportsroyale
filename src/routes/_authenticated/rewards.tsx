@@ -4,12 +4,15 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession, useProfile, useAssetUrl, useTaskProofUrl } from "@/hooks/useAuth";
-import { submitTask } from "@/lib/app.functions";
+import { redeemCode, submitTask } from "@/lib/app.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { TaskCard } from "@/components/TaskCard";
 import { Skeleton } from "@/components/ui/skeleton";
+import { RoyalCoinsRate } from "@/components/RoyalCoinsRate";
 import { formatDateTime } from "@/lib/format";
+import { royalCoinsLabel } from "@/lib/royal-coins";
 import { ExternalLink, Gift, ImagePlus, RefreshCw, Ticket, X } from "lucide-react";
 import { getLuckyDraws } from "@/lib/lucky-draw.functions";
 import { slotsRemaining } from "@/lib/lucky-draw";
@@ -23,10 +26,11 @@ export const Route = createFileRoute("/_authenticated/rewards")({
       { title: "Rewards — Esports Royale" },
       {
         name: "description",
-        content: "Complete tasks for Royal Coins and enter lucky draws for a chance to win prizes.",
+        content:
+          "Redeem codes, complete tasks for Royal Coins and enter lucky draws for a chance to win prizes.",
       },
       { property: "og:title", content: "Rewards — Esports Royale" },
-      { property: "og:description", content: "Tasks and lucky draws in one place." },
+      { property: "og:description", content: "Redeem codes, tasks and lucky draws in one place." },
     ],
   }),
   component: RewardsPage,
@@ -80,6 +84,8 @@ function RewardsPage() {
   const nextDraw = openLuckyDraws[0];
   const liveResults = (luckyDraws.data ?? []).filter((draw) => draw.status === "completed").length;
   const queryClient = useQueryClient();
+  const [code, setCode] = useState("");
+  const [redeemBusy, setRedeemBusy] = useState(false);
   const [proofs, setProofs] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Record<string, File>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -159,6 +165,29 @@ function RewardsPage() {
     }
   }
 
+  async function onRedeem() {
+    const value = code.trim();
+    if (value.length < 3) {
+      toast.error("Enter a valid code.");
+      return;
+    }
+    setRedeemBusy(true);
+    try {
+      const res = await redeemCode({ data: { code: value } });
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success(`Code redeemed — ${royalCoinsLabel(res.amount ?? 0)} added.`);
+      setCode("");
+      queryClient.invalidateQueries();
+    } catch {
+      toast.error("Could not redeem this code.");
+    } finally {
+      setRedeemBusy(false);
+    }
+  }
+
   return (
     <div className="space-y-8">
       <div>
@@ -167,9 +196,44 @@ function RewardsPage() {
         </p>
         <h1 className="mt-1 font-display text-2xl font-black tracking-wide">Rewards</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Finish tasks for Royal Coins and enter lucky draws for prizes.
+          Redeem codes, finish tasks for Royal Coins and enter lucky draws for prizes.
         </p>
       </div>
+
+      <section aria-labelledby="redeem-code-heading" className="space-y-4">
+        <div>
+          <p className="font-display text-[11px] font-bold uppercase tracking-[0.3em] text-accent">
+            Got a code?
+          </p>
+          <h2
+            id="redeem-code-heading"
+            className="mt-1 font-display text-2xl font-black tracking-wide"
+          >
+            Redeem Code
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Enter a code shared by the admins to get free Royal Coins. Some codes unlock only after
+            you have deposited a set amount.
+          </p>
+        </div>
+
+        <div className="glass-panel space-y-3 rounded-xl p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Label htmlFor="code">Code</Label>
+            <RoyalCoinsRate />
+          </div>
+          <Input
+            id="code"
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+            placeholder="ROYALE50"
+            className="tracking-widest"
+          />
+          <Button className="w-full" variant="glow" disabled={redeemBusy} onClick={onRedeem}>
+            {redeemBusy ? "Redeeming…" : "Redeem Code"}
+          </Button>
+        </div>
+      </section>
 
       <section aria-labelledby="tasks-heading" className="space-y-5">
         <div>

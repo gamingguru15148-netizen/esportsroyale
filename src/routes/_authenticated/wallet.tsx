@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, useSession, useSettings } from "@/hooks/useAuth";
-import { requestWithdraw, redeemCode } from "@/lib/app.functions";
+import { requestWithdraw } from "@/lib/app.functions";
 import { syncSpacePayDeposit } from "@/lib/spacepay.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +20,7 @@ import {
   useRupeesPerCoin,
   withRoyalCoinsWording,
 } from "@/lib/royal-coins";
-import { ArrowDownToLine, ArrowUpFromLine, Gift, RefreshCw } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, RefreshCw } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/wallet")({
   validateSearch: (search: Record<string, unknown>): { spacepay?: string; deposit?: string } => ({
@@ -52,8 +52,7 @@ function WalletPage() {
   const [wAmount, setWAmount] = useState("");
   const [upiId, setUpiId] = useState("");
   const [busy, setBusy] = useState(false);
-  const [code, setCode] = useState("");
-  const [panel, setPanel] = useState<"withdraw" | "code" | null>(null);
+  const [panel, setPanel] = useState<"withdraw" | null>(null);
   const search = Route.useSearch();
   const navigate = useNavigate();
   const syncedReturnRef = useRef(false);
@@ -138,29 +137,6 @@ function WalletPage() {
     },
   });
 
-  async function onRedeem() {
-    const value = code.trim();
-    if (value.length < 3) {
-      toast.error("Enter a valid code.");
-      return;
-    }
-    setBusy(true);
-    try {
-      const res = await redeemCode({ data: { code: value } });
-      if (!res.ok) {
-        toast.error(res.error);
-        return;
-      }
-      toast.success(`Code redeemed — ${royalCoinsLabel(res.amount ?? 0)} added.`);
-      setCode("");
-      queryClient.invalidateQueries();
-    } catch {
-      toast.error("Could not redeem this code.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   async function onCheckSpacePay(depositId: string) {
     try {
       const res = await syncSpacePayDeposit({ data: { depositId } });
@@ -237,7 +213,7 @@ function WalletPage() {
           Minimum deposit {royalCoinsLabel(minDeposit)} · Withdrawals of winnings only, received
           within 24 hours
         </p>
-        <div className="mt-5 grid grid-cols-3 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-[#65AFFF]/25">
+        <div className="mt-5 grid grid-cols-2 gap-1 rounded-lg border border-black bg-muted p-1 ring-1 ring-inset ring-[#65AFFF]/25">
           <Button
             variant="ghost"
             className="min-h-11 px-2 text-xs"
@@ -252,39 +228,8 @@ function WalletPage() {
           >
             <ArrowUpFromLine className="h-4 w-4" /> Withdraw
           </Button>
-          <Button
-            variant={panel === "code" ? "success" : "ghost"}
-            className="min-h-11 px-2 text-xs"
-            onClick={() => setPanel("code")}
-          >
-            <Gift className="h-4 w-4" /> Code
-          </Button>
         </div>
       </div>
-
-      {panel === "code" && (
-        <section id="code" className="glass-panel space-y-3 rounded-xl p-4">
-          <h2 className="font-display text-sm font-bold uppercase tracking-wider">Redeem Code</h2>
-          <RoyalCoinsRate />
-          <p className="text-xs text-muted-foreground">
-            Enter a code shared by the admins to get free Royal Coins. Some codes unlock only after
-            you have deposited a set amount.
-          </p>
-          <div className="space-y-2">
-            <Label htmlFor="code">Code</Label>
-            <Input
-              id="code"
-              value={code}
-              onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
-              placeholder="ROYALE50"
-              className="tracking-widest"
-            />
-          </div>
-          <Button className="w-full" variant="glow" disabled={busy} onClick={onRedeem}>
-            Redeem Code
-          </Button>
-        </section>
-      )}
 
       {panel === "withdraw" && (
         <section id="withdraw" className="glass-panel space-y-3 rounded-xl p-4">

@@ -43,7 +43,7 @@ export type AdminSection = {
 };
 
 export type AdminGroup = {
-  id: "play" | "wallet" | "system";
+  id: "play" | "wallet" | "rewards" | "system";
   label: string;
   title: string;
   description: string;
@@ -57,7 +57,7 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
     id: "play",
     label: "For Play",
     title: "Play & competitions",
-    description: "Banners, live stream, tournaments, challenges and results shown to players.",
+    description: "Banners, tournaments, challenges and results shown to players.",
     accent: "#38e0ff",
     icon: Gamepad2,
     sections: [
@@ -86,30 +86,18 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         icon: Swords,
       },
       {
-        to: "/admin/lucky-draws",
-        title: "Lucky Draws",
-        description: "Create draws, prizes and winner videos.",
-        icon: Gift,
-      },
-      {
         to: "/admin/banners",
         title: "Banners",
         description: "Manage the home page banner carousel.",
         icon: ImageIcon,
-      },
-      {
-        to: "/admin/social-links",
-        title: "Social Links",
-        description: "Connect With Us links and live stream status shown on Play.",
-        icon: Share2,
       },
     ],
   },
   {
     id: "wallet",
     label: "Wallet",
-    title: "Money & rewards",
-    description: "Deposits, payouts, tasks and redeem codes.",
+    title: "Money & payouts",
+    description: "Deposits and payout requests for player wallets.",
     accent: "#ffd000",
     icon: Wallet,
     sections: [
@@ -127,6 +115,22 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         icon: Banknote,
         badge: "withdrawals",
       },
+    ],
+  },
+  {
+    id: "rewards",
+    label: "Rewards",
+    title: "Codes, tasks & draws",
+    description: "Redeem codes, task submissions and lucky draws.",
+    accent: "#ffb020",
+    icon: Gift,
+    sections: [
+      {
+        to: "/admin/codes",
+        title: "Codes",
+        description: "Create and manage redeem codes.",
+        icon: Ticket,
+      },
       {
         to: "/admin/tasks",
         title: "Tasks",
@@ -135,10 +139,10 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         badge: "tasks",
       },
       {
-        to: "/admin/codes",
-        title: "Codes",
-        description: "Create and manage redeem codes.",
-        icon: Ticket,
+        to: "/admin/lucky-draws",
+        title: "Lucky Draws",
+        description: "Create draws, prizes and winner videos.",
+        icon: Gift,
       },
     ],
   },
@@ -146,7 +150,7 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
     id: "system",
     label: "Admin",
     title: "Players & system",
-    description: "Player accounts and panel-wide settings.",
+    description: "Player accounts, social links and panel-wide settings.",
     accent: "#4ade80",
     icon: Settings,
     sections: [
@@ -155,6 +159,12 @@ export const ADMIN_GROUPS: readonly AdminGroup[] = [
         title: "Users",
         description: "Adjust Royal Coins and ban or unban players.",
         icon: Users,
+      },
+      {
+        to: "/admin/social-links",
+        title: "Social Links",
+        description: "Connect With Us links and live stream status shown on Play.",
+        icon: Share2,
       },
       {
         to: "/admin/settings",

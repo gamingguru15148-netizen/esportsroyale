@@ -39,7 +39,7 @@ export const SUPPORT_FAQ: SupportFaqItem[] = [
     id: "redeem-code",
     question: "How do I redeem a code?",
     answer:
-      "Open Wallet and tap Redeem Code, then enter the code exactly as it was shared with you. Some codes have a limited number of claims or need a minimum approved top-up first, so redeem as soon as you get one.",
+      "Open Rewards and tap Redeem Code, then enter the code exactly as it was shared with you. Some codes have a limited number of claims or need a minimum approved top-up first, so redeem as soon as you get one.",
   },
   {
     id: "referrals",

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as PreviewRewardsRouteImport } from './routes/preview-rewards'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -58,6 +59,11 @@ const TermsRoute = TermsRouteImport.update({
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PreviewRewardsRoute = PreviewRewardsRouteImport.update({
+  id: '/preview-rewards',
+  path: '/preview-rewards',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -261,6 +267,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
   '/mcp': typeof McpRoute
+  '/preview-rewards': typeof PreviewRewardsRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -302,6 +309,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
   '/mcp': typeof McpRoute
+  '/preview-rewards': typeof PreviewRewardsRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -345,6 +353,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/connect': typeof ConnectRoute
   '/mcp': typeof McpRoute
+  '/preview-rewards': typeof PreviewRewardsRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/terms': typeof TermsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -388,6 +397,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/connect'
     | '/mcp'
+    | '/preview-rewards'
     | '/privacy-policy'
     | '/terms'
     | '/.well-known/oauth-protected-resource'
@@ -429,6 +439,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/connect'
     | '/mcp'
+    | '/preview-rewards'
     | '/privacy-policy'
     | '/terms'
     | '/.well-known/oauth-protected-resource'
@@ -471,6 +482,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/connect'
     | '/mcp'
+    | '/preview-rewards'
     | '/privacy-policy'
     | '/terms'
     | '/.well-known/oauth-protected-resource'
@@ -514,6 +526,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ConnectRoute: typeof ConnectRoute
   McpRoute: typeof McpRoute
+  PreviewRewardsRoute: typeof PreviewRewardsRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   TermsRoute: typeof TermsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -550,6 +563,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy-policy'
       fullPath: '/privacy-policy'
       preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/preview-rewards': {
+      id: '/preview-rewards'
+      path: '/preview-rewards'
+      fullPath: '/preview-rewards'
+      preLoaderRoute: typeof PreviewRewardsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -866,6 +886,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ConnectRoute: ConnectRoute,
   McpRoute: McpRoute,
+  PreviewRewardsRoute: PreviewRewardsRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   TermsRoute: TermsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
