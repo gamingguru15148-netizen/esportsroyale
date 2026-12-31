@@ -62,20 +62,21 @@ export const signUpUser = createServerFn({ method: "POST" })
           ? "An account with that email already exists."
           : "Could not create your account. Please try again.",
       };
-    const { error: profileError } = await supabaseAdmin.rpc("finish_registration", {
-      _user_id: created.user.id,
-      _username: input.username,
-      _email: email,
-      _phone: phone,
-      _referral_code: `${input.username.slice(0, 6).toUpperCase()}${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`,
-      ...(referrerId ? { _referrer_id: referrerId } : {}),
+    const { createProfileRecords } = await import("@/lib/registration");
+    const profileResult = await createProfileRecords(supabaseAdmin, {
+      userId: created.user.id,
+      username: input.username,
+      email,
+      phone,
+      referralCode: `${input.username.slice(0, 6).toUpperCase()}${crypto.randomUUID().replaceAll("-", "").slice(0, 8).toUpperCase()}`,
+      referredBy: referrerId,
     });
-    if (profileError) {
+    if (!profileResult.ok) {
       await supabaseAdmin.auth.admin.deleteUser(created.user.id);
       return {
         ok: false as const,
         error:
-          profileError.code === "23505"
+          profileResult.code === "23505"
             ? "Those account details are already in use. Please check them."
             : "Could not create your account. Please try again.",
       };

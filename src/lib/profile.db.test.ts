@@ -53,7 +53,23 @@ async function setupDatabase() {
 
     create table public.profiles (
       id uuid primary key references auth.users(id) on delete cascade,
-      username text
+      username text,
+      email text,
+      phone text,
+      referral_code text,
+      referred_by uuid
+    );
+    create table public.user_roles (
+      id uuid primary key default gen_random_uuid(),
+      user_id uuid not null references auth.users(id) on delete cascade,
+      role text not null,
+      unique (user_id, role)
+    );
+    create table public.referrals (
+      id uuid primary key default gen_random_uuid(),
+      referrer_id uuid not null references public.profiles(id) on delete cascade,
+      referred_id uuid not null unique references public.profiles(id) on delete cascade,
+      status text not null default 'pending'
     );
     create table public.tournament_entries (
       id uuid primary key default gen_random_uuid(),
@@ -82,6 +98,9 @@ async function setupDatabase() {
   );
   await db.unsafe(
     readFileSync(resolve("supabase/migrations/20261230120000_profile_ring_colors.sql"), "utf8"),
+  );
+  await db.unsafe(
+    readFileSync(resolve("supabase/migrations/20261231200000_finish_registration.sql"), "utf8"),
   );
   await db.unsafe(`grant select on public.profiles to authenticated;`);
 
@@ -262,3 +281,58 @@ test("profile stats RPC stays closed to anon and the public", { skip }, async ()
   }
   ok(anonDenied);
 });
+
+test(
+  "finish_registration migration creates the player profile, role and referral",
+  { skip },
+  async () => {
+    if (!db) throw new Error("test database not ready");
+    const NEW_USER = "00000000-0000-4000-8000-000000000099";
+    await db`insert into auth.users (id) values (${NEW_USER}::uuid)`;
+
+    await db.begin(async (tx) => {
+      await tx`set local role service_role`;
+      await tx`
+      select public.finish_registration(
+        ${NEW_USER}::uuid,
+        'newplayer',
+        'new@example.com',
+        '+918920829781',
+        'NEWPLA12345678',
+        ${PLAYER_A}::uuid
+      )
+    `;
+    });
+
+    const [profile] = await db<
+      {
+        username: string;
+        email: string;
+        phone: string;
+        referral_code: string;
+        referred_by: string;
+        last_login_at: string | null;
+      }[]
+    >`
+    select username, email, phone, referral_code, referred_by, last_login_at
+    from public.profiles where id = ${NEW_USER}::uuid
+  `;
+    equal(profile.username, "newplayer");
+    equal(profile.email, "new@example.com");
+    equal(profile.phone, "+918920829781");
+    equal(profile.referral_code, "NEWPLA12345678");
+    equal(profile.referred_by, PLAYER_A);
+    ok(profile.last_login_at);
+
+    const [role] = await db<{ role: string }[]>`
+    select role from public.user_roles where user_id = ${NEW_USER}::uuid
+  `;
+    equal(role.role, "user");
+
+    const [referral] = await db<{ referrer_id: string; status: string }[]>`
+    select referrer_id, status from public.referrals where referred_id = ${NEW_USER}::uuid
+  `;
+    equal(referral.referrer_id, PLAYER_A);
+    equal(referral.status, "pending");
+  },
+);

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import { deepEqual, equal } from "node:assert/strict";
+import { createProfileRecords, type RegistrationAdminClient } from "./registration";
 import {
   DEFAULT_PROFILE_RING_COLOR,
   GENDER_OPTIONS,
@@ -74,4 +75,82 @@ test("stat numbers use Indian grouping and never go negative", () => {
   equal(formatStatNumber(1234567), "12,34,567");
   equal(formatStatNumber(-5), "0");
   equal(formatStatNumber(null), "0");
+});
+
+function fakeRegistrationClient(profileError: { code?: string } | null = null) {
+  const inserts: { table: string; values: Record<string, unknown> }[] = [];
+  const client: RegistrationAdminClient = {
+    from(table) {
+      return {
+        insert(values) {
+          inserts.push({ table, values });
+          return Promise.resolve({ error: table === "profiles" ? profileError : null });
+        },
+      };
+    },
+  };
+  return { client, inserts };
+}
+
+test("registration creates profile, role and referral rows directly", async () => {
+  const { client, inserts } = fakeRegistrationClient();
+  const result = await createProfileRecords(client, {
+    userId: "user-1",
+    username: "giyu12",
+    email: "new@example.com",
+    phone: "+918920829781",
+    referralCode: "GIYU1212345678",
+    referredBy: "referrer-1",
+  });
+  deepEqual(result, { ok: true });
+  deepEqual(
+    inserts.map((entry) => entry.table),
+    ["profiles", "user_roles", "referrals"],
+  );
+  equal(inserts[0].values.id, "user-1");
+  equal(inserts[0].values.username, "giyu12");
+  equal(inserts[0].values.email, "new@example.com");
+  equal(inserts[0].values.phone, "+918920829781");
+  equal(inserts[0].values.referral_code, "GIYU1212345678");
+  equal(inserts[0].values.referred_by, "referrer-1");
+  equal(typeof inserts[0].values.last_login_at, "string");
+  deepEqual(inserts[1].values, { user_id: "user-1", role: "user" });
+  deepEqual(inserts[2].values, {
+    referrer_id: "referrer-1",
+    referred_id: "user-1",
+    status: "pending",
+  });
+});
+
+test("registration skips referrals without a code and reports profile errors", async () => {
+  const { client, inserts } = fakeRegistrationClient();
+  const ok = await createProfileRecords(client, {
+    userId: "user-2",
+    username: "solo",
+    email: "solo@example.com",
+    phone: "+919999999999",
+    referralCode: "SOLO12345678",
+    referredBy: null,
+  });
+  deepEqual(ok, { ok: true });
+  deepEqual(
+    inserts.map((entry) => entry.table),
+    ["profiles", "user_roles"],
+  );
+  equal(inserts[0].values.referred_by, null);
+
+  const failing = fakeRegistrationClient({ code: "23505" });
+  const result = await createProfileRecords(failing.client, {
+    userId: "user-3",
+    username: "taken",
+    email: "taken@example.com",
+    phone: "+918888888888",
+    referralCode: "TAKEN12345678",
+    referredBy: null,
+  });
+  deepEqual(result, { ok: false, code: "23505", table: "profiles" });
+  deepEqual(
+    failing.inserts.map((entry) => entry.table),
+    ["profiles"],
+  );
 });
