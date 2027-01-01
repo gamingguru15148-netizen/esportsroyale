@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import { deepEqual, equal } from "node:assert/strict";
 import { createProfileRecords, type RegistrationAdminClient } from "./registration";
+import { passwordSchema } from "./password";
 import {
   DEFAULT_PROFILE_RING_COLOR,
   GENDER_OPTIONS,
@@ -153,4 +154,12 @@ test("registration skips referrals without a code and reports profile errors", a
     failing.inserts.map((entry) => entry.table),
     ["profiles"],
   );
+});
+
+test("registration password accepts any 6+ character password", () => {
+  for (const password of ["123456", "!!!!!!", "abcdef"]) {
+    const result = passwordSchema.safeParse(password);
+    equal(result.success, true);
+  }
+  equal(passwordSchema.safeParse("12345").success, false);
 });

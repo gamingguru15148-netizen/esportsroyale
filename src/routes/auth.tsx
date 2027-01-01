@@ -243,7 +243,7 @@ function AuthPage() {
                 {errorFor("password")}
                 {mode === "register" && (
                   <p id="password-rule" className="text-xs text-muted-foreground">
-                    At least 8 characters and at least one number.
+                    At least 6 characters.
                   </p>
                 )}
               </div>

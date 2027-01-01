@@ -327,9 +327,7 @@ function ProfilePage() {
                 onChange={(e) => setNewPassword(e.target.value)}
                 aria-invalid={Boolean(error)}
               />
-              <p className="text-xs text-muted-foreground">
-                At least 8 characters and at least one number.
-              </p>
+              <p className="text-xs text-muted-foreground">At least 6 characters.</p>
               {error && (
                 <p role="alert" className="text-sm text-destructive">
                   {error}

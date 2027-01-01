@@ -51,7 +51,7 @@ export const SUPPORT_FAQ: SupportFaqItem[] = [
     id: "change-password",
     question: "How do I change my password?",
     answer:
-      "Open Profile, tap Change Password, enter your current password and then your new one. Passwords must be at least 8 characters long and include a number.",
+      "Open Profile, tap Change Password, enter your current password and then your new one. Passwords must be at least 6 characters long.",
   },
   {
     id: "logged-out",
