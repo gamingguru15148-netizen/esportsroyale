@@ -17,6 +17,7 @@ import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthResetRouteImport } from './routes/auth_.reset'
 import { Route as AdminWithdrawalsRouteImport } from './routes/admin/withdrawals'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as AdminTournamentsRouteImport } from './routes/admin/tournaments'
@@ -90,6 +91,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthResetRoute = AuthResetRouteImport.update({
+  id: '/auth_/reset',
+  path: '/auth/reset',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminWithdrawalsRoute = AdminWithdrawalsRouteImport.update({
@@ -308,6 +314,7 @@ export interface FileRoutesByFullPath {
   '/admin/tournaments': typeof AdminTournamentsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
+  '/auth/reset': typeof AuthResetRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/play/challenges': typeof AuthenticatedPlayChallengesRoute
   '/play/league': typeof AuthenticatedPlayLeagueRoute
@@ -352,6 +359,7 @@ export interface FileRoutesByTo {
   '/admin/tournaments': typeof AdminTournamentsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
+  '/auth/reset': typeof AuthResetRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/play/challenges': typeof AuthenticatedPlayChallengesRoute
   '/play/league': typeof AuthenticatedPlayLeagueRoute
@@ -398,6 +406,7 @@ export interface FileRoutesById {
   '/admin/tournaments': typeof AdminTournamentsRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/withdrawals': typeof AdminWithdrawalsRoute
+  '/auth_/reset': typeof AuthResetRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/play_/challenges': typeof AuthenticatedPlayChallengesRoute
   '/_authenticated/play_/league': typeof AuthenticatedPlayLeagueRoute
@@ -444,6 +453,7 @@ export interface FileRouteTypes {
     | '/admin/tournaments'
     | '/admin/users'
     | '/admin/withdrawals'
+    | '/auth/reset'
     | '/.lovable/oauth/consent'
     | '/play/challenges'
     | '/play/league'
@@ -488,6 +498,7 @@ export interface FileRouteTypes {
     | '/admin/tournaments'
     | '/admin/users'
     | '/admin/withdrawals'
+    | '/auth/reset'
     | '/.lovable/oauth/consent'
     | '/play/challenges'
     | '/play/league'
@@ -533,6 +544,7 @@ export interface FileRouteTypes {
     | '/admin/tournaments'
     | '/admin/users'
     | '/admin/withdrawals'
+    | '/auth_/reset'
     | '/.lovable/oauth/consent'
     | '/_authenticated/play_/challenges'
     | '/_authenticated/play_/league'
@@ -569,6 +581,7 @@ export interface RootRouteChildren {
   AdminTournamentsRoute: typeof AdminTournamentsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminWithdrawalsRoute: typeof AdminWithdrawalsRoute
+  AuthResetRoute: typeof AuthResetRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   ApiPaymentsCreateOrderRoute: typeof ApiPaymentsCreateOrderRoute
   ApiPaymentsStatusRoute: typeof ApiPaymentsStatusRoute
@@ -631,6 +644,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth_/reset': {
+      id: '/auth_/reset'
+      path: '/auth/reset'
+      fullPath: '/auth/reset'
+      preLoaderRoute: typeof AuthResetRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/withdrawals': {
@@ -946,6 +966,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminTournamentsRoute: AdminTournamentsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminWithdrawalsRoute: AdminWithdrawalsRoute,
+  AuthResetRoute: AuthResetRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   ApiPaymentsCreateOrderRoute: ApiPaymentsCreateOrderRoute,
   ApiPaymentsStatusRoute: ApiPaymentsStatusRoute,

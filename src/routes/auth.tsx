@@ -246,6 +246,13 @@ function AuthPage() {
                     At least 6 characters.
                   </p>
                 )}
+                {mode === "login" && (
+                  <p className="text-right text-xs">
+                    <Link to="/auth/reset" className="text-primary underline">
+                      Forgot password?
+                    </Link>
+                  </p>
+                )}
               </div>
               {mode === "register" && (
                 <>
