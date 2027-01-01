@@ -2,6 +2,23 @@ import { test } from "node:test";
 import { deepEqual, equal } from "node:assert/strict";
 import { createProfileRecords, type RegistrationAdminClient } from "./registration";
 import { passwordSchema } from "./password";
+import { passwordRecoveryError, recoveryOtpSchema } from "./password-recovery";
+
+test("password recovery requires exactly six numeric OTP digits", () => {
+  for (const token of ["000000", "123456", " 123456 "]) {
+    equal(recoveryOtpSchema.safeParse(token).success, true);
+  }
+  for (const token of ["", "12345", "1234567", "abcdef", "12345!"]) {
+    equal(recoveryOtpSchema.safeParse(token).success, false);
+  }
+});
+
+test("password recovery detects expired links in query strings and URL fragments", () => {
+  equal(passwordRecoveryError("?error_description=expired", ""), true);
+  equal(passwordRecoveryError("", "#error=access_denied&error_code=otp_expired"), true);
+  equal(passwordRecoveryError("", "#type=recovery&access_token=test"), false);
+  equal(passwordRecoveryError("", ""), false);
+});
 import {
   DEFAULT_PROFILE_RING_COLOR,
   GENDER_OPTIONS,
